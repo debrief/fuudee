@@ -61,6 +61,7 @@ from debrief_stac import (
     tma,
 )
 from debrief_stac import sensors as plot_sensors
+from debrief_stac import tags as plot_tags
 from debrief_stac.catalogue import review_flags
 from debrief_stac.fixes import describe_largest
 from debrief_stac.tote import tote as tote_at
@@ -834,6 +835,31 @@ def catalogue_view() -> str:
     summarises those it reads from disk, so what a plot's row says is decided once."""
     items = [_json(DocumentKind.STAC_ITEM, _cat().read_item(i)) for i in _cat().item_ids()]
     return json.dumps({"id": _cat().id, "title": _cat().model.title or _cat().id, "items": items})
+
+
+def set_tags(request_json: str) -> str:
+    """Tags added to and removed from plots, as debrief/set_tags makes them (BRW-19): each
+    plot's tags in its item, the change not a revision, ignoring case. The plots that changed
+    and those left out, with why (BRW-21)."""
+    request = json.loads(request_json)
+    try:
+        add = [plot_tags.clean(t) for t in request.get("add", [])]
+        remove = [plot_tags.clean(t) for t in request.get("remove", [])]
+    except plot_tags.TagError as error:
+        return json.dumps({"error": str(error)})
+    changed: list[dict[str, Any]] = []
+    left_out: list[dict[str, str]] = []
+    for plot in request["plots"]:
+        try:
+            kept = _cat().change_tags(
+                plot["item"], lambda held: plot_tags.retag(held, add, remove), YOU.name
+            )
+        except (CatalogueError, OSError, ValueError) as error:
+            left_out.append({**plot, "reason": str(error)})
+            continue
+        if kept is not None:
+            changed.append({**plot, "tags": kept})
+    return json.dumps({"changed": changed, "left_out": left_out})
 
 
 def coverage(item: str | None) -> str:

@@ -17,6 +17,7 @@ imports:
   - collation
   - figures
   - tma
+  - browser
 
 description: >-
   Every message the VS Code extension host and its webviews (map, time
@@ -110,9 +111,34 @@ enums:
       tma_made: {}
       tma_suggest: {}
       tma_suggested: {}
+      show_plots: {}
+      browser_state_changed: {}
+      plot_open_asked: {}
+      tags_asked: {}
+      favourite_asked: {}
 
 slots:
   # The members webview messages carry; each kind's class names its own.
+  browser:
+    description: Every plot the Plot browser shows, and what it says of them (show_plots).
+    range: BrowserView
+    inlined: true
+  browser_state:
+    description: The analyst's view of the Plot browser, its filters, sort and layout (BRW-16).
+    range: BrowserState
+    inlined: true
+  plots:
+    description: Plots, each by its store and item (tags_asked).
+    range: PlotInStore
+    multivalued: true
+    inlined_as_list: true
+  plot_in_store:
+    description: One plot, by its store and item.
+    range: PlotInStore
+    inlined: true
+  tags_added: {multivalued: true, description: "Tags to add (tags_asked)."}
+  tags_removed: {multivalued: true, description: "Tags to remove (tags_asked)."}
+  favourite: {range: boolean}
   plot: {range: DebriefFeatureCollection, inlined: true}
   plot_title: {}
   hidden_count:
@@ -887,3 +913,43 @@ classes:
     slots: [feature_id, message]
     slot_usage:
       kind: {equals_string: tma_made}
+
+  ShowPlotsMessage:
+    is_a: WebviewMessageBase
+    description: "Host to Plot browser: every plot of the analyst's catalogues as one set (browser), and the view the analyst left it in (browser_state), the first time; or, with message alone, what became of what the analyst asked (tags left out, and why), leaving what is shown (BRW-02, BRW-21)."
+    slots: [browser, browser_state, message]
+    slot_usage:
+      kind: {equals_string: show_plots}
+
+  BrowserStateChangedMessage:
+    is_a: WebviewMessageBase
+    description: "Plot browser to host: the analyst's view changed (browser_state), for the host to keep for the workspace and give back when the pane opens again (BRW-16). Never written to a catalogue."
+    slots: [browser_state]
+    slot_usage:
+      kind: {equals_string: browser_state_changed}
+      browser_state: {required: true}
+
+  PlotOpenAskedMessage:
+    is_a: WebviewMessageBase
+    description: "Plot browser to host: open this plot (plot_in_store) in the plot editor, beside the browser (BRW-09, BRW-36)."
+    slots: [plot_in_store]
+    slot_usage:
+      kind: {equals_string: plot_open_asked}
+      plot_in_store: {required: true}
+
+  TagsAskedMessage:
+    is_a: WebviewMessageBase
+    description: "Plot browser to host: add tags_added to and remove tags_removed from these plots (plots), ignoring case: not a step in any plot's history (BRW-18, BRW-19). The host answers with show_plots."
+    slots: [plots, tags_added, tags_removed]
+    slot_usage:
+      kind: {equals_string: tags_asked}
+      plots: {required: true}
+
+  FavouriteAskedMessage:
+    is_a: WebviewMessageBase
+    description: "Plot browser to host: mark this plot (plot_in_store) as one of the analyst's favourites, or not (favourite), in their own settings (BRW-23)."
+    slots: [plot_in_store, favourite]
+    slot_usage:
+      kind: {equals_string: favourite_asked}
+      plot_in_store: {required: true}
+      favourite: {required: true}

@@ -271,4 +271,55 @@ export function collation(): void {
       await screenshot("17-imported-dpf");
     });
   });
+  /**
+   * The Plot browser (docs/plot-browser-srd.md) in VS Code: an editor tab listing every plot of the
+   * catalogues, a plot tagged and made a favourite through the shared flow and the real tool
+   * service (the tag in the item, not a step), and a plot opened from it, beside it (BRW-36).
+   * Everything is put back at the end.
+   */
+  feature("browser", () => {
+    let api: DebriefApi;
+    const serial1 = { store: sample.id, item: "serial-1" };
+    const shown = () => api.browserShown().view?.plots.find((p) => p.store === sample.id && p.item === "serial-1");
+    let before = 0;
+    suiteSetup(async () => {
+      api = await debrief();
+      await openSerial1();
+      before = (await steps()).length;
+    });
+
+    test("opens as one editor tab listing the catalogues' plots", async () => {
+      await vscode.commands.executeCommand("debrief.browsePlots");
+      await waitFor("the browser's page", () => (api.browserShown().showing && shown()) || undefined);
+      const tabs = vscode.window.tabGroups.all.flatMap((g) => g.tabs).filter((t) => t.label === "Plot browser");
+      assert.equal(tabs.length, 1);
+      // Asked again, the same tab comes forward (BRW-35).
+      await vscode.commands.executeCommand("debrief.browsePlots");
+      assert.equal(vscode.window.tabGroups.all.flatMap((g) => g.tabs).filter((t) => t.label === "Plot browser").length, 1);
+      await sleep(1000);
+      await screenshot("60-plot-browser");
+    });
+
+    test("tags a plot in its item, not as a step, and makes it a favourite", async () => {
+      await api.browserMessage({ kind: "tags_asked", plots: [serial1], tags_added: ["Browser test"] });
+      await waitFor("the tag shown", () => shown()?.tags?.includes("Browser test") || undefined);
+      const item = JSON.parse(readFileSync(path.join(sample.location, "serial-1", "serial-1.json"), "utf8")) as { properties: Record<string, unknown> };
+      assert.deepEqual(item.properties["debrief:tags"], ["Browser test"]);
+      assert.equal((await steps()).length, before, "tagging is not a step (BRW-18)");
+      await api.browserMessage({ kind: "favourite_asked", plot_in_store: serial1, favourite: true });
+      await waitFor("the favourite shown", () => shown()?.favourite || undefined);
+    });
+
+    test("opens a plot from the browser, marked open there", async () => {
+      await api.browserMessage({ kind: "plot_open_asked", plot_in_store: { store: sample.id, item: "serial-2" } });
+      await waitFor("the map to show it", () => api.mapShowing() === "serial-2" || undefined, 60000);
+      await waitFor("the browser to mark it open", () => api.browserShown().view?.open?.item === "serial-2" || undefined);
+    });
+
+    suiteTeardown(async () => {
+      await api.browserMessage({ kind: "tags_asked", plots: [serial1], tags_removed: ["Browser test"] });
+      await api.browserMessage({ kind: "favourite_asked", plot_in_store: serial1, favourite: false });
+      await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+    });
+  });
 }

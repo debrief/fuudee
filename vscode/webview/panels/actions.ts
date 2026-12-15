@@ -67,6 +67,8 @@ export const REASONS: Record<string, string> = {
 
 /** Every action, in package.json's order of commands. */
 export const ACTIONS: readonly Action[] = [
+  { id: "debrief.browsePlots", title: "Browse plots", icon: "library", placements: [{ menu: "title", view: "debrief.catalogues", group: "navigation@0" }] },
+  { id: "debrief.browseCatalogue", title: "Browse this catalogue", icon: "library", placements: [{ menu: "row", view: "debrief.catalogues", item: [{ is: "catalogue" }], group: "0_browse" }, { menu: "palette", hidden: true }] },
   { id: "debrief.addCatalogue", title: "Add catalogue folder…", icon: "folder-opened", placements: [{ menu: "title", view: "debrief.catalogues", group: "navigation@3" }], only: "vscode" },
   { id: "debrief.createCatalogue", title: "Create catalogue…", icon: "new-folder", only: "vscode" },
   { id: "debrief.importRep", title: "Import plot file (REP, .dpf, Word, PDF)…", icon: "cloud-download", placements: [{ menu: "title", view: "debrief.catalogues", group: "navigation@1" }, { menu: "row", view: "debrief.catalogues", item: [{ is: "catalogue" }], group: "1_import" }] },

@@ -1,0 +1,15 @@
+{
+  "kind": "tags_asked",
+  "plots": [
+    {
+      "store": "trial-k",
+      "item": "run-3"
+    }
+  ],
+  "tags_added": [
+    "Hot"
+  ],
+  "tags_removed": [
+    "Cold"
+  ]
+}

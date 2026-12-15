@@ -412,6 +412,8 @@
       }
     ],
     "commands": [
+      {"command": "debrief.browsePlots", "title": "Browse plots", "category": "Debrief", "icon": "$(library)"},
+      {"command": "debrief.browseCatalogue", "title": "Browse this catalogue", "category": "Debrief", "icon": "$(library)"},
       {"command": "debrief.addCatalogue", "title": "Add catalogue folder…", "category": "Debrief", "icon": "$(folder-opened)"},
       {"command": "debrief.createCatalogue", "title": "Create catalogue…", "category": "Debrief", "icon": "$(new-folder)"},
       {"command": "debrief.importRep", "title": "Import plot file (REP, .dpf, Word, PDF)…", "category": "Debrief", "icon": "$(cloud-download)"},
@@ -513,6 +515,7 @@
     ],
     "menus": {
       "view/title": [
+        {"command": "debrief.browsePlots", "when": "view == debrief.catalogues", "group": "navigation@0"},
         {"command": "debrief.addCatalogue", "when": "view == debrief.catalogues", "group": "navigation@3"},
         {"command": "debrief.importRep", "when": "view == debrief.catalogues", "group": "navigation@1"},
         {"command": "debrief.addPlotFile", "when": "view == debrief.catalogues", "group": "navigation@2"},
@@ -549,6 +552,7 @@
         {"command": "debrief.openLatestRevision", "when": "activeWebviewPanelId == 'debrief.map' && debrief.revisionShown", "group": "navigation@0"}
       ],
       "view/item/context": [
+        {"command": "debrief.browseCatalogue", "when": "view == debrief.catalogues && viewItem == catalogue", "group": "0_browse"},
         {"command": "debrief.importRep", "when": "view == debrief.catalogues && viewItem == catalogue", "group": "1_import"},
         {"command": "debrief.addPlotFile", "when": "view == debrief.catalogues && viewItem == catalogue", "group": "1_import"},
         {"command": "debrief.setColour", "when": "view == debrief.outline && viewItem =~ /^feature-(track|sensor)/", "group": "1_presentation@1"},
@@ -598,6 +602,7 @@
         {"command": "debrief.tote.remove", "when": "view == debrief.outline && viewItem =~ /^feature-track/ && debrief.toteCanRemove", "group": "2_tote@3"}
       ],
       "commandPalette": [
+        {"command": "debrief.browseCatalogue", "when": "false"},
         {"command": "debrief.openPlot", "when": "false"},
         {"command": "debrief.select", "when": "false"},
         {"command": "debrief.selectionHide", "when": "debrief.selectionVisibility == visible"},
@@ -671,6 +676,11 @@
           "default": 3,
           "scope": "application",
           "markdownDescription": "The Bearings view's error cut-off, in degrees: its Error pane is green while every error counted is within it, and pink otherwise, as legacy Debrief's Stacked Dots shaded it. Also set in the view, beside *Hold scale*. Kept with your Debrief settings, never in a plot."
+        },
+        "debrief.plotBrowser.openAtStart": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Open the **Plot browser** as Debrief's home page when VS Code starts in a workspace with Debrief catalogues and no plot open."
         },
         "debrief.map.minimumContextContrast": {
           "type": "boolean",

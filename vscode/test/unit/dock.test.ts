@@ -134,7 +134,7 @@ describe("the panels' one table", () => {
       { place: "right", panels: ["panel-bearings"] },
       { place: "right", panels: ["panel-tour"] },
     ]);
-    expect(DEFAULT_GROUPS.find((g) => g.place === "centre")?.panels).toEqual(["panel-timeline", "panel-coverage"]);
+    expect(DEFAULT_GROUPS.find((g) => g.place === "centre")?.panels).toEqual(["panel-timeline", "panel-coverage", "panel-browser"]); // the Plot browser a tab beneath the map (BRW-01)
     expect(DEFAULT_GROUPS.every((g) => g.panels.length <= 3)).toBe(true); // no tab overflow in a side column
   });
   // Product owner, 24 Oct 2026: three groups on the left; the Outline's last, so it has the rest.

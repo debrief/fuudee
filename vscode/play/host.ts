@@ -70,10 +70,10 @@ import { filesOf, isBranch, OutlineModel, selectable, type OutlineNode, type Out
 import { actionOf, editorMenu, entryOf, inPlayground, rowMenu, titleMenu, type Context } from "../webview/panels/actions.js";
 import { CataloguesModel, summariseItem, type PlotSummary } from "../webview/panels/catalogues.js";
 import { fillCatalogues } from "./cataloguelist.js";
-import { bearingsEvents, coverageEvents, receiveAnnotation, receiveBearings, receiveCoverage, receiveForm, receiveMap, receiveResults, receiveTime, receiveTimeline, receiveTote, timeEvents, timelineEvents, toteEvents } from "../webview/dispatch.js";
+import { bearingsEvents, browserEvents, coverageEvents, receiveAnnotation, receiveBrowser, receiveBearings, receiveCoverage, receiveForm, receiveMap, receiveResults, receiveTime, receiveTimeline, receiveTote, timeEvents, timelineEvents, toteEvents } from "../webview/dispatch.js";
 import { checkMessage } from "./messagecheck.js";
 import { undoRedo } from "../src/views/historyrows.js";
-import type { ListedStep } from "@debrief/schemas";
+import type { BrowserState, ListedStep, TagsReply } from "@debrief/schemas";
 import { ToolsModel, type ToolsRow, type Unavailable } from "../webview/panels/tools.js";
 import { HistoryModel, NEEDS_SERVICE } from "../webview/panels/history.js";
 import { fillTools } from "./toolslist.js";
@@ -88,6 +88,8 @@ import { registerTote } from "../webview/panels/flows/tote.js";
 import { registerCuts } from "../webview/panels/flows/cuts.js";
 import { registerArrayOffset } from "../webview/panels/flows/arrayoffset.js";
 import { registerTime } from "../webview/panels/flows/time.js";
+import { PlotBrowserControl } from "../webview/browsercontrol.js";
+import { browserView, DEMO_NOTE, favouritePlot, registerBrowser, tagPlots, type BrowserHost, type Favourite } from "../webview/panels/flows/browser.js";
 import { collate as collateFlow, registerCollation, sayReviewFlags, type CollationHost } from "../webview/panels/flows/collation.js";
 import { importPlot, registerImportPlot, type ImportHost, type ImportOptions, type ImportReport } from "../webview/panels/flows/importplot.js";
 import { importNarrative, registerNarrativeImport, type NarrativeHost, type RememberedAnswers } from "../webview/panels/flows/narrative.js";
@@ -138,7 +140,7 @@ interface Opened {
 const params = new URLSearchParams(location.search);
 /** The web demo (demo.mjs): this page full screen at /demo/. It keeps nothing derived from a plot's content (panel review, 17 Oct 2026). */
 const demo = !!document.querySelector('meta[name="debrief-demo"]');
-const panelOrder = (params.get("panels") ?? "tour,tote,timeline,catalogue,coverage,bearings,tools,history,export,try,import").split(",");
+const panelOrder = (params.get("panels") ?? "tour,tote,timeline,catalogue,coverage,browser,bearings,tools,history,export,try,import").split(",");
 const panels = new Set(panelOrder);
 const startPlot = params.get("plot") ?? "serial-1";
 /** Every side panel folds by its heading; remembered in this browser, except in a demo that chooses its panels. */
@@ -3276,6 +3278,61 @@ const coverageControl = new CoverageControl($("coverage"), coverageEvents(local(
 const coverageTimes: number[] = [];
 (window as unknown as { debriefCoverage: () => unknown }).debriefCoverage = () => ({ coverage, flags: reviewFlags, times: coverageTimes.slice(-20) });
 
+// --- The Plot browser (docs/plot-browser-srd.md) ------------------------------------------
+// The same component as VS Code's editor tab (BRW-01), as a panel of its own; its commands,
+// tagging and favourites the shared flow's (webview/panels/flows/browser.ts). The playground's one
+// catalogue lives in this tab, so its tags and favourites last only while the tab is open (BRW-32).
+let browserFavourites: Favourite[] = [];
+/** The analyst's view of the browser (filters, sort): kept while the tab is open. */
+let browserState: BrowserState = {};
+const browserHost: BrowserHost = {
+  ...flowHost,
+  catalogues: () => ({
+    catalogues: catalogue ? [{ store: "play", id: catalogue.id, title: catalogue.title, location: "In your browser", readOnly: false, plots: catalogue.plots }] : [],
+    ...(!catalogue && (pythonProblem ? { problem: pythonProblem } : { starting: true })),
+  }),
+  favourites: () => browserFavourites,
+  setFavourite: async (favourite, on) => {
+    browserFavourites = browserFavourites.filter((f) => f.catalogue !== favourite.catalogue || f.item !== favourite.item);
+    if (on) browserFavourites.push(favourite);
+  },
+  setTags: async (plots, add, remove) => {
+    const reply = await pythonJson<TagsReply & { error?: string }>("set_tags", JSON.stringify({ plots, add, remove }));
+    if (reply.error) throw new Error(reply.error);
+    return reply;
+  },
+  refreshBrowser: () => refreshCatalogue(),
+  showBrowser: (filters) => {
+    if (filters) {
+      browserState = { ...browserState, ...filters };
+      showBrowserView(browserState);
+    }
+    showPanel("panel-browser");
+  },
+  browserNote: () => DEMO_NOTE,
+};
+// The browser's messages, checked and handled by the shared receiver (webview/dispatch.ts, PAR-13).
+const sayBrowsed = (said: string | undefined) => void (said && browserControl.say(said));
+const fromBrowser = receiveBrowser(
+  {
+    ready: () => undefined,
+    open: (plot) => void openPlot(plot.item),
+    tags: (plots, add, remove) => void tagPlots(browserHost, plots, add, remove).then(sayBrowsed),
+    favourite: (plot, on) => void favouritePlot(browserHost, plot, on).then(sayBrowsed),
+    stateChanged: (state) => void (browserState = state),
+  },
+  checkMessage,
+  refused,
+);
+const browserControl = new PlotBrowserControl($("browser"), browserEvents(local(fromBrowser)));
+registerBrowser(playHost, browserHost);
+(window as unknown as { debriefBrowser: () => unknown }).debriefBrowser = () => ({ shown: browserControl.shownPlots, state: browserControl.viewState });
+/** What the browser shows now: the catalogue as last read, with the open plot marked. */
+function showBrowserView(state?: BrowserState): void {
+  const read = browserHost.catalogues();
+  browserControl.show(browserView(read, browserFavourites, opened ? { store: "play", item: opened.item.id } : undefined, DEMO_NOTE), state);
+}
+
 /** Read the catalogue again (an import, a plot saved as a new one), and list it. */
 async function refreshCatalogue(): Promise<void> {
   const read = await pythonJson<{ id: string; title: string; items: StacItem[] }>("catalogue_view");
@@ -3311,6 +3368,7 @@ function cataloguesModel(): CataloguesModel {
 }
 /** Catalogues' title bar (the action catalogue's, those the playground has, §5) and its tree. */
 function renderCatalogues(): void {
+  showBrowserView();
   const { context, reasons } = playContext();
   const entries = titleMenu("debrief.catalogues", context, reasons).filter((e) => inPlayground(e.id));
   const buttons = entries.filter((e) => e.group === "navigation");
@@ -3533,7 +3591,7 @@ async function openRevision(source: FigureSource, id: string, short: string): Pr
 }
 
 // --- Wiring -----------------------------------------------------------------------
-const OPTIONAL = ["tour", "tote", "timeline", "catalogue", "coverage", "bearings", "tools", "history", "export", "try", "import"];
+const OPTIONAL = ["tour", "tote", "timeline", "catalogue", "coverage", "browser", "bearings", "tools", "history", "export", "try", "import"];
 // A panel not listed is not shown; a menu (Export, Try, Import) is shown only when opened.
 for (const panel of OPTIONAL) $(`panel-${panel}`).hidden = !panels.has(panel) || $(`panel-${panel}`).classList.contains("menu-panel");
 // The top bar's menus, and the Catalogue's Import…, only where their panels are listed.
