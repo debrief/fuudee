@@ -86,7 +86,7 @@ const ready = (on = page) => on.waitForFunction(() => document.getElementById("s
  * superseding 17 Oct's folded here): docked, alone on the right (product owner, 23 Oct 2026).
  * This reader wants the map as wide and tall as can be, with Tools and History both in sight
  * while working: from each tab's menu, by the keyboard, Tools and History each get a group of their
- * own (they share the Tote's, product owner, 24 Oct 2026), the walkthroughs join Tools on the left, the Timeline joins them and Coverage and Bearings the Tote; the right
+ * own (they share the Tote's, product owner, 24 Oct 2026), the walkthroughs join Tools on the left, the Timeline joins them and Coverage, Bearings and the Plot browser the Tote; the right
  * column and the strip under the map go, and the map takes their place. The layout is remembered
  * in this browser; onboarding.mjs resets it.
  */
@@ -105,6 +105,7 @@ async function arrange() {
   await moveByMenu("panel-timeline", "Move to left: Tools, Walkthroughs");
   await moveByMenu("panel-coverage", "Move to left: Tote");
   await moveByMenu("panel-bearings", "Move to left: Tote, Coverage");
+  await moveByMenu("panel-browser", "Move to left: Tote, Coverage, Bearings");
   for (const id of ["tools", "outline", "tote"]) await showPanel(page, id);
   assert.ok((await page.evaluate(() => window.debriefLayout().groups)).every((g) => g.place === "left" || g.panels.includes("map")), "every panel on the left");
   await mapPlaced(page);
