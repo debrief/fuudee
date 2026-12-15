@@ -346,7 +346,8 @@ export async function playDock(browser, base, shot, ready, errors) {
   const menu = page.getByRole("menu", { name: "Coverage: move" });
   await menu.waitFor();
   const items = await menu.getByRole("menuitem").allInnerTexts();
-  const target = items.indexOf("Move to centre: Timeline");
+  // The strip under the map holds the Timeline, and the Plot browser beside it.
+  const target = items.findIndex((item) => item.startsWith("Move to centre: Timeline"));
   assert.ok(target >= 0 && items.includes("Reset layout"), items.join(" | "));
   for (let i = 0; i < target; i++) await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
