@@ -90,7 +90,7 @@ import { registerArrayOffset } from "../webview/panels/flows/arrayoffset.js";
 import { registerTime } from "../webview/panels/flows/time.js";
 import { PlotBrowserControl } from "../webview/browsercontrol.js";
 import { sketchOf } from "../webview/browserlogic.js";
-import { browserView, DEMO_NOTE, favouritePlot, registerBrowser, tagPlots, type BrowserHost, type Favourite } from "../webview/panels/flows/browser.js";
+import { browserView, DEMO_NOTE, favouritePlot, registerBrowser, renameTag, tagPlots, type BrowserHost, type Favourite } from "../webview/panels/flows/browser.js";
 import { collate as collateFlow, registerCollation, sayReviewFlags, type CollationHost } from "../webview/panels/flows/collation.js";
 import { importPlot, registerImportPlot, type ImportHost, type ImportOptions, type ImportReport } from "../webview/panels/flows/importplot.js";
 import { importNarrative, registerNarrativeImport, type NarrativeHost, type RememberedAnswers } from "../webview/panels/flows/narrative.js";
@@ -3302,6 +3302,11 @@ const browserHost: BrowserHost = {
     if (reply.error) throw new Error(reply.error);
     return reply;
   },
+  renameTag: async (tag, to) => {
+    const reply = await pythonJson<TagsReply & { error?: string }>("rename_tag", JSON.stringify({ tag, ...(to !== undefined && { to }) }));
+    if (reply.error) throw new Error(reply.error);
+    return reply;
+  },
   refreshBrowser: () => refreshCatalogue(),
   showBrowser: (filters) => {
     if (filters) {
@@ -3322,6 +3327,9 @@ const fromBrowser = receiveBrowser(
     favourite: (plot, on) => void favouritePlot(browserHost, plot, on).then(sayBrowsed),
     stateChanged: (state) => void (browserState = state),
     sketch: (plot) => void sketchPlot(plot),
+    renameTag: (tag, to) => void renameTag(browserHost, tag, to).then(sayBrowsed),
+    // Focus is VS Code's (BRW-37): the playground's browser offers no Focus button.
+    focus: () => undefined,
   },
   checkMessage,
   refused,

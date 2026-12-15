@@ -24,7 +24,7 @@ import { AnnotationPanel } from "./panels/annotation.js";
 import { FormPanel } from "./panels/form.js";
 import { MapPanel } from "./panels/map.js";
 import { OPEN_AT_START, PlotBrowserPanel } from "./panels/browser.js";
-import { browserView, favouritePlot, registerBrowser, tagPlots, type BrowserHost } from "../webview/panels/flows/browser.js";
+import { browserView, favouritePlot, registerBrowser, renameTag, tagPlots, type BrowserHost } from "../webview/panels/flows/browser.js";
 import { sketchOf } from "../webview/browserlogic.js";
 import { ResultsPanel } from "./panels/results.js";
 import { TIME_VIEW, TimeView } from "./panels/timeview.js";
@@ -144,7 +144,7 @@ export interface DebriefApi {
   /** A message to the extension as the Coverage page sends it, for tests. */
   coverageMessage: (message: unknown) => void;
   /** Whether the Plot browser's page has loaded, and what it shows, for tests and agents. */
-  browserShown: () => { showing: boolean; open: boolean; view?: BrowserView };
+  browserShown: () => { showing: boolean; open: boolean; focused: boolean; view?: BrowserView };
   /** A message to the extension as if the Plot browser's page had sent it, for tests. */
   browserMessage: (message: unknown) => Promise<void>;
   /** A message to the extension as if the Bearings view had sent it (tests); from, as if from the page in the panel or popped out, which is refused unless live. */
@@ -2240,6 +2240,7 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
     favourites: readFavourites,
     setFavourite: async (favourite, on) => void updateConfig((c) => withFavourite(c, favourite.catalogue, favourite.item, on), configFile),
     setTags: (plots, add, remove) => service!.setTags({ plots, add, remove, agent }),
+    renameTag: (tag, to) => service!.renameTag({ tag, ...(to !== undefined && { to }), agent }),
     refreshBrowser: async () => {
       if (browser.isOpen) browser.update(browserView(catalogues.read(), readFavourites(), openNow()));
     },
@@ -2251,6 +2252,7 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
     {
       open: (plot) => vscode.commands.executeCommand("debrief.openPlot", plot.store, plot.item),
       tags: (plots, add, remove) => tagPlots(browserHost, plots, add, remove),
+      renameTag: (tag, to) => renameTag(browserHost, tag, to),
       favourite: (plot, on) => favouritePlot(browserHost, plot, on),
       wanted: () => void browserHost.refreshBrowser(),
       // Read straight from the plot file, unchecked: a sketch needs only the tracks' positions (BRW-07).
@@ -2431,7 +2433,7 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
     coverageShowing: () => coverageView.showing,
     coverage: () => coverageView.report,
     coverageMessage: (message) => coverageView.receive(message),
-    browserShown: () => ({ showing: browser.showing, open: browser.isOpen, ...(browser.shown && { view: browser.shown }) }),
+    browserShown: () => ({ showing: browser.showing, open: browser.isOpen, focused: browser.focused, ...(browser.shown && { view: browser.shown }) }),
     browserMessage: (message) => browser.receive(message),
     bearingsMessage: (message, from) => bearingsView.receive(message, from && (bearingsView.surfaceAt(from) ?? { where: from, post: async () => false, visible: false, show: () => {} })),
     catalogueMarks: () => catalogues.marks(),

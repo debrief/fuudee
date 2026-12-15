@@ -493,7 +493,9 @@ export type WebviewMessage =
   | PlotOpenAskedMessage
   | TagsAskedMessage
   | FavouriteAskedMessage
-  | SketchAskedMessage;
+  | SketchAskedMessage
+  | TagRenameAskedMessage
+  | FocusAskedMessage;
 /**
  * Every webview message's kind. Each has one class below, which says what the message is for and which members it carries.
  *
@@ -576,7 +578,9 @@ export type WebviewMessageKindEnum =
   | "plot_open_asked"
   | "tags_asked"
   | "favourite_asked"
-  | "sketch_asked";
+  | "sketch_asked"
+  | "tag_rename_asked"
+  | "focus_asked";
 
 export interface DebriefSchemaDefinitions {}
 /**
@@ -3001,6 +3005,15 @@ export interface FixMarkChanges {
   show_symbol?: boolean | null;
 }
 /**
+ * Plot browser to host (VS Code): give the browser the whole window, maximising its editor group and hiding the Side Bar and Panel, or, pressed again, bring them back; no setting changed (BRW-37).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "FocusAskedMessage".
+ */
+export interface FocusAskedMessage {
+  kind: "focus_asked";
+}
+/**
  * Host to form: the tool is running (message).
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -5396,7 +5409,7 @@ export interface ShowPlotMessage {
   viewport?: Viewport | null;
 }
 /**
- * Host to Plot browser: every plot of the analyst's catalogues as one set (browser), and the view the analyst left it in (browser_state), the first time; or, with message alone, what became of what the analyst asked (tags left out, and why), leaving what is shown (BRW-02, BRW-21); or, with sketch alone, the tracks of the plot it asked for (BRW-07).
+ * Host to Plot browser: every plot of the analyst's catalogues as one set (browser), and the view the analyst left it in (browser_state), the first time; or, with message alone, what became of what the analyst asked (tags left out, and why), leaving what is shown (BRW-02, BRW-21); or, with sketch alone, the tracks of the plot it asked for (BRW-07); browser_focus, whether Focus is on (VS Code, BRW-37).
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
  * via the `definition` "ShowPlotsMessage".
@@ -5406,6 +5419,10 @@ export interface ShowPlotsMessage {
    * Every plot the Plot browser shows, and what it says of them (show_plots).
    */
   browser?: BrowserView | null;
+  /**
+   * Whether the Plot browser's Focus is on: its editor group maximised, the Side Bar and Panel hidden (show_plots; VS Code, BRW-37).
+   */
+  browser_focus?: boolean | null;
   /**
    * The analyst's view of the Plot browser, its filters, sort and layout (BRW-16).
    */
@@ -6349,6 +6366,23 @@ export interface StoreListed {
  */
 export interface StoresReply {
   stores: StoreListed[];
+}
+/**
+ * Plot browser to host: rename this tag (tag_name) to tag_renamed_to, or remove it if that is left out, in every plot of the writable catalogues, ignoring case, once the analyst agreed to how many it changes (BRW-22). Not a step in any plot's history (BRW-18). The host answers with show_plots, and with message saying what changed.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "TagRenameAskedMessage".
+ */
+export interface TagRenameAskedMessage {
+  kind: "tag_rename_asked";
+  /**
+   * A tag, as the analyst spelt it (tag_rename_asked).
+   */
+  tag_name: string;
+  /**
+   * A tag's new name; left out, the tag is removed (tag_rename_asked).
+   */
+  tag_renamed_to?: string | null;
 }
 /**
  * A plot whose tags changed, and the tags it holds now.

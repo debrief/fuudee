@@ -1,6 +1,6 @@
 # Plot browser
 
-How an analyst finds plots across their catalogues, tags them, marks favourites and opens one: one list of every plot, filtered and sorted, with each plot's period as a bar on one time axis. The requirements are in `docs/plot-browser-srd.md` (BRW-01 to BRW-42); the design is `docs/notes/plot-browser.md`. This page covers the list, the map, the filters, the details, tagging and favourites. Choosing a set of plots and running a tool on it follow.
+How an analyst finds plots across their catalogues, tags them, marks favourites and opens one: one list of every plot, filtered and sorted, with each plot's period as a bar on one time axis. The requirements are in `docs/plot-browser-srd.md` (BRW-01 to BRW-42); the design is `docs/notes/plot-browser.md`. This page covers the list, the map, the filters, the details, tagging, favourites, sets of plots and Focus. Running a tool on a set waits for cross-plot analysis (CAP-26).
 
 ## Requirements cited
 
@@ -13,6 +13,9 @@ How an analyst finds plots across their catalogues, tags them, marks favourites 
 | BRW-09, BRW-36 | A plot opened from the browser opens beside it, and is marked open in words. |
 | BRW-10 to BRW-16 | Filters by text, catalogue, tag and favourites, shown as chips with a count; kept for the workspace. |
 | BRW-17 to BRW-21, BRW-41, BRW-42 | Tags in the plot's STAC item, not a revision, ignoring case; a read-only catalogue's plots left out, saying why. |
+| BRW-22 | A tag renamed or removed across every writable catalogue, first saying how many plots it changes. |
+| BRW-25, BRW-28 | Plots selected by hand or all those shown; a set saved as a tag. |
+| BRW-37 | Focus in VS Code: the browser takes the window, and gives it back. |
 | BRW-23, BRW-24 | Favourites in the analyst's own settings; those whose plot is gone counted. |
 | BRW-32 | In the web demo, tags and favourites last only for the tab, and the browser says so. |
 | BRW-33 to BRW-35 | Debrief's home page in VS Code (a setting turns it off); **Browse plots**, **Browse this catalogue**; one tab. |
@@ -28,7 +31,10 @@ How an analyst finds plots across their catalogues, tags them, marks favourites 
 7. **Tags.** **+ Add tag** opens a field offering the tags already used; Enter adds, Escape closes. Each tag has a remove button. A tag is up to 40 characters and matches others ignoring case: *Trial K* and *trial k* are one tag, kept as first written. Tags are written into the plot's STAC item under its lock, re-read first so nobody's change is lost; they are not a step in the plot's history and change nothing that drew from it. A plot in a read-only catalogue cannot be tagged, and its details say so.
 8. **Favourites.** The star on a row or in the details (F on the selected row). Favourites are the analyst's own, kept in their Debrief settings by catalogue and item, never in a catalogue. A favourite whose plot is gone is counted, not listed.
 9. **Opening.** Double-click, Enter or **Open plot**. In VS Code the plot opens in the plot editor beside the browser; the browser stays open and marks the plot *Open*.
-10. **What is kept.** Filters (the map's area among them), sort, and the filter panel's and map's folding are kept for the workspace in VS Code and while the tab is open in the playground; never in a catalogue.
+10. **Sets.** Click selects a plot; Ctrl-click (Cmd-click on macOS) adds one or takes it away; Shift-click selects every plot from the last one chosen. From the keyboard, Shift with the arrow keys extends the selection, Ctrl+A selects every plot shown and Escape keeps only the current one. **Select all N**, beside the count, takes every plot the filters match. With more than one selected, the details are the set's: how many, the tags its plots hold (*Odd, 3 of 6*), each removable from all of them, and **Save set as tag**, which gives every plot of the set the tag typed, so the set is gathered again by choosing that tag. Plots in read-only catalogues are left out, said before and after.
+11. **Renaming a tag.** ✎ beside a tag in the filter panel opens a field with its name. **Rename on N plots** and **Remove from N plots** say how many plots change, and how many in read-only catalogues keep the tag; Enter renames, Escape leaves it. Renamed to a tag a plot holds already, the two become one. A filter on the old name follows it to the new one. It is one change to each plot's item, not a step in any plot's history.
+12. **Focus** (VS Code). The browser's editor group is maximised and the Side Bar and Panel hidden; **Leave focus** shows Debrief's Side Bar and the Panel again. No setting is changed and the Activity Bar stays. VS Code does not tell Debrief whether the Side Bar or Panel was showing before, so leaving Focus shows both.
+13. **What is kept.** Filters (the map's area among them), sort, and the filter panel's and map's folding are kept for the workspace in VS Code and while the tab is open in the playground; never in a catalogue.
 
 ```mermaid
 sequenceDiagram
@@ -46,6 +52,11 @@ sequenceDiagram
   B->>H: sketch_asked (the plot)
   H->>H: read its plot file, thin its tracks
   H-->>B: show_plots (sketch), kept
+  A->>B: ✎ on a tag, new name, Rename on N plots
+  B->>H: tag_rename_asked (tag_name, tag_renamed_to)
+  H->>S: debrief/rename_tag (every writable catalogue)
+  S-->>H: changed, left out with why
+  H-->>B: show_plots (the plots, what to say)
 ```
 
 ## Reference implementation

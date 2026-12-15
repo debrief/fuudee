@@ -23,8 +23,18 @@
  * - **Details** (BRW-40, BRW-41): the plot under the pointer, or else the one selected, whole: title,
  *   catalogue, period, platforms and tags, each tag with a remove button, + Add tag (Enter adds,
  *   Escape closes, the tags already used offered as one-press choices), Favourite and Open plot.
+ * - **Sets** (BRW-25, BRW-28): click selects a plot, Ctrl-click (Cmd on macOS) adds or takes one
+ *   away, Shift-click selects a range; **Select all N** takes every plot the list shows. With more
+ *   than one selected the details are the set's: its tags, each removable from all of them, and
+ *   **Save set as tag**, which tags every plot so the set can be gathered again; plots in
+ *   read-only catalogues are left out, and said (BRW-21).
+ * - **Renaming a tag** (BRW-22): each tag in the filter panel can be renamed, or removed, across
+ *   every writable catalogue shown, the panel first saying how many plots it changes.
+ * - **Focus** (VS Code only, BRW-37): the browser takes the window; pressed again, the Side Bar and
+ *   Panel come back.
  * - Keyboard (BRW-31): Tab reaches the search, the filters, the list and the details; in the list
- *   the arrow keys, Home and End move the selection, Enter opens the plot and F toggles favourite.
+ *   the arrow keys, Home and End move the selection, Shift with them extends it, Ctrl+A selects
+ *   every plot shown, Escape keeps only the current one, Enter opens the plot and F toggles favourite.
  * - Marks never rely on colour alone: the star is a filled or hollow star and says so; read-only and
  *   open are words.
  */
@@ -40,12 +50,16 @@ import {
   describeNothing,
   describePlotPeriod,
   describeTagsChanged,
+  describeSet,
   describeUnmapped,
   plotKey,
+  rangeOf,
+  renameReach,
   shown,
   tagFacets,
   tagKey,
   tagSuggestions,
+  taggable,
   type Axis,
 } from "./browserlogic.js";
 
@@ -60,12 +74,18 @@ export interface PlotBrowserHost {
   stateChanged(state: BrowserState): void;
   /** Sketch this plot's tracks for the map (BRW-07): the host answers with sketched(). */
   sketch(plot: PlotInStore): void;
+  /** Rename a tag, or remove it when `to` is left out, across the writable catalogues (BRW-22). */
+  renameTag(tag: string, to: string | undefined): void;
+  /** Focus on or off (VS Code, BRW-37): the host answers with focused(). */
+  focus(): void;
 }
 
 /** What a host gives the browser beyond its messages. */
 export interface PlotBrowserOptions {
   /** The land, as the plot map draws it: a GeoJSON file's URL. */
   land?: string;
+  /** The host can give the browser the whole window: a Focus button is offered (VS Code, BRW-37). */
+  focus?: boolean;
 }
 
 /** How long the pointer rests on a plot before its tracks are asked for: moving on abandons the ask (BRW-30). */
@@ -93,8 +113,16 @@ export class PlotBrowserControl {
   private state: BrowserState = {};
   private rows: BrowserPlot[] = [];
   private axis?: Axis;
+  /** The current plot: the last chosen, the one the keyboard moves from and the details show. */
   private selected?: string;
+  /** Every plot selected, the current one among them (BRW-25). */
+  private readonly picked = new Set<string>();
+  /** Where a Shift-click or Shift+arrow range starts. */
+  private anchor?: string;
   private hovered?: string;
+  /** The tag being renamed in the filter panel, and the name typed (BRW-22). */
+  private renaming?: { tag: string; to: string };
+  private focusOn = false;
   /** The details' tag field is open. */
   private adding = false;
   private readonly filters: HTMLElement;
@@ -102,6 +130,8 @@ export class PlotBrowserControl {
   private readonly chipsBox: HTMLElement;
   private readonly countBox: HTMLElement;
   private readonly clear: HTMLButtonElement;
+  private readonly setBar: HTMLElement;
+  private readonly focusButton: HTMLButtonElement;
   private readonly notes: HTMLElement;
   private readonly head: HTMLElement;
   private readonly body: HTMLElement;
@@ -135,9 +165,11 @@ export class PlotBrowserControl {
     <div class="brw-chips" aria-label="Active filters"></div>
     <span class="brw-count" aria-live="polite"></span>
     <button type="button" class="brw-clear">Clear filters</button>
+    <span class="brw-setbar"></span>
+    <button type="button" class="brw-focus" aria-pressed="false" title="Give the browser the whole window" hidden>Focus</button>
   </div>
   <div class="brw-notes"></div>
-  <div class="brw-list" role="grid" aria-label="Plots" aria-readonly="true">
+  <div class="brw-list" role="grid" aria-label="Plots" aria-readonly="true" aria-multiselectable="true">
     <div class="brw-head" role="row"></div>
     <div class="brw-body" tabindex="0" role="rowgroup"><div class="brw-spacer"></div></div>
     <p class="brw-empty" hidden></p>
@@ -155,6 +187,15 @@ export class PlotBrowserControl {
     this.chipsBox = element.querySelector(".brw-chips")!;
     this.countBox = element.querySelector(".brw-count")!;
     this.clear = element.querySelector(".brw-clear")!;
+    this.setBar = element.querySelector(".brw-setbar")!;
+    this.focusButton = element.querySelector(".brw-focus")!;
+    this.focusButton.hidden = !options.focus;
+    this.focusButton.addEventListener("click", () => this.host.focus());
+    this.setBar.addEventListener("click", (event) => {
+      const target = event.target as HTMLElement;
+      if (target.closest(".brw-select-all")) this.selectAll();
+      else if (target.closest(".brw-select-none")) this.select(undefined);
+    });
     this.notes = element.querySelector(".brw-notes")!;
     this.head = element.querySelector(".brw-head")!;
     this.body = element.querySelector(".brw-body")!;
@@ -193,8 +234,23 @@ export class PlotBrowserControl {
       if (chip) this.change(chip.without);
     });
     this.filters.addEventListener("change", (event) => this.filterChanged(event.target as HTMLInputElement));
-    this.filters.addEventListener("click", (event) => {
-      if ((event.target as HTMLElement).closest(".brw-fold")) this.change({ ...this.state, filters_folded: !this.state.filters_folded });
+    this.filters.addEventListener("click", (event) => this.filtersClicked(event.target as HTMLElement));
+    this.filters.addEventListener("input", (event) => {
+      const input = event.target as HTMLInputElement;
+      if (input.classList.contains("brw-rename-input") && this.renaming) {
+        this.renaming.to = input.value;
+        this.drawRenameButtons();
+      }
+    });
+    this.filters.addEventListener("keydown", (event) => {
+      if (!(event.target as HTMLElement).classList.contains("brw-rename-input")) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        this.stopRenaming();
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        this.rename(false);
+      }
     });
     this.head.addEventListener("click", (event) => this.headClicked(event.target as HTMLElement));
     this.body.addEventListener("scroll", () => this.drawRows());
@@ -217,7 +273,10 @@ export class PlotBrowserControl {
   show(view: BrowserView, state?: BrowserState): void {
     this.view = view;
     if (state) this.state = { ...state };
-    if (this.selected && !view.plots.some((p) => plotKey(p) === this.selected)) this.selected = undefined;
+    const there = new Set(view.plots.map(plotKey));
+    for (const key of [...this.picked]) if (!there.has(key)) this.picked.delete(key);
+    if (this.selected && !there.has(this.selected)) this.selected = [...this.picked].at(-1);
+    if (this.anchor && !there.has(this.anchor)) this.anchor = this.selected;
     // The open plot may have been saved since its sketch was made.
     if (view.open) this.sketches.delete(plotKey(view.open));
     this.status.textContent = "";
@@ -247,6 +306,14 @@ export class PlotBrowserControl {
     this.status.textContent = message;
   }
 
+  /** Whether Focus is on, as the host says (BRW-37). */
+  focused(on: boolean): void {
+    this.focusOn = on;
+    this.focusButton.setAttribute("aria-pressed", String(on));
+    this.focusButton.textContent = on ? "Leave focus" : "Focus";
+    this.focusButton.title = on ? "Bring back the Side Bar and Panel" : "Give the browser the whole window";
+  }
+
   /** The analyst's view now: filters, sort and layout. */
   get viewState(): BrowserState {
     return { ...this.state };
@@ -257,16 +324,55 @@ export class PlotBrowserControl {
     return this.rows;
   }
 
-  /** The plot selected, if any. */
+  /** The current plot, if any: the last chosen. */
   get selection(): BrowserPlot | undefined {
     return this.find(this.selected);
   }
 
-  /** Select a plot, as a click on its row does. */
-  select(plot: PlotInStore | undefined): void {
-    this.selected = plot && plotKey(plot);
+  /** Every plot selected, in the list's order (BRW-25). */
+  get selectedPlots(): BrowserPlot[] {
+    return this.view.plots.filter((p) => this.picked.has(plotKey(p))).sort((a, b) => this.rows.indexOf(a) - this.rows.indexOf(b));
+  }
+
+  /**
+   * Select a plot, as a click on its row does: alone, or added to (or taken from) the selection
+   * as a Ctrl-click does, or every plot from the last chosen to it as a Shift-click does (BRW-25).
+   */
+  select(plot: PlotInStore | undefined, how: "only" | "toggle" | "range" = "only"): void {
+    const key = plot && plotKey(plot);
+    if (key === undefined) {
+      this.picked.clear();
+      this.selected = this.anchor = undefined;
+    } else if (how === "toggle") {
+      if (this.picked.has(key)) this.picked.delete(key);
+      else this.picked.add(key);
+      this.selected = this.picked.has(key) ? key : [...this.picked].at(-1);
+      this.anchor = key;
+    } else if (how === "range") {
+      this.picked.clear();
+      for (const k of rangeOf(this.rows, this.anchor ?? this.selected, key)) this.picked.add(k);
+      this.selected = key;
+    } else {
+      this.picked.clear();
+      this.picked.add(key);
+      this.selected = this.anchor = key;
+    }
     this.adding = false;
     this.drawRows();
+    this.drawSetBar();
+    this.drawDetails();
+    this.markMap();
+  }
+
+  /** Select every plot the list shows (Select all N, Ctrl+A; BRW-25). */
+  selectAll(): void {
+    if (!this.rows.length) return;
+    for (const plot of this.rows) this.picked.add(plotKey(plot));
+    if (!this.selected || !this.picked.has(this.selected)) this.selected = plotKey(this.rows[0]);
+    this.anchor ??= this.selected;
+    this.adding = false;
+    this.drawRows();
+    this.drawSetBar();
     this.drawDetails();
     this.markMap();
   }
@@ -304,8 +410,21 @@ export class PlotBrowserControl {
     this.empty.textContent = this.rows.length ? "" : describeNothing(active, this.view.plots.length);
     this.spacer.style.height = `${this.rows.length * ROW_HEIGHT}px`;
     this.drawRows();
+    this.drawSetBar();
     this.drawDetails();
     this.drawMap();
+  }
+
+  /** Select all N, and how many are selected with Clear selection (BRW-25). */
+  private drawSetBar(): void {
+    const picked = this.picked.size;
+    const all = this.rows.length > 1 && this.rows.some((p) => !this.picked.has(plotKey(p)));
+    this.setBar.innerHTML = [
+      picked > 1 ? `<span class="brw-picked">${picked} selected</span> <button type="button" class="brw-select-none">Clear selection</button>` : "",
+      all ? `<button type="button" class="brw-select-all">Select all ${this.rows.length}</button>` : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
   }
 
   /** The map's heading (the switch, the fold), its outlines and what it cannot draw. */
@@ -373,13 +492,19 @@ export class PlotBrowserControl {
           `<li><label><input type="checkbox" data-store="${escape(f.value)}"${stores.has(f.value) ? " checked" : ""}> <span class="brw-facet">${escape(f.label)}</span> <span class="brw-quiet">${f.count}${f.catalogue.read_only ? ", read-only" : ""}${f.catalogue.problem ? ", cannot be read" : ""}</span></label></li>`,
       )
       .join("");
+    const renaming = this.renaming;
     const tagList = tagFacets(this.view.plots)
-      .map((f) => `<li><label><input type="checkbox" data-tag="${escape(f.value)}"${tags.has(tagKey(f.value)) ? " checked" : ""}> <span class="brw-facet">${escape(f.label)}</span> <span class="brw-quiet">${f.count}</span></label></li>`)
+      .map((f) =>
+        renaming && tagKey(renaming.tag) === tagKey(f.value)
+          ? `<li class="brw-renaming"><input class="brw-rename-input" type="text" maxlength="40" value="${escape(renaming.to)}" aria-label="New name for tag ${escape(f.label)}"><div class="brw-rename-buttons"></div><p class="brw-quiet">Changes the tag in every catalogue that can be changed. Not a change to the plots.</p></li>`
+          : `<li><label><input type="checkbox" data-tag="${escape(f.value)}"${tags.has(tagKey(f.value)) ? " checked" : ""}> <span class="brw-facet">${escape(f.label)}</span> <span class="brw-quiet">${f.count}</span></label><button type="button" class="brw-rename" data-rename="${escape(f.value)}" aria-label="Rename or remove tag ${escape(f.label)}" title="Rename or remove this tag">✎</button></li>`,
+      )
       .join("");
     this.filters.innerHTML = `${fold}
 <h3>Catalogues</h3><ul>${catalogues || `<li class="brw-quiet">None</li>`}</ul>
 <h3>Tags</h3><ul>${tagList || `<li class="brw-quiet">No plot is tagged yet</li>`}</ul>
 <h3>Favourites</h3><ul><li><label><input type="checkbox" data-favourites${this.state.favourites_only ? " checked" : ""}> Favourites only</label></li></ul>`;
+    this.drawRenameButtons();
   }
 
   private filterChanged(input: HTMLInputElement): void {
@@ -448,8 +573,9 @@ export class PlotBrowserControl {
     const platforms = (plot.platforms ?? []).join(", ");
     const bar = this.axis && barOf(plot, this.axis);
     const period = describePlotPeriod(plot);
-    const classes = ["brw-row", key === this.selected ? "brw-selected" : "", isOpen ? "brw-open" : "", key === this.hovered ? "brw-hovered" : ""].filter(Boolean).join(" ");
-    return `<div role="row" id="brw-row-${row}" class="${classes}" data-plot="${escape(key)}" aria-selected="${key === this.selected}" style="top:${row * ROW_HEIGHT}px">
+    const picked = this.picked.has(key);
+    const classes = ["brw-row", picked ? "brw-selected" : "", key === this.selected ? "brw-current" : "", isOpen ? "brw-open" : "", key === this.hovered ? "brw-hovered" : ""].filter(Boolean).join(" ");
+    return `<div role="row" id="brw-row-${row}" class="${classes}" data-plot="${escape(key)}" aria-selected="${picked}" style="top:${row * ROW_HEIGHT}px">
 <div role="gridcell" class="brw-cell brw-c-fav"><button type="button" class="brw-star" data-favourite aria-pressed="${!!plot.favourite}" aria-label="${plot.favourite ? "Favourite: press to remove" : "Not a favourite: press to add"}" title="${plot.favourite ? "Remove from favourites" : "Add to favourites"}">${plot.favourite ? "★" : "☆"}</button></div>
 <div role="gridcell" class="brw-cell brw-c-title" title="${escape(`${plot.title}\n${catalogue?.title ?? plot.store} · ${period}`)}"><span class="brw-title">${isOpen ? `<span class="brw-open-mark"><span aria-hidden="true">◉</span> Open</span> ` : ""}${escape(plot.title)}</span><span class="brw-sub">${escape(catalogue?.title ?? plot.store)} · ${escape(period)}</span></div>
 <div role="gridcell" class="brw-cell brw-c-cat" title="${escape(catalogue?.title ?? plot.store)}">${escape(catalogue?.title ?? plot.store)}</div>
@@ -465,7 +591,7 @@ export class PlotBrowserControl {
     const plot = this.find(key);
     if (!plot) return;
     if (target.closest("[data-favourite]")) return this.host.favourite({ store: plot.store, item: plot.item }, !plot.favourite);
-    this.select(plot);
+    this.select(plot, event.shiftKey ? "range" : event.ctrlKey || event.metaKey ? "toggle" : "only");
   }
 
   private keyed(event: KeyboardEvent): void {
@@ -476,8 +602,14 @@ export class PlotBrowserControl {
     if (event.key in moves) {
       event.preventDefault();
       const next = Math.min(this.rows.length - 1, Math.max(0, at < 0 ? 0 : moves[event.key]));
-      this.select(this.rows[next]);
+      this.select(this.rows[next], event.shiftKey ? "range" : "only");
       this.scrollTo(next);
+    } else if ((event.key === "a" || event.key === "A") && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      this.selectAll();
+    } else if (event.key === "Escape" && this.picked.size > 1) {
+      event.preventDefault();
+      this.select(this.selection);
     } else if (event.key === "Enter" && this.selected) {
       event.preventDefault();
       this.openPlot(this.selected);
@@ -514,7 +646,46 @@ export class PlotBrowserControl {
     return (!this.adding && this.find(this.hovered)) || this.find(this.selected);
   }
 
+  /** The set the details show, when more than one plot is selected and the pointer is not on another (BRW-28). */
+  private get detailedSet(): BrowserPlot[] | undefined {
+    if (this.picked.size < 2) return undefined;
+    if (!this.adding && this.hovered && !this.picked.has(this.hovered) && this.find(this.hovered)) return undefined;
+    return this.selectedPlots;
+  }
+
+  /** The details of a set: how many, its tags (each removable from all), Save set as tag, and who is left out (BRW-21, BRW-28). */
+  private drawSetDetails(plots: BrowserPlot[]): void {
+    const { title, leftOut } = describeSet(plots, this.view.catalogues);
+    const writable = plots.some((p) => this.writable(p));
+    const tagItems = tagFacets(plots)
+      .map(
+        (f) =>
+          `<li><span class="brw-tag">${escape(f.label)}</span> <span class="brw-quiet">${f.count} of ${plots.length}</span>${writable ? ` <button type="button" class="brw-untag" data-untag="${escape(f.value)}" aria-label="Remove tag ${escape(f.label)} from the ${plots.length} plots" title="Remove from every plot selected">×</button>` : ""}</li>`,
+      )
+      .join("");
+    const adder = !writable
+      ? ""
+      : this.adding
+        ? `<div class="brw-adder"><input class="brw-tag-input" type="text" maxlength="40" aria-label="Tag for the ${plots.length} plots" placeholder="Tag"><div class="brw-suggest" aria-label="Tags already used"></div><p class="brw-quiet">Every plot selected gets this tag, so the set can be gathered again by choosing it. Shared through each catalogue; not a change to the plots.</p></div>`
+        : `<button type="button" class="brw-add">Save set as tag</button>`;
+    this.details.innerHTML = `<h2 class="brw-d-title">${escape(title)}</h2>
+<dl>
+<dt>Tags</dt><dd><ul class="brw-tags">${tagItems || `<li class="brw-quiet">None</li>`}</ul>${adder}${leftOut ? `<p class="brw-quiet">${escape(leftOut)}</p>` : ""}</dd>
+</dl>
+<div class="brw-actions"><button type="button" class="brw-select-none">Clear selection</button></div>`;
+    if (this.adding) {
+      this.drawSuggestions();
+      this.details.querySelector<HTMLInputElement>(".brw-tag-input")!.focus();
+    }
+  }
+
+  private writable(plot: PlotInStore): boolean {
+    return taggable(plot, this.view.catalogues);
+  }
+
   private drawDetails(): void {
+    const set = this.detailedSet;
+    if (set) return this.drawSetDetails(set);
     const plot = this.detailed;
     if (!plot) {
       this.details.innerHTML = `<p class="brw-quiet">Select a plot to see its details, tag it or open it.</p>`;
@@ -552,15 +723,19 @@ export class PlotBrowserControl {
   }
 
   private drawSuggestions(): void {
+    const set = this.detailedSet;
     const plot = this.detailed;
     const box = this.details.querySelector<HTMLElement>(".brw-suggest");
     const input = this.details.querySelector<HTMLInputElement>(".brw-tag-input");
     if (!plot || !box || !input) return;
-    const offered = tagSuggestions(this.view.plots, input.value, plot.tags ?? []);
+    // A set is offered every tag used: one some of its plots hold already is still worth giving the rest.
+    const offered = tagSuggestions(this.view.plots, input.value, set ? [] : (plot.tags ?? []));
     box.innerHTML = offered.map((t) => `<button type="button" class="brw-suggestion" data-suggest="${escape(t)}">${escape(t)}</button>`).join("");
   }
 
   private detailsClicked(target: HTMLElement): void {
+    const set = this.detailedSet;
+    if (set) return this.setClicked(target, set);
     const plot = this.detailed;
     if (!plot) return;
     const where = { store: plot.store, item: plot.item };
@@ -570,11 +745,28 @@ export class PlotBrowserControl {
     else if (suggestion !== undefined) this.addTag(suggestion);
     else if (target.closest(".brw-add")) {
       this.adding = true;
-      this.selected = plotKey(plot);
+      this.selected = this.anchor = plotKey(plot);
+      this.picked.clear();
+      this.picked.add(this.selected);
       this.drawRows();
+      this.drawSetBar();
       this.drawDetails();
     } else if (target.closest(".brw-open-plot")) this.host.open(where);
     else if (target.closest(".brw-fav-toggle")) this.host.favourite(where, !plot.favourite);
+  }
+
+  private setClicked(target: HTMLElement, plots: BrowserPlot[]): void {
+    const where = plots.map((p) => ({ store: p.store, item: p.item }));
+    const untag = target.closest<HTMLElement>("[data-untag]")?.dataset.untag;
+    const suggestion = target.closest<HTMLElement>("[data-suggest]")?.dataset.suggest;
+    if (untag !== undefined) {
+      this.host.tags(where, [], [untag]);
+      this.say(`Removing tag ${untag} from ${plural(plots.length, "plot")}…`);
+    } else if (suggestion !== undefined) this.addTag(suggestion);
+    else if (target.closest(".brw-add")) {
+      this.adding = true;
+      this.drawDetails();
+    } else if (target.closest(".brw-select-none")) this.select(undefined);
   }
 
   private detailsKeyed(event: KeyboardEvent): void {
@@ -591,15 +783,78 @@ export class PlotBrowserControl {
     }
   }
 
+  /** Tag the plot selected, or every plot of the set (Save set as tag, BRW-28): the host says who was left out. */
   private addTag(text: string): void {
     const tag = text.replace(/\s+/g, " ").trim();
-    const plot = this.find(this.selected);
-    if (!plot) return;
+    const plots = this.picked.size > 1 ? this.selectedPlots : [this.find(this.selected)].filter((p): p is BrowserPlot => !!p);
+    if (!plots.length) return;
     if (!tag) return this.say("A tag needs at least one letter or number.");
     if (tag.length > 40) return this.say("A tag is at most 40 characters.");
     this.adding = false;
-    this.host.tags([{ store: plot.store, item: plot.item }], [tag], []);
-    this.say(`Adding tag ${tag}…`);
+    this.host.tags(
+      plots.map((p) => ({ store: p.store, item: p.item })),
+      [tag],
+      [],
+    );
+    this.say(plots.length > 1 ? `Tagging ${plots.length} plots ${tag}…` : `Adding tag ${tag}…`);
     this.drawDetails();
+  }
+
+  // --- Renaming a tag (BRW-22) ------------------------------------------------------------------
+
+  private filtersClicked(target: HTMLElement): void {
+    if (target.closest(".brw-fold")) return this.change({ ...this.state, filters_folded: !this.state.filters_folded });
+    const tag = target.closest<HTMLElement>("[data-rename]")?.dataset.rename;
+    if (tag !== undefined) {
+      this.renaming = { tag, to: tag };
+      this.drawFilters(chips(this.state, this.view.catalogues).length);
+      const input = this.filters.querySelector<HTMLInputElement>(".brw-rename-input");
+      input?.focus();
+      input?.select();
+      return;
+    }
+    if (target.closest(".brw-rename-do")) this.rename(false);
+    else if (target.closest(".brw-rename-remove")) this.rename(true);
+    else if (target.closest(".brw-rename-cancel")) this.stopRenaming();
+  }
+
+  /** The rename field's buttons, saying how many plots each would change. */
+  private drawRenameButtons(): void {
+    const box = this.filters.querySelector<HTMLElement>(".brw-rename-buttons");
+    if (!box || !this.renaming) return;
+    const { tag, to } = this.renaming;
+    const { changes, fixed } = renameReach(this.view, tag);
+    const name = to.replace(/\s+/g, " ").trim();
+    const same = name === tag.replace(/\s+/g, " ").trim();
+    box.innerHTML = `<button type="button" class="brw-rename-do"${!name || same || !changes ? " disabled" : ""}>Rename on ${plural(changes, "plot")}</button>
+<button type="button" class="brw-rename-remove"${changes ? "" : " disabled"}>Remove from ${plural(changes, "plot")}</button>
+<button type="button" class="brw-rename-cancel">Cancel</button>
+${fixed ? `<p class="brw-quiet">${plural(fixed, "plot")} in read-only catalogues will keep it.</p>` : ""}`;
+  }
+
+  private rename(remove: boolean): void {
+    if (!this.renaming) return;
+    const { tag, to } = this.renaming;
+    const name = to.replace(/\s+/g, " ").trim();
+    if (!remove && !name) return this.say("A tag needs at least one letter or number.");
+    if (!remove && name.length > 40) return this.say("A tag is at most 40 characters.");
+    if (!remove && name === tag) return this.stopRenaming();
+    if (!renameReach(this.view, tag).changes) return this.say(`No plot that can be changed holds ${tag}.`);
+    this.host.renameTag(tag, remove ? undefined : name);
+    this.say(remove ? `Removing tag ${tag}…` : `Renaming tag ${tag} to ${name}…`);
+    // A filter on the old name follows it to the new one, or goes with it.
+    const filtered = (this.state.tags ?? []).some((t) => tagKey(t) === tagKey(tag));
+    this.renaming = undefined;
+    if (filtered) {
+      const kept = (this.state.tags ?? []).filter((t) => tagKey(t) !== tagKey(tag));
+      this.change({ ...this.state, tags: remove ? kept : [...kept, name] });
+    } else this.drawFilters(chips(this.state, this.view.catalogues).length);
+  }
+
+  private stopRenaming(): void {
+    const tag = this.renaming?.tag;
+    this.renaming = undefined;
+    this.drawFilters(chips(this.state, this.view.catalogues).length);
+    if (tag !== undefined) this.filters.querySelector<HTMLElement>(`[data-rename="${CSS.escape(tag)}"]`)?.focus();
   }
 }

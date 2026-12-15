@@ -26,7 +26,7 @@ import { PRESETS } from "../../webview/exportlogic.js";
 import { READ_ONLY } from "../../src/figures.js";
 import type { TagsReply } from "@debrief/schemas";
 import type { CatalogueEntry } from "../../webview/panels/catalogues.js";
-import { browserView, favouritePlot, registerBrowser, tagPlots, type BrowserHost, type Favourite } from "../../webview/panels/flows/browser.js";
+import { browserView, favouritePlot, registerBrowser, renameTag, tagPlots, type BrowserHost, type Favourite } from "../../webview/panels/flows/browser.js";
 
 // --- A recording fake host --------------------------------------------------------------------------
 
@@ -910,6 +910,7 @@ function browserHost(r: Recorder, reply: TagsReply = { changed: [], left_out: []
     favourites: () => favourites,
     setFavourite: async (favourite, on) => void r.said.push({ call: ["setFavourite", favourite, on] }),
     setTags: async (plots, add, remove) => (r.said.push({ call: ["setTags", plots, add, remove] }), reply),
+    renameTag: async (tag, to) => (r.said.push({ call: ["renameTag", tag, to] }), reply),
     refreshBrowser: async () => void r.said.push({ open: ["browser"] }),
     showBrowser: (filters) => void r.said.push({ open: ["browser", filters] }),
   };
@@ -952,6 +953,26 @@ describe("the Plot browser (shared flows)", () => {
     expect(await tagPlots(browserHost(r, { changed: [{ store: "trial", item: "run-1", tags: ["CPA"] }], left_out: [] }), [{ store: "trial", item: "run-1" }], ["CPA"], [])).toBeUndefined();
     r.ready = false;
     expect(await tagPlots(browserHost(r), [{ store: "trial", item: "run-1" }], ["CPA"], [])).toMatch(/tool service/);
+  });
+
+  it("renames or removes a tag across the catalogues, saying how many changed and who kept it (BRW-22)", async () => {
+    const r = new Recorder();
+    const reply: TagsReply = {
+      changed: [
+        { store: "trial", item: "run-1", tags: ["Serial 3"] },
+        { store: "trial", item: "run-2", tags: ["Serial 3"] },
+      ],
+      left_out: [{ store: "castle", item: "c-1", reason: "CASTLE 26 is read-only." }],
+    };
+    expect(await renameTag(browserHost(r, reply), "serial3", "Serial 3")).toBe("Tag serial3 renamed Serial 3 on 2 plots. 1 plot left out: CASTLE 26 is read-only.");
+    expect(await renameTag(browserHost(r, { changed: reply.changed, left_out: [] }), "draft", undefined)).toBe("Tag draft removed from 2 plots.");
+    expect(r.calls).toEqual([
+      ["renameTag", "serial3", "Serial 3"],
+      ["renameTag", "draft", undefined],
+    ]);
+    expect(r.opened).toEqual([["browser"], ["browser"]]);
+    r.ready = false;
+    expect(await renameTag(browserHost(r), "draft", undefined)).toMatch(/tool service/);
   });
 
   it("keeps a favourite by catalogue and item, and refuses one in a catalogue that cannot be read (BRW-23)", async () => {

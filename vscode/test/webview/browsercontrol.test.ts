@@ -24,7 +24,7 @@ const view = fixture.browser!;
 beforeEach(() => {
   element = document.createElement("div");
   document.body.append(element);
-  host = { open: vi.fn(), tags: vi.fn(), favourite: vi.fn(), stateChanged: vi.fn(), sketch: vi.fn() };
+  host = { open: vi.fn(), tags: vi.fn(), favourite: vi.fn(), stateChanged: vi.fn(), sketch: vi.fn(), renameTag: vi.fn(), focus: vi.fn() };
   control = new PlotBrowserControl(element, host);
 });
 
@@ -215,5 +215,144 @@ describe("the Plot browser's details (BRW-40, BRW-41)", () => {
       expect(host.stateChanged.mock.lastCall![0].map_folded).toBe(true);
       expect(q(".brw-map-box").hidden).toBe(true);
     });
+  });
+});
+
+const row = (item: string) => q(`[data-plot='sim/${item}'] .brw-c-title`);
+const click = (target: HTMLElement, keys: MouseEventInit = {}) => target.dispatchEvent(new MouseEvent("click", { bubbles: true, ...keys }));
+
+describe("the Plot browser's sets (BRW-25, BRW-28)", () => {
+  const mixed = (): BrowserView => ({
+    catalogues: [
+      { store: "sim", catalogue: "sim", title: "Simulation" },
+      { store: "old", catalogue: "old", title: "CASTLE 26", read_only: true },
+    ],
+    plots: [...many(5).plots, { store: "old", item: "c-1", title: "Castle 1", tags: ["Odd"] }],
+  });
+
+  it("selects by click, Ctrl-click and Shift-click, the rows marked selected", () => {
+    control.show(many(6), { sort: "title", descending: false });
+    click(row("run-1"));
+    click(row("run-3"), { ctrlKey: true });
+    expect(control.selectedPlots.map((p) => p.item)).toEqual(["run-1", "run-3"]);
+    click(row("run-5"), { shiftKey: true });
+    expect(control.selectedPlots.map((p) => p.item)).toEqual(["run-3", "run-4", "run-5"]);
+    click(row("run-4"), { metaKey: true });
+    expect(control.selectedPlots.map((p) => p.item)).toEqual(["run-3", "run-5"]);
+    expect(all(".brw-row[aria-selected='true']").map((r) => r.dataset.plot)).toEqual(["sim/run-3", "sim/run-5"]);
+    expect(q(".brw-list").getAttribute("aria-multiselectable")).toBe("true");
+    click(row("run-0"));
+    expect(control.selectedPlots.map((p) => p.item)).toEqual(["run-0"]);
+  });
+
+  it("selects from the keyboard: Shift with the arrows extends, Ctrl+A takes all, Escape keeps one", () => {
+    control.show(many(4), { sort: "title", descending: false });
+    const body = q(".brw-body");
+    const key = (k: string, keys: KeyboardEventInit = {}) => body.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, ...keys }));
+    key("ArrowDown");
+    key("ArrowDown", { shiftKey: true });
+    key("ArrowDown", { shiftKey: true });
+    expect(control.selectedPlots.map((p) => p.item)).toEqual(["run-0", "run-1", "run-2"]);
+    key("Escape");
+    expect(control.selectedPlots.map((p) => p.item)).toEqual(["run-2"]);
+    key("a", { ctrlKey: true });
+    expect(control.selectedPlots).toHaveLength(4);
+  });
+
+  it("selects every plot the filters match with Select all N, and clears the selection", () => {
+    control.show(many(10), { tags: ["Odd"] });
+    expect(q(".brw-select-all").textContent).toBe("Select all 5");
+    q(".brw-select-all").click();
+    expect(control.selectedPlots.map((p) => p.item)).toEqual(control.shownPlots.map((p) => p.item));
+    expect(q(".brw-picked").textContent).toBe("5 selected");
+    expect(element.querySelector(".brw-select-all")).toBeNull();
+    q(".brw-setbar .brw-select-none").click();
+    expect(control.selectedPlots).toEqual([]);
+  });
+
+  it("shows the set's tags with how many hold each, and says who tagging leaves out (BRW-21)", () => {
+    control.show(mixed());
+    control.selectAll();
+    expect(q(".brw-d-title").textContent).toBe("6 plots selected");
+    expect(q(".brw-details .brw-tags").textContent).toContain("Odd 3 of 6");
+    expect(q(".brw-details").textContent).toContain("1 plot in read-only catalogues will be left out of tagging.");
+  });
+
+  it("saves the set as a tag on every plot selected, and removes a tag from all of them (BRW-28)", () => {
+    control.show(mixed());
+    control.selectAll();
+    q(".brw-details .brw-add").click();
+    const input = q<HTMLInputElement>(".brw-tag-input");
+    expect(document.activeElement).toBe(input);
+    input.value = "Monte Carlo A";
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    const all6 = control.selectedPlots.map((p) => ({ store: p.store, item: p.item }));
+    expect(all6).toHaveLength(6);
+    expect(host.tags).toHaveBeenLastCalledWith(all6, ["Monte Carlo A"], []);
+    expect(q(".brw-status").textContent).toBe("Tagging 6 plots Monte Carlo A…");
+    q("[data-untag='Odd']").click();
+    expect(host.tags).toHaveBeenLastCalledWith(all6, [], ["Odd"]);
+  });
+
+  it("keeps the selection the host still shows when the plots come again", () => {
+    control.show(many(4));
+    control.selectAll();
+    control.show({ ...many(4), plots: many(4).plots.slice(1) });
+    expect(control.selectedPlots).toHaveLength(3);
+  });
+});
+
+describe("renaming a tag (BRW-22)", () => {
+  const tagged = (): BrowserView => ({
+    catalogues: [
+      { store: "sim", catalogue: "sim", title: "Simulation" },
+      { store: "old", catalogue: "old", title: "CASTLE 26", read_only: true },
+    ],
+    plots: [...many(4).plots, { store: "old", item: "c-1", title: "Castle 1", tags: ["odd"] }],
+  });
+
+  it("first says how many plots it changes and how many keep it, then renames", () => {
+    control.show(tagged(), { tags: ["Odd"] });
+    q("[data-rename='Odd']").click();
+    const input = q<HTMLInputElement>(".brw-rename-input");
+    expect(document.activeElement).toBe(input);
+    expect(q(".brw-rename-do").hasAttribute("disabled")).toBe(true);
+    expect(q(".brw-rename-remove").textContent).toBe("Remove from 2 plots");
+    expect(q(".brw-rename-buttons").textContent).toContain("1 plot in read-only catalogues will keep it.");
+    input.value = "Odd runs";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(q(".brw-rename-do").textContent).toBe("Rename on 2 plots");
+    q(".brw-rename-do").click();
+    expect(host.renameTag).toHaveBeenCalledWith("Odd", "Odd runs");
+    // The filter on the old name follows it.
+    expect(control.viewState.tags).toEqual(["Odd runs"]);
+    expect(element.querySelector(".brw-rename-input")).toBeNull();
+  });
+
+  it("removes a tag, and Escape leaves it as it was", () => {
+    control.show(tagged());
+    q("[data-rename='Odd']").click();
+    q<HTMLInputElement>(".brw-rename-input").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(element.querySelector(".brw-rename-input")).toBeNull();
+    expect(host.renameTag).not.toHaveBeenCalled();
+    q("[data-rename='Odd']").click();
+    q(".brw-rename-remove").click();
+    expect(host.renameTag).toHaveBeenCalledWith("Odd", undefined);
+  });
+});
+
+describe("Focus (BRW-37)", () => {
+  it("is offered only where the host can give the browser the window, and shows when it is on", () => {
+    expect(q(".brw-focus").hidden).toBe(true);
+    const other = document.createElement("div");
+    document.body.append(other);
+    const focusing = new PlotBrowserControl(other, host, { focus: true });
+    const button = other.querySelector<HTMLButtonElement>(".brw-focus")!;
+    expect(button.hidden).toBe(false);
+    button.click();
+    expect(host.focus).toHaveBeenCalledOnce();
+    focusing.focused(true);
+    expect(button.getAttribute("aria-pressed")).toBe("true");
+    expect(button.textContent).toBe("Leave focus");
   });
 });

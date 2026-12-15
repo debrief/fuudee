@@ -857,13 +857,37 @@ def set_tags(request_json: str) -> str:
         remove = [plot_tags.clean(t) for t in request.get("remove", [])]
     except plot_tags.TagError as error:
         return json.dumps({"error": str(error)})
+    return _change_tags(request["plots"], lambda held: plot_tags.retag(held, add, remove))
+
+
+def rename_tag(request_json: str) -> str:
+    """A tag renamed, or removed when `to` is left out, in every plot holding it, as
+    debrief/rename_tag does (BRW-22): renamed to a tag a plot holds, the two merge."""
+    request = json.loads(request_json)
+    try:
+        key = plot_tags.clean(request["tag"]).casefold()
+        if request.get("to") is not None:
+            plot_tags.clean(request["to"])
+    except plot_tags.TagError as error:
+        return json.dumps({"error": str(error)})
+    holding = [
+        {"store": "play", "item": item}
+        for item in _cat().item_ids()
+        if any(t.casefold() == key for t in _cat().read_item(item).properties.debrief_tags or [])
+    ]
+    return _change_tags(
+        holding, lambda held: plot_tags.rename(held, request["tag"], request.get("to"))
+    )
+
+
+def _change_tags(plots: list[dict[str, str]], change: Any) -> str:
+    """Each plot's tags changed in its item, not a revision (BRW-18): the plots that
+    changed, and those left out with why (BRW-21)."""
     changed: list[dict[str, Any]] = []
     left_out: list[dict[str, str]] = []
-    for plot in request["plots"]:
+    for plot in plots:
         try:
-            kept = _cat().change_tags(
-                plot["item"], lambda held: plot_tags.retag(held, add, remove), YOU.name
-            )
+            kept = _cat().change_tags(plot["item"], change, YOU.name)
         except (CatalogueError, OSError, ValueError) as error:
             left_out.append({**plot, "reason": str(error)})
             continue

@@ -1,6 +1,6 @@
 import type { BrowserPlot, BrowserView } from "@debrief/schemas";
 import { describe, expect, it } from "vitest";
-import { axisOf, barOf, chips, cleared, describeCount, describeNothing, describeUnmapped, matches, meets, shown, sketchOf, SKETCH_POINTS, tagFacets, tagSuggestions } from "../../webview/browserlogic.js";
+import { axisOf, barOf, chips, cleared, describeCount, describeNothing, describeSet, describeUnmapped, matches, meets, rangeOf, renameReach, shown, sketchOf, SKETCH_POINTS, tagFacets, tagSuggestions } from "../../webview/browserlogic.js";
 
 const plot = (item: string, over: Partial<BrowserPlot> = {}): BrowserPlot => ({
   store: "study",
@@ -127,5 +127,37 @@ describe("the Plot browser's map (BRW-07, BRW-13, BRW-30)", () => {
     expect(points.length / 2).toBeLessThanOrEqual(SKETCH_POINTS + 1);
     expect(points.slice(0, 2)).toEqual([0, 50]);
     expect(points.slice(-2)).toEqual([9.99, 50.999]);
+  });
+});
+
+describe("sets and renaming (BRW-21, BRW-22, BRW-25)", () => {
+  const rows = ["a", "b", "c", "d"].map((i) => plot(i));
+  const key = (i: string) => `study/${i}`;
+  it("takes the rows between two, either way, and the one alone with no start", () => {
+    expect(rangeOf(rows, key("b"), key("d"))).toEqual([key("b"), key("c"), key("d")]);
+    expect(rangeOf(rows, key("c"), key("a"))).toEqual([key("a"), key("b"), key("c")]);
+    expect(rangeOf(rows, undefined, key("c"))).toEqual([key("c")]);
+    expect(rangeOf(rows, key("gone"), key("c"))).toEqual([key("c")]);
+    expect(rangeOf(rows, key("a"), key("gone"))).toEqual([]);
+  });
+  it("counts the set, and those tagging leaves out", () => {
+    const catalogues = [
+      { store: "study", title: "Trial K" },
+      { store: "castle", title: "CASTLE 26", read_only: true },
+    ];
+    expect(describeSet(rows, catalogues)).toEqual({ title: "4 plots selected" });
+    expect(describeSet([...rows, plot("c-1", { store: "castle" })], catalogues).leftOut).toBe("1 plot in read-only catalogues will be left out of tagging.");
+    expect(describeSet([plot("c-1", { store: "castle" })], catalogues).leftOut).toMatch(/read-only: their tags cannot/);
+  });
+  it("counts the plots a rename changes, ignoring case, and those that keep the tag", () => {
+    const v: BrowserView = {
+      catalogues: [
+        { store: "study", title: "Trial K" },
+        { store: "castle", title: "CASTLE 26", read_only: true },
+      ],
+      plots: [plot("a", { tags: ["CPA"] }), plot("b", { tags: ["cpa ", "x"] }), plot("c"), plot("c-1", { store: "castle", tags: ["Cpa"] })],
+    };
+    expect(renameReach(v, "cpa")).toEqual({ changes: 2, fixed: 1 });
+    expect(renameReach(v, "none")).toEqual({ changes: 0, fixed: 0 });
   });
 });

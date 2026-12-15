@@ -122,6 +122,24 @@ def test_the_playground_tags_plots_as_the_service_does(plot, monkeypatch):
     assert "error" in json.loads(play.set_tags(json.dumps(long_tag)))
 
 
+def test_the_playground_renames_and_removes_a_tag_across_its_catalogue(plot, monkeypatch):
+    """BRW-22: every plot holding the tag, ignoring case; renamed to one held, the two merge;
+    left out, the tag is removed. Not a revision (BRW-18)."""
+    play = _play()
+    catalogue, item = plot
+    monkeypatch.setattr(play, "catalogue", catalogue)
+    steps = len(catalogue.history(item).steps())
+    add = {"plots": [{"store": "play", "item": item}], "add": ["serial3", "CPA"], "remove": []}
+    play.set_tags(json.dumps(add))
+    reply = json.loads(play.rename_tag(json.dumps({"tag": "SERIAL3", "to": "cpa"})))
+    assert reply["changed"] == [{"store": "play", "item": item, "tags": ["cpa"]}]
+    reply = json.loads(play.rename_tag(json.dumps({"tag": "cpa"})))
+    assert reply["changed"] == [{"store": "play", "item": item, "tags": []}]
+    assert not catalogue.read_item(item).properties.debrief_tags
+    assert len(catalogue.history(item).steps()) == steps
+    assert "error" in json.loads(play.rename_tag(json.dumps({"tag": "cpa", "to": "x" * 41})))
+
+
 def test_the_playground_reads_a_plots_features_for_the_browsers_sketch(plot, monkeypatch):
     """BRW-07: the tracks' positions from the plot file; a plot not there says why."""
     play = _play()
