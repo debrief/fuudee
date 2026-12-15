@@ -100,7 +100,7 @@ export class PlotBrowserControl {
     element.classList.add("brw");
     element.setAttribute("role", "group");
     element.setAttribute("aria-label", "Plot browser");
-    element.innerHTML = `
+    element.innerHTML = `<div class="brw-grid">
 <aside class="brw-filters" aria-label="Filters"></aside>
 <section class="brw-main">
   <div class="brw-toolbar">
@@ -117,7 +117,8 @@ export class PlotBrowserControl {
   </div>
 </section>
 <aside class="brw-details" aria-label="Plot details"></aside>
-<p class="brw-status" aria-live="polite"></p>`;
+<p class="brw-status" aria-live="polite"></p>
+</div>`;
     this.filters = element.querySelector(".brw-filters")!;
     this.search = element.querySelector(".brw-search")!;
     this.chipsBox = element.querySelector(".brw-chips")!;
