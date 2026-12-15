@@ -232,7 +232,7 @@ def test_narrative_import_answers_are_remembered_per_dialect_and_say_layout_3(
         ),
         path,
     )
-    assert json.loads(path.read_text())["config_version"] == 3 == CONFIG_VERSION - 1
+    assert json.loads(path.read_text())["config_version"] == 3 < CONFIG_VERSION
     answers = narrative_answers(load_config(path), "narrative-document")
     assert answers is not None
     assert answers.skip_types == ["", "COMMS"] and answers.within_period is True
@@ -262,7 +262,7 @@ def test_the_error_cut_off_is_3_until_remembered_and_says_layout_4(tmp_path: Pat
     update_config(lambda c: with_tma_error_cut_off(c, 1.5), path)
     assert tma_error_cut_off(load_config(path)) == 1.5
     raw = json.loads(path.read_text())
-    assert raw["tma_error_cut_off"] == 1.5 and raw["config_version"] == 4 == CONFIG_VERSION
+    assert raw["tma_error_cut_off"] == 1.5 and raw["config_version"] == 4 < CONFIG_VERSION
     update_config(lambda c: with_tma_error_cut_off(c, 3), path)
     assert json.loads(path.read_text()) == {"config_version": 1, "stores": []}
     with pytest.raises(ConfigError, match="not an error cut-off"):

@@ -2,7 +2,7 @@
   "kind": "show_plot",
   "plot": {
     "type": "FeatureCollection",
-    "schema_version": "0.0.24",
+    "schema_version": "0.0.25",
     "features": [
       {
         "type": "Feature",

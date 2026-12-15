@@ -2637,6 +2637,22 @@ export interface ExportedImage {
   short: string;
 }
 /**
+ * A plot the analyst marked as a favourite (BRW-23).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "FavouritePlot".
+ */
+export interface FavouritePlot {
+  /**
+   * The id in the plot's catalog.json.
+   */
+  catalogue: string;
+  /**
+   * The plot's item id in that catalogue.
+   */
+  item: string;
+}
+/**
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
  * via the `definition` "FigureIdParams".
  */
@@ -5910,11 +5926,32 @@ export interface StacItemProperties {
    */
   "debrief:revisions"?: string[] | null;
   "debrief:schema_version": string;
+  /**
+   * Short labels the analysts gave the plot, to group and gather plots of relevance (BRW-17), shared through the catalogue. Each one or more characters and at most 40, without spaces at either end; no two the same ignoring case. Catalogue metadata: a change to them is not a revision, flags no product and is not a step in the plot's history (BRW-18, CAP-12).
+   */
+  "debrief:tags"?: string[] | null;
+  /**
+   * Who last changed the item's tags, and when (BRW-42).
+   */
+  "debrief:tags_changed"?: TagsChanged | null;
   description?: string | null;
   end_datetime?: string | null;
   start_datetime?: string | null;
   title?: string | null;
   [k: string]: unknown;
+}
+/**
+ * Who last changed an item's tags, and when (BRW-42).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "TagsChanged".
+ */
+export interface TagsChanged {
+  at: string;
+  /**
+   * Who changed them: the agent's name.
+   */
+  by: string;
 }
 /**
  * A host's image stamped with its ID and the export recorded, given back to write.
@@ -6832,9 +6869,13 @@ export interface UndoAskedMessage {
  */
 export interface UserConfig {
   /**
-   * Version of this file's layout: 1 while it holds only stores; 2 once it holds track_import_mode; 3 once it holds narrative_import; 4 once it holds tma_error_cut_off. An earlier Debrief cannot read a later layout.
+   * Version of this file's layout: 1 while it holds only stores; 2 once it holds track_import_mode; 3 once it holds narrative_import; 4 once it holds tma_error_cut_off; 5 once it holds favourites. An earlier Debrief cannot read a later layout.
    */
   config_version: number;
+  /**
+   * The plots the analyst marked as favourites in the Plot browser (BRW-23), by catalogue and item id. Personal: kept here and never in a catalogue. A favourite whose plot can no longer be found is kept, and left out of what the browser shows (BRW-24).
+   */
+  favourites?: FavouritePlot[] | null;
   /**
    * The analyst's last answers to the questions asked before a Word or PDF narrative is read into a plot, one set for each dialect, so they are offered again next time and confirmed with one key (CAP-19; product owner, 15 Oct 2026). User state, kept here and never in a catalogue or a plot file; importers are given the answers.
    */

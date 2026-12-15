@@ -32,7 +32,7 @@ from pydantic import (
 
 
 metamodel_version = "1.12.0"
-version = "0.0.24"
+version = "0.0.25"
 
 
 class ConfiguredBaseModel(BaseModel):
@@ -1904,6 +1904,7 @@ class ItemRef(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -1915,6 +1916,7 @@ class ItemRef(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -2347,6 +2349,7 @@ class SourceTrackRef(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -2358,6 +2361,7 @@ class SourceTrackRef(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -2430,6 +2434,7 @@ class TrackSupply(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -2441,6 +2446,7 @@ class TrackSupply(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -4225,6 +4231,7 @@ class ItemRevision(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -4236,6 +4243,7 @@ class ItemRevision(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -4269,8 +4277,9 @@ class ItemRevision(ConfiguredBaseModel):
                        'ExportedImage',
                        'OpenRevisionParams',
                        'OpenRevisionReply']} })
-    by: Optional[str] = Field(default=None, description="""Who gave the answer: the agent's name.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRevision', 'ImageExport', 'EarlierRead']} })
+    by: Optional[str] = Field(default=None, description="""Who gave the answer: the agent's name.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRevision', 'TagsChanged', 'ImageExport', 'EarlierRead']} })
     at: Optional[str] = Field(default=None, description="""When the answer was given.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRevision',
+                       'TagsChanged',
                        'ImageExport',
                        'EarlierRead',
                        'ListedStep',
@@ -4595,6 +4604,8 @@ class StacItemProperties(ConfiguredBaseModel):
     debrief_imported: Optional[bool] = Field(default=None, alias="debrief:imported", description="""Whether the item came in by importing source files: its history starts with a record naming the files it read. Only such items can be new data for a plot (CAP-10; decision, product owner, 16 Oct 2026). Derived at each change, never authoritative.""", json_schema_extra = { "linkml_meta": {'domain_of': ['StacItemProperties']} })
     debrief_origin: Optional[str] = Field(default=None, alias="debrief:origin", description="""The step_hash of the first step of the item's history: items that share it are copies of one plot, forked where their histories part (CAP-10). Derived at each change, never authoritative.""", json_schema_extra = { "linkml_meta": {'domain_of': ['StacItemProperties']} })
     debrief_revisions: Optional[list[str]] = Field(default=None, alias="debrief:revisions", description="""Every revision the item's history has had, each as the 16 symbols an image ID names it by (the first 80 bits of the content hash after each step, in Crockford's base 32), so an exported image is traced to its plot from the catalogue's items alone, never reading a plot that never had its revision (SUB-25). Derived at each change, never authoritative.""", json_schema_extra = { "linkml_meta": {'domain_of': ['StacItemProperties']} })
+    debrief_tags: Optional[list[str]] = Field(default=None, alias="debrief:tags", description="""Short labels the analysts gave the plot, to group and gather plots of relevance (BRW-17), shared through the catalogue. Each one or more characters and at most 40, without spaces at either end; no two the same ignoring case. Catalogue metadata: a change to them is not a revision, flags no product and is not a step in the plot's history (BRW-18, CAP-12).""", json_schema_extra = { "linkml_meta": {'domain_of': ['StacItemProperties']} })
+    debrief_tags_changed: Optional[TagsChanged] = Field(default=None, alias="debrief:tags_changed", description="""Who last changed the item's tags, and when (BRW-42).""", json_schema_extra = { "linkml_meta": {'domain_of': ['StacItemProperties']} })
 
     @field_validator('datetime')
     def pattern_datetime(cls, v):
@@ -4697,6 +4708,49 @@ class StacItemProperties(ConfiguredBaseModel):
                     raise ValueError(err_msg)
         elif isinstance(v, str) and not pattern.search(v):
             err_msg = f"Invalid debrief_revisions format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+    @field_validator('debrief_tags')
+    def pattern_debrief_tags(cls, v):
+        pattern=re.compile(r"^\S(.{0,38}\S)?$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid debrief_tags format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid debrief_tags format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+
+class TagsChanged(ConfiguredBaseModel):
+    """
+    Who last changed an item's tags, and when (BRW-42).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    by: str = Field(default=..., description="""Who changed them: the agent's name.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRevision', 'TagsChanged', 'ImageExport', 'EarlierRead']} })
+    at: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRevision',
+                       'TagsChanged',
+                       'ImageExport',
+                       'EarlierRead',
+                       'ListedStep',
+                       'NarrativeParams',
+                       'TmaSplitLegParams',
+                       'SplitTrackParams']} })
+
+    @field_validator('at')
+    def pattern_at(cls, v):
+        pattern=re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid at format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid at format: {v}"
             raise ValueError(err_msg)
         return v
 
@@ -5902,14 +5956,15 @@ class ToteTrack(ConfiguredBaseModel):
 
 class UserConfig(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'newest_config_version': {'tag': 'newest_config_version',
-                                                   'value': 4}},
+                                                   'value': 5}},
          'from_schema': 'https://debrief.info/schemas/debrief'})
 
-    config_version: int = Field(default=..., description="""Version of this file's layout: 1 while it holds only stores; 2 once it holds track_import_mode; 3 once it holds narrative_import; 4 once it holds tma_error_cut_off. An earlier Debrief cannot read a later layout.""", ge=1, json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig']} })
+    config_version: int = Field(default=..., description="""Version of this file's layout: 1 while it holds only stores; 2 once it holds track_import_mode; 3 once it holds narrative_import; 4 once it holds tma_error_cut_off; 5 once it holds favourites. An earlier Debrief cannot read a later layout.""", ge=1, json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig']} })
     stores: list[KnownStore] = Field(default=..., description="""Known stores, in the order the analyst sees them (SUB-17).""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig', 'StoresReply']} })
     track_import_mode: Optional[TrackImportModeEnum] = Field(default=None, description="""How tracks imported are plotted, over the ground or by dead reckoning: ask (the default, also when left out), or otg or dr once the analyst chose \"Use this choice for future imports\" (CAP-01). The analyst may clear it, to be asked again.""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig']} })
     narrative_import: Optional[list[NarrativeImportAnswers]] = Field(default=None, description="""The analyst's last answers to the questions asked before a Word or PDF narrative is read into a plot, one set for each dialect, so they are offered again next time and confirmed with one key (CAP-19; product owner, 15 Oct 2026). User state, kept here and never in a catalogue or a plot file; importers are given the answers.""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig']} })
     tma_error_cut_off: Optional[float] = Field(default=None, description="""The Bearings view's error cut-off, degrees (CAP-21; product owner, 25 Oct 2026): its Error pane is green while every residual counted is within it and pink otherwise, as legacy Debrief's Stacked Dots shaded it. Left out, 3 degrees, legacy's default. The analyst's preference, kept here and never in a catalogue or a plot file.""", ge=0.01, le=180, json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig']} })
+    favourites: Optional[list[FavouritePlot]] = Field(default=None, description="""The plots the analyst marked as favourites in the Plot browser (BRW-23), by catalogue and item id. Personal: kept here and never in a catalogue. A favourite whose plot can no longer be found is kept, and left out of what the browser shows (BRW-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig']} })
 
 
 class NarrativeImportAnswers(ConfiguredBaseModel):
@@ -5940,6 +5995,48 @@ class NarrativeImportAnswers(ConfiguredBaseModel):
             err_msg = f"Invalid dialect format: {v}"
             raise ValueError(err_msg)
         return v
+
+
+class FavouritePlot(ConfiguredBaseModel):
+    """
+    A plot the analyst marked as a favourite (BRW-23).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    catalogue: str = Field(default=..., description="""The id in the plot's catalog.json.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
+                       'SourceTrackRef',
+                       'TrackSupply',
+                       'ItemRevision',
+                       'FavouritePlot',
+                       'CoverageReport',
+                       'CoverageSource',
+                       'CoverageItem',
+                       'ReviewFlag',
+                       'FigureSource',
+                       'LoggedExport',
+                       'ItemAsked']} })
+    item: str = Field(default=..., description="""The plot's item id in that catalogue.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
+                       'SourceTrackRef',
+                       'TrackSupply',
+                       'ItemRevision',
+                       'FavouritePlot',
+                       'CoverageReport',
+                       'CoverageSource',
+                       'CoverageItem',
+                       'ReviewFlag',
+                       'FigureSource',
+                       'LoggedExport',
+                       'PlotParams',
+                       'ImportReply',
+                       'AddPlotFileReply',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ToteParams',
+                       'ItemAsked',
+                       'FigureIdParams',
+                       'ExportImageParams',
+                       'OpenRevisionParams',
+                       'HostRequest']} })
 
 
 class PlatformTrack(ConfiguredBaseModel):
@@ -6075,6 +6172,7 @@ class CoverageReport(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -6086,6 +6184,7 @@ class CoverageReport(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -6283,6 +6382,7 @@ class CoverageSource(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -6294,6 +6394,7 @@ class CoverageSource(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -6458,6 +6559,7 @@ class CoverageItem(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -6469,6 +6571,7 @@ class CoverageItem(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -6665,6 +6768,7 @@ class ReviewFlag(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -6676,6 +6780,7 @@ class ReviewFlag(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -6784,13 +6889,14 @@ class ImageExport(ConfiguredBaseModel):
                        'OpenRevisionParams',
                        'OpenRevisionReply']} })
     at: str = Field(default=..., description="""When it was exported.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRevision',
+                       'TagsChanged',
                        'ImageExport',
                        'EarlierRead',
                        'ListedStep',
                        'NarrativeParams',
                        'TmaSplitLegParams',
                        'SplitTrackParams']} })
-    by: Optional[str] = Field(default=None, description="""Who exported it: the agent's name.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRevision', 'ImageExport', 'EarlierRead']} })
+    by: Optional[str] = Field(default=None, description="""Who exported it: the agent's name.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRevision', 'TagsChanged', 'ImageExport', 'EarlierRead']} })
     format: ImageFormatEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PayloadRef',
                        'ImageExport',
                        'ImageRequest',
@@ -7046,6 +7152,7 @@ class FigureSource(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -7057,6 +7164,7 @@ class FigureSource(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -7152,6 +7260,7 @@ class LoggedExport(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -7163,6 +7272,7 @@ class LoggedExport(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -11471,6 +11581,7 @@ class PlotParams(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -11533,6 +11644,7 @@ class PlotChangeParams(PlotParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -11910,6 +12022,7 @@ class ImportReply(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -12000,6 +12113,7 @@ class AddPlotFileReply(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -12101,6 +12215,7 @@ class PreviewNarrativeParams(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -12133,13 +12248,14 @@ class EarlierRead(ConfiguredBaseModel):
                        'TakeNewDataReply',
                        'OpenRevisionReply']} })
     at: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRevision',
+                       'TagsChanged',
                        'ImageExport',
                        'EarlierRead',
                        'ListedStep',
                        'NarrativeParams',
                        'TmaSplitLegParams',
                        'SplitTrackParams']} })
-    by: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRevision', 'ImageExport', 'EarlierRead']} })
+    by: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRevision', 'TagsChanged', 'ImageExport', 'EarlierRead']} })
     how: str = Field(default=..., description="""The step's name, as the History view has it.""", json_schema_extra = { "linkml_meta": {'domain_of': ['EarlierRead']} })
     name: str = Field(default=..., description="""The file's name then.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ParameterValue',
                        'ToolRef',
@@ -12486,6 +12602,7 @@ class PreviewSensorParams(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -12804,6 +12921,7 @@ class ToteParams(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -12920,6 +13038,7 @@ class ReviewFlagListed(ReviewFlag):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -12931,6 +13050,7 @@ class ReviewFlagListed(ReviewFlag):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -13011,6 +13131,7 @@ class OpenParams(PlotParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -13095,6 +13216,7 @@ class HistoryParams(PlotParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -13161,6 +13283,7 @@ class ListedStep(ConfiguredBaseModel):
                        'ExportImageParams',
                        'HostRequest']} })
     at: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRevision',
+                       'TagsChanged',
                        'ImageExport',
                        'EarlierRead',
                        'ListedStep',
@@ -13232,6 +13355,7 @@ class MoveParams(PlotParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -13292,6 +13416,7 @@ class GotoParams(MoveParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -13371,6 +13496,7 @@ class SetColourParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -13443,6 +13569,7 @@ class SetHiddenParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -13513,6 +13640,7 @@ class SetTrackFrequenciesParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -13572,6 +13700,7 @@ class SetViewParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -13632,6 +13761,7 @@ class AddAnnotationParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -13719,6 +13849,7 @@ class EditAnnotationParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -13780,6 +13911,7 @@ class DeleteFeaturesParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -13835,6 +13967,7 @@ class SetNorthArrowParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -13890,6 +14023,7 @@ class AddNarrativeParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -13962,6 +14096,7 @@ class EditNarrativeParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -14037,6 +14172,7 @@ class ImportNarrativeParams(NarrativeChoices, PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -14169,6 +14305,7 @@ class NarrativeParams(PlotParams):
                        'NarrativeParams',
                        'SensorRow']} })
     at: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRevision',
+                       'TagsChanged',
                        'ImageExport',
                        'EarlierRead',
                        'ListedStep',
@@ -14192,6 +14329,7 @@ class NarrativeParams(PlotParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -14489,6 +14627,7 @@ class SensorsParams(PlotParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -14861,6 +15000,7 @@ class ResolveAmbiguityParams(PlotChangeParams, AmbiguityResolution):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -14924,6 +15064,7 @@ class ImportSensorParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -15043,6 +15184,7 @@ class SetArrayOffsetParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -15104,6 +15246,7 @@ class CutsParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -15170,6 +15313,7 @@ class TmaResidualsParams(PlotParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -15337,6 +15481,7 @@ class TmaCreateParams(PlotChangeParams, TmaRequest):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -15500,6 +15645,7 @@ class TmaSuggestParams(PlotParams, TmaRequest):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -15665,6 +15811,7 @@ class TmaSplitLegParams(PlotChangeParams):
                        'SetSourcePreferenceParams',
                        'LinkTracksParams']} })
     at: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRevision',
+                       'TagsChanged',
                        'ImageExport',
                        'EarlierRead',
                        'ListedStep',
@@ -15695,6 +15842,7 @@ class TmaSplitLegParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -15790,6 +15938,7 @@ class TmaExcludeCutParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -15869,6 +16018,7 @@ class EditTrackParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -15932,6 +16082,7 @@ class SplitTrackParams(PlotChangeParams):
                        'SetSourcePreferenceParams',
                        'LinkTracksParams']} })
     at: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRevision',
+                       'TagsChanged',
                        'ImageExport',
                        'EarlierRead',
                        'ListedStep',
@@ -15961,6 +16112,7 @@ class SplitTrackParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -16069,6 +16221,7 @@ class MergeTracksParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -16149,6 +16302,7 @@ class FindJumpsParams(PlotParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -16332,6 +16486,7 @@ class RemoveJumpsParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -16412,6 +16567,7 @@ class SmoothingPreviewParams(PlotParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -16497,6 +16653,7 @@ class SmoothTrackParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -16781,6 +16938,7 @@ class MarkFixParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -16843,6 +17001,7 @@ class CoverageParams(PlotParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -16894,6 +17053,7 @@ class ItemAsked(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -16905,6 +17065,7 @@ class ItemAsked(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -16975,6 +17136,7 @@ class TakeNewDataParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -17127,6 +17289,7 @@ class SetSourcePreferenceParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -17209,6 +17372,7 @@ class LinkTracksParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -17273,6 +17437,7 @@ class DismissNewDataParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -17327,6 +17492,7 @@ class ClearReviewFlagParams(PlotChangeParams):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -17376,6 +17542,7 @@ class FigureIdParams(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -17543,6 +17710,7 @@ class ExportImageParams(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -18051,6 +18219,7 @@ class OpenRevisionParams(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -18282,6 +18451,7 @@ class HostRequest(ConfiguredBaseModel):
                        'SourceTrackRef',
                        'TrackSupply',
                        'ItemRevision',
+                       'FavouritePlot',
                        'CoverageReport',
                        'CoverageSource',
                        'CoverageItem',
@@ -18436,6 +18606,7 @@ DebriefFeatureCollection.model_rebuild()
 StacLink.model_rebuild()
 StacAsset.model_rebuild()
 StacItemProperties.model_rebuild()
+TagsChanged.model_rebuild()
 TrackCoverage.model_rebuild()
 StacItem.model_rebuild()
 StacCatalog.model_rebuild()
@@ -18459,6 +18630,7 @@ ToteResult.model_rebuild()
 ToteTrack.model_rebuild()
 UserConfig.model_rebuild()
 NarrativeImportAnswers.model_rebuild()
+FavouritePlot.model_rebuild()
 PlatformTrack.model_rebuild()
 KnownStore.model_rebuild()
 CoverageReport.model_rebuild()

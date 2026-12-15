@@ -162,7 +162,7 @@ describe("a narrative import's answers", () => {
     );
     const raw = JSON.parse(readFileSync(file, "utf8"));
     expect(raw.config_version).toBe(3);
-    expect(CONFIG_VERSION).toBe(4);
+    expect(CONFIG_VERSION).toBe(5);
     expect(raw.narrative_import).toEqual([
       { dialect: "narrative-document", within_period: true, skip_types: ["", "COMMS"], tracks: [{ platform: "HMS NELSON", track: "NELSON" }, { platform: "RED THREE" }] },
     ]);

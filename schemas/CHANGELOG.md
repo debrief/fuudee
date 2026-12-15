@@ -2,6 +2,13 @@
 
 The data-file schema is versioned independently of Debrief (SUB-12). Before 1.0.0 there is no migration guarantee (SUB-13).
 
+## 0.0.25 (15 Dec 2026)
+
+- Tags and favourites for the Plot browser (BRW-17, BRW-18, BRW-23, BRW-42; decisions, product owner, 7 to 15 Dec 2026; [plot-browser-srd.md](../docs/plot-browser-srd.md)):
+  - `StacItemProperties` gains `debrief:tags` (short labels, each 1 to 40 characters without spaces at either end) and `debrief:tags_changed` (`TagsChanged`: `by`, `at`), who last changed them. Tags are catalogue metadata, shared through the catalogue: a change to them is not a revision, flags no product and is not a step in the plot's history (CAP-12 as amended). Rule: no two tags the same ignoring case.
+  - The per-user configuration gains `favourites` (a list of `FavouritePlot`: `catalogue`, `item`), the plots the analyst marked in the Plot browser, kept here and never in a catalogue: configuration version 5, which an earlier Debrief says to update for. Rule: no plot a favourite twice.
+- Before 1.0.0 a file of an earlier version opens only through a registered migration (SUB-13); without one, plots written as the earlier version must be imported or built again.
+
 ## 0.0.24 (24 Oct 2026)
 
 - TMA solutions (CAP-21; decisions, product owner, 24 Oct 2026):

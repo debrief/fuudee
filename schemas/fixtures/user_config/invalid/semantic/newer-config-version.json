@@ -1,5 +1,5 @@
 {
-  "config_version": 5,
+  "config_version": 6,
   "stores": [
     {
       "id": "my-analysis",
