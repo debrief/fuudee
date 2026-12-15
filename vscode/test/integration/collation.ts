@@ -320,6 +320,8 @@ export function collation(): void {
       await api.browserMessage({ kind: "tags_asked", plots: [serial1], tags_removed: ["Browser test"] });
       await api.browserMessage({ kind: "favourite_asked", plot_in_store: serial1, favourite: false });
       await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+      // The plot opened beside the browser left a second column: one again, as the next suite expects.
+      await vscode.commands.executeCommand("workbench.action.closeAllGroups");
     });
   });
 }
