@@ -1132,7 +1132,7 @@ export async function playDemo(browser, siteUrl, shot) {
     else if (value && typeof value === "object") for (const [k, v] of Object.entries(value)) walk(v, Array.isArray(value) ? undefined : k);
   };
   walk(JSON.parse(layout));
-  const allowed = new Set(["map", "Map", ...DOCKED_PANELS, "Walkthroughs", "Time", "Tote", "Outline", "Catalogues", "Timeline", "Coverage", "Tools", "History"]);
+  const allowed = new Set(["map", "Map", ...DOCKED_PANELS, "Walkthroughs", "Time", "Tote", "Outline", "Catalogues", "Timeline", "Coverage", "Tools", "History", "Plot browser"]);
   const unexpected = [...new Set(words)].filter((w) => !allowed.has(w) && !/^\d+$/.test(w) && !/^[a-zA-Z]+$/.test(w));
   assert.deepEqual(unexpected, [], "the layout holds only panels' ids and names, numbers and Dockview's words");
   assert.doesNotMatch(layout, new RegExp(`${marker}|BLUE ONE|RED ONE|Serial|SEEN`, "i"), "nothing from a plot in the layout");

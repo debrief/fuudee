@@ -1081,6 +1081,7 @@ async function everyPanelLeft(page) {
   await moveByMenu("panel-timeline", "Move to left: Tools, Walkthroughs");
   await moveByMenu("panel-coverage", "Move to left: Tote");
   await moveByMenu("panel-bearings", "Move to left: Tote, Coverage");
+  await moveByMenu("panel-browser", "Move to left: Tote, Coverage, Bearings");
   for (const id of ["tools", "outline", "tote"]) await showPanel(page, id);
   assert.ok(await panelsLeft(page), "every panel on the left again");
   await mapPlaced(page);
