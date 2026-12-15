@@ -106,6 +106,11 @@
   .brw-grid { --brw-cols: 32px minmax(140px, 2fr) 0 0 minmax(60px, 1fr) minmax(120px, 2fr); }
   .brw-c-cat, .brw-c-plat { padding: 0; visibility: hidden; }
 }
+/* Very narrow (a phone, a slim panel): the tags column goes too, to the details, so nothing scrolls sideways. */
+@container (max-width: 420px) {
+  .brw-grid { --brw-cols: 32px minmax(0, 2fr) 0 0 0 minmax(60px, 1fr); }
+  .brw-c-tags { padding: 0; visibility: hidden; }
+}
 @media (pointer: coarse) {
   .brw button { min-height: 32px; }
 }
