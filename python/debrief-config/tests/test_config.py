@@ -269,3 +269,19 @@ def test_the_error_cut_off_is_3_until_remembered_and_says_layout_4(tmp_path: Pat
         with_tma_error_cut_off(load_config(path), 0)
     fixture = ROOT / "schemas" / "fixtures" / "user_config" / "valid"
     assert tma_error_cut_off(load_config(fixture / "tma-error-cut-off-remembered.json")) == 1.5
+
+
+def test_favourites_are_marked_by_catalogue_and_item_and_say_layout_5(tmp_path: Path) -> None:
+    """The Plot browser's favourites (BRW-23): personal, kept here, never in a catalogue."""
+    from debrief_config import favourites, with_favourite
+
+    path = tmp_path / "config.json"
+    assert favourites(load_config(path)) == []
+    update_config(lambda c: with_favourite(c, "castle-26", "serial-01", True), path)
+    update_config(lambda c: with_favourite(c, "trial-k", "run-3", True), path)
+    update_config(lambda c: with_favourite(c, "castle-26", "serial-01", True), path)
+    assert favourites(load_config(path)) == [("trial-k", "run-3"), ("castle-26", "serial-01")]
+    assert json.loads(path.read_text())["config_version"] == 5 == CONFIG_VERSION
+    update_config(lambda c: with_favourite(c, "trial-k", "run-3", False), path)
+    update_config(lambda c: with_favourite(c, "castle-26", "serial-01", False), path)
+    assert json.loads(path.read_text()) == {"config_version": 1, "stores": []}

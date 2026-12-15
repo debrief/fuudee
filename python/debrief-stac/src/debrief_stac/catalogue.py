@@ -2604,6 +2604,41 @@ class Catalogue:
             else set()
         )
 
+    # --- Tags (BRW-17 to BRW-22, BRW-42) -------------------------------------------
+
+    def change_tags(
+        self,
+        item_id: str,
+        change: Callable[[list[str]], list[str]],
+        by: str,
+        *,
+        allow_newer_schema: bool = False,
+    ) -> list[str] | None:
+        """Change the item's tags: catalogue metadata, never a step, so the plot's
+        revision does not change and no product that drew from it is flagged (BRW-18,
+        CAP-12). The item is read again under its plot's lock and only its tags written,
+        so a change made by someone else meanwhile is never lost (BRW-20); who changed
+        them and when is recorded (BRW-42). change(tags) gives the new tags, and may
+        raise a TagError; the tags kept, or None where they are unchanged."""
+        _check_item_id(item_id)
+        self._check_schema(allow_newer_schema)
+        with self.store.locked(f"{item_id}/{LOCK}"):
+            item = self.read_item(item_id)
+            props = item.properties
+            before = list(props.debrief_tags or [])
+            try:
+                after = change(before)
+            except DomainError as error:
+                raise CatalogueError(str(error)) from None
+            if after == before:
+                return None
+            props.debrief_tags = after or None
+            props.debrief_tags_changed = models.TagsChanged(
+                by=by, at=format_utc(int(clock.time() * 1000))
+            )
+            self._write_item(item)
+        return after
+
     # --- Exported images (SUB-25) ---------------------------------------------
 
     def record_export(

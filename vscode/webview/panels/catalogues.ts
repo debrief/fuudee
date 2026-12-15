@@ -18,18 +18,41 @@
  * The catalogues are read by each host (VS Code from disk, the playground from Python); collation's
  * marks come from the tool service (debrief/coverage, debrief/review_flags). This only presents them.
  */
-import type { CoverageReport, ReviewFlag, TrackCoverage } from "@debrief/schemas";
+import type { CoverageReport, ReviewFlag, StacItem, TagsChanged, TrackCoverage } from "@debrief/schemas";
 import { count, describePeriod, describeTimes } from "../../src/format.js";
 import { rowActions } from "./actions.js";
 
-/** A plot of a catalogue, as its STAC item says it. */
+/** A plot of a catalogue, as its STAC item says it: read from the item alone, never the plot file (SUB-15, BRW-15). */
 export interface PlotSummary {
   id: string;
   title: string;
   start?: string;
   end?: string;
-  /** Each track's periods of data, as the item keeps them (CAP-08): read from the item alone. */
+  /** Each track's periods of data, as the item keeps them (CAP-08). */
   tracks: TrackCoverage[];
+  /** [west, south, east, north], degrees: what the Plot browser's map outlines (BRW-07). */
+  bbox?: readonly number[];
+  /** Its platforms' names: its tracks' names, as its coverage keeps them, and any the item lists as participants. */
+  platforms?: readonly string[];
+  /** Its tags (BRW-17), and who last changed them and when (BRW-42). */
+  tags?: readonly string[];
+  tagsChanged?: TagsChanged;
+}
+
+/** A plot as its STAC item says it, for both hosts' readers: the item's own fields, named as the panels use them. */
+export function summariseItem(item: StacItem): PlotSummary {
+  const p = item.properties;
+  return {
+    id: item.id,
+    title: p.title ?? item.id,
+    start: p.start_datetime ?? p.datetime ?? undefined,
+    end: p.end_datetime ?? p.datetime ?? undefined,
+    tracks: p["debrief:coverage"] ?? [],
+    bbox: item.bbox ?? undefined,
+    platforms: [...new Set([...(p["debrief:coverage"] ?? []).map((t) => t.name), ...(p["debrief:participants"] ?? [])])],
+    tags: p["debrief:tags"] ?? [],
+    tagsChanged: p["debrief:tags_changed"] ?? undefined,
+  };
 }
 
 /** A catalogue, as a host has read it. */

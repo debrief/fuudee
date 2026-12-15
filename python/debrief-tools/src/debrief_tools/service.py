@@ -47,7 +47,7 @@ import re
 import socket
 import sys
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from importlib.metadata import version
 from pathlib import Path
@@ -98,9 +98,11 @@ from debrief_stac import (
     frequencies,
     narrative,
     sensors,
+    tags,
 )
 from debrief_stac.catalogue import review_flags
 from debrief_stac.fixes import describe_largest
+from debrief_stac.tags import TagError
 from debrief_stac.tote import measure_groups, tote
 from debrief_tools import diagnostics, figures
 from debrief_tools import method_params as mp
@@ -584,6 +586,126 @@ def _create_catalogue(
     except (CatalogueError, ConfigError, StoreBusy, OSError) as error:
         raise rpc_error(error) from None
     return {"store": store["id"]}
+
+
+# --- Tags (BRW-17 to BRW-22): catalogue metadata, never a step in a plot's history ------
+
+
+def _tag_plots(
+    service: ToolService,
+    plots: list[tuple[str, str]],
+    change: Callable[[list[str]], list[str]],
+    agent: models.AgentRef,
+    allow_newer_schema: bool,
+    read_only: Iterable[tuple[str, str]] = (),
+) -> dict[str, Any]:
+    """Change the tags of each plot named, catalogue by catalogue: those that changed with
+    the tags they hold now, and those left out with the reason (BRW-21), a read-only
+    catalogue's among them. A catalogue that would be written at a newer schema is asked
+    about before any plot is changed (SUB-35)."""
+    stores = {s.id: s for s in service.config().stores}
+    left_out = [
+        {"store": store, "item": item, "reason": f"{stores[store].title} is read-only."}
+        for store, item in read_only
+    ]
+    catalogues: dict[str, Catalogue] = {}
+    reachable: list[tuple[str, str]] = []
+    for store_id, item in plots:
+        store = stores.get(store_id)
+        if store is None:
+            reason = f"There is no catalogue {store_id!r} in your configuration."
+        elif store.read_only:
+            reason = f"{store.title} is read-only."
+        else:
+            try:
+                if store_id not in catalogues:
+                    catalogues[store_id] = Catalogue.open(Path(store.location))
+                    catalogues[store_id]._check_schema(allow_newer_schema)
+                reachable.append((store_id, item))
+                continue
+            except NewerSchemaError as error:
+                raise rpc_error(error) from None
+            except (CatalogueError, OSError, ValueError) as error:
+                reason = str(error)
+        left_out.append({"store": store_id, "item": item, "reason": reason})
+    changed = []
+    for store_id, item in reachable:
+        try:
+            kept = catalogues[store_id].change_tags(
+                item, change, agent.name, allow_newer_schema=allow_newer_schema
+            )
+        except (CatalogueError, StoreBusy, OSError, ValueError) as error:
+            left_out.append({"store": store_id, "item": item, "reason": str(error)})
+            continue
+        if kept is not None:
+            changed.append({"store": store_id, "item": item, "tags": kept})
+    return {"changed": changed, "left_out": left_out}
+
+
+@METHODS.register(
+    "debrief/set_tags",
+    "Adds tags to plots and removes them, ignoring case; not a step in any plot's history.",
+    mp.SetTags,
+    agent=True,
+    request=models.SetTagsParams,
+    reply=models.TagsReply,
+)
+def _set_tags(service: ToolService, params: dict[str, Any], asked: mp.SetTags) -> dict[str, Any]:
+    """Tags added to and removed from each plot named (BRW-19, BRW-28), each item read
+    again and only its tags written (BRW-20). The tags are checked before any is written."""
+    try:
+        for tag in [*asked.add, *asked.remove]:
+            tags.clean(tag)
+    except TagError as error:
+        raise RpcError(INVALID_PARAMS, str(error)) from None
+    return _tag_plots(
+        service,
+        [(p.store, p.item) for p in asked.plots],
+        lambda held: tags.retag(held, asked.add, asked.remove),
+        agent_ref(params),
+        asked.allow_newer_schema,
+    )
+
+
+@METHODS.register(
+    "debrief/rename_tag",
+    "Renames a tag, or removes it, in every plot of the writable catalogues; renamed to a "
+    "tag a plot holds, the two merge.",
+    mp.RenameTag,
+    agent=True,
+    request=models.RenameTagParams,
+    reply=models.TagsReply,
+)
+def _rename_tag(
+    service: ToolService, params: dict[str, Any], asked: mp.RenameTag
+) -> dict[str, Any]:
+    """A tag renamed or removed across catalogues (BRW-22): every plot holding it, in the
+    stores named or else every store, those in read-only catalogues left out and said."""
+    try:
+        key = tags.clean(asked.tag).casefold()
+        if asked.to is not None:
+            tags.clean(asked.to)
+    except TagError as error:
+        raise RpcError(INVALID_PARAMS, str(error)) from None
+    chosen = [s for s in service.config().stores if asked.stores is None or s.id in asked.stores]
+    plots, read_only = [], []
+    for store in chosen:
+        try:
+            catalogue = Catalogue.open(Path(store.location))
+            for item in catalogue.item_ids():
+                held = catalogue.read_item(item).properties.debrief_tags or []
+                if any(t.casefold() == key for t in held):
+                    (read_only if store.read_only else plots).append((store.id, item))
+        except (CatalogueError, OSError, ValueError):
+            continue  # a catalogue that cannot be read holds no plot to change
+    return _tag_plots(
+        service,
+        plots,
+        lambda held: tags.rename(held, asked.tag, asked.to),
+        agent_ref(params),
+        asked.allow_newer_schema,
+        read_only,
+    )
 
 
 @METHODS.register(

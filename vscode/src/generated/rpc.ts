@@ -57,6 +57,7 @@ import type {
   PreviewNarrativeParams,
   PreviewSensorParams,
   RemoveJumpsParams,
+  RenameTagParams,
   RepTracksParams,
   RepTracksReply,
   ResolveAmbiguityParams,
@@ -70,6 +71,7 @@ import type {
   SetHiddenParams,
   SetNorthArrowParams,
   SetSourcePreferenceParams,
+  SetTagsParams,
   SetTrackFrequenciesParams,
   SetViewParams,
   SmoothTrackParams,
@@ -79,6 +81,7 @@ import type {
   SplitTrackParams,
   StampedImage,
   StoresReply,
+  TagsReply,
   TakeNewDataParams,
   TakeNewDataReply,
   TmaChangeReply,
@@ -102,6 +105,8 @@ export interface RpcMethods {
   "debrief/tools_for_selection": { params: ToolsForSelectionParams; reply: ToolsForSelectionReply };
   "debrief/stores": { params: NoParams; reply: StoresReply };
   "debrief/create_catalogue": { params: CreateCatalogueParams; reply: CreateCatalogueReply };
+  "debrief/set_tags": { params: SetTagsParams; reply: TagsReply };
+  "debrief/rename_tag": { params: RenameTagParams; reply: TagsReply };
   "debrief/import": { params: ImportParams; reply: ImportReply };
   "debrief/import_rep": { params: ImportParams; reply: ImportReply };
   "debrief/add_plot_file": { params: AddPlotFileParams; reply: AddPlotFileReply };

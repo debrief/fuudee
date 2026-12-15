@@ -1720,6 +1720,8 @@ class ProvRecord(ConfiguredBaseModel):
                        'ListedStep']} })
     agent: AgentRef = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -1924,6 +1926,7 @@ class ItemRef(ConfiguredBaseModel):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -2369,6 +2372,7 @@ class SourceTrackRef(ConfiguredBaseModel):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -2454,6 +2458,7 @@ class TrackSupply(ConfiguredBaseModel):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -4251,6 +4256,7 @@ class ItemRevision(ConfiguredBaseModel):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -5960,7 +5966,7 @@ class UserConfig(ConfiguredBaseModel):
          'from_schema': 'https://debrief.info/schemas/debrief'})
 
     config_version: int = Field(default=..., description="""Version of this file's layout: 1 while it holds only stores; 2 once it holds track_import_mode; 3 once it holds narrative_import; 4 once it holds tma_error_cut_off; 5 once it holds favourites. An earlier Debrief cannot read a later layout.""", ge=1, json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig']} })
-    stores: list[KnownStore] = Field(default=..., description="""Known stores, in the order the analyst sees them (SUB-17).""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig', 'StoresReply']} })
+    stores: list[KnownStore] = Field(default=..., description="""Known stores, in the order the analyst sees them (SUB-17).""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig', 'StoresReply', 'RenameTagParams']} })
     track_import_mode: Optional[TrackImportModeEnum] = Field(default=None, description="""How tracks imported are plotted, over the ground or by dead reckoning: ask (the default, also when left out), or otg or dr once the analyst chose \"Use this choice for future imports\" (CAP-01). The analyst may clear it, to be asked again.""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig']} })
     narrative_import: Optional[list[NarrativeImportAnswers]] = Field(default=None, description="""The analyst's last answers to the questions asked before a Word or PDF narrative is read into a plot, one set for each dialect, so they are offered again next time and confirmed with one key (CAP-19; product owner, 15 Oct 2026). User state, kept here and never in a catalogue or a plot file; importers are given the answers.""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig']} })
     tma_error_cut_off: Optional[float] = Field(default=None, description="""The Bearings view's error cut-off, degrees (CAP-21; product owner, 25 Oct 2026): its Error pane is green while every residual counted is within it and pink otherwise, as legacy Debrief's Stacked Dots shaded it. Left out, 3 degrees, legacy's default. The analyst's preference, kept here and never in a catalogue or a plot file.""", ge=0.01, le=180, json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig']} })
@@ -6027,6 +6033,7 @@ class FavouritePlot(ConfiguredBaseModel):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -6192,6 +6199,7 @@ class CoverageReport(ConfiguredBaseModel):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -6402,6 +6410,7 @@ class CoverageSource(ConfiguredBaseModel):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -6579,6 +6588,7 @@ class CoverageItem(ConfiguredBaseModel):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -6788,6 +6798,7 @@ class ReviewFlag(ConfiguredBaseModel):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -7137,6 +7148,7 @@ class FigureSource(ConfiguredBaseModel):
     store: Optional[str] = Field(default=None, description="""The catalogue's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -7172,6 +7184,7 @@ class FigureSource(ConfiguredBaseModel):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -7280,6 +7293,7 @@ class LoggedExport(ConfiguredBaseModel):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -11567,6 +11581,7 @@ class PlotParams(ConfiguredBaseModel):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -11589,6 +11604,7 @@ class PlotParams(ConfiguredBaseModel):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -11602,6 +11618,8 @@ class PlotParams(ConfiguredBaseModel):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -11623,6 +11641,8 @@ class PlotChangeParams(PlotParams):
                                   'required': True}}})
 
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -11630,6 +11650,7 @@ class PlotChangeParams(PlotParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -11652,6 +11673,7 @@ class PlotChangeParams(PlotParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -11665,6 +11687,8 @@ class PlotChangeParams(PlotParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -11694,7 +11718,7 @@ class PlotChangeReply(PlotReply):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
-    changed: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply']} })
+    changed: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply', 'TagsReply']} })
     feature: Optional[str] = Field(default=None, description="""The feature made or changed.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply',
                        'EditAnnotationParams',
                        'EditNarrativeParams',
@@ -11764,7 +11788,7 @@ class IslandChangeReply(PlotChangeReply):
                        'IslandChangeReply',
                        'SetViewParams']} })
     view_hash: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['IslandReply', 'IslandChangeReply']} })
-    changed: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply']} })
+    changed: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply', 'TagsReply']} })
     feature: Optional[str] = Field(default=None, description="""The feature made or changed.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply',
                        'EditAnnotationParams',
                        'EditNarrativeParams',
@@ -11885,7 +11909,7 @@ class StoreListed(ConfiguredBaseModel):
 class StoresReply(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
-    stores: list[StoreListed] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig', 'StoresReply']} })
+    stores: list[StoreListed] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig', 'StoresReply', 'RenameTagParams']} })
 
 
 class CreateCatalogueParams(ConfiguredBaseModel):
@@ -11922,6 +11946,7 @@ class CreateCatalogueReply(ConfiguredBaseModel):
     store: str = Field(default=..., description="""The new store's id.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -11932,6 +11957,208 @@ class CreateCatalogueReply(ConfiguredBaseModel):
                        'ExportImageParams',
                        'OpenRevisionParams',
                        'HostRequest']} })
+
+
+class PlotInStore(ConfiguredBaseModel):
+    """
+    A plot, by the store it is in and its item id.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotParams',
+                       'CreateCatalogueReply',
+                       'PlotInStore',
+                       'ImportParams',
+                       'AddPlotFileParams',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ToteParams',
+                       'ReviewFlagListed',
+                       'FigureIdParams',
+                       'ExportImageParams',
+                       'OpenRevisionParams',
+                       'HostRequest']} })
+    item: str = Field(default=..., description="""The plot's id.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
+                       'SourceTrackRef',
+                       'TrackSupply',
+                       'ItemRevision',
+                       'FavouritePlot',
+                       'CoverageReport',
+                       'CoverageSource',
+                       'CoverageItem',
+                       'ReviewFlag',
+                       'FigureSource',
+                       'LoggedExport',
+                       'PlotParams',
+                       'PlotInStore',
+                       'ImportReply',
+                       'AddPlotFileReply',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ToteParams',
+                       'ItemAsked',
+                       'FigureIdParams',
+                       'ExportImageParams',
+                       'OpenRevisionParams',
+                       'HostRequest']} })
+
+
+class SetTagsParams(ConfiguredBaseModel):
+    """
+    Tags added to and removed from plots, ignoring case (BRW-19, BRW-28). Not a step in any plot's history (BRW-18).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    plots: list[PlotInStore] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SetTagsParams']} })
+    add: Optional[list[str]] = Field(default=None, description="""Tags to add; one held already in other letters keeps its spelling.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SetTagsParams']} })
+    remove: Optional[list[str]] = Field(default=None, description="""Tags to remove.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SetTagsParams']} })
+    agent: AgentRef = Field(default=..., description="""Who changed them (BRW-42).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
+                       'ImportParams',
+                       'AddPlotFileParams',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ListedStep',
+                       'ExportImageParams',
+                       'HostRequest']} })
+    allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
+                       'ImportParams',
+                       'AddPlotFileParams',
+                       'MoveParams',
+                       'ExportImageParams']} })
+
+
+class RenameTagParams(ConfiguredBaseModel):
+    """
+    A tag renamed, or removed, in every plot of the writable catalogues named (BRW-22); renamed to a tag a plot holds already, the two merge.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    tag: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['RenameTagParams']} })
+    to: Optional[str] = Field(default=None, description="""The new name; left out, the tag is removed.""", json_schema_extra = { "linkml_meta": {'domain_of': ['RenameTagParams']} })
+    stores: Optional[list[str]] = Field(default=None, description="""The stores to change; left out, every writable store.""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig', 'StoresReply', 'RenameTagParams']} })
+    agent: AgentRef = Field(default=..., description="""Who changed them (BRW-42).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
+                       'ImportParams',
+                       'AddPlotFileParams',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ListedStep',
+                       'ExportImageParams',
+                       'HostRequest']} })
+    allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
+                       'ImportParams',
+                       'AddPlotFileParams',
+                       'MoveParams',
+                       'ExportImageParams']} })
+
+
+class TaggedPlot(PlotInStore):
+    """
+    A plot whose tags changed, and the tags it holds now.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    tags: list[str] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TaggedPlot']} })
+    store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotParams',
+                       'CreateCatalogueReply',
+                       'PlotInStore',
+                       'ImportParams',
+                       'AddPlotFileParams',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ToteParams',
+                       'ReviewFlagListed',
+                       'FigureIdParams',
+                       'ExportImageParams',
+                       'OpenRevisionParams',
+                       'HostRequest']} })
+    item: str = Field(default=..., description="""The plot's id.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
+                       'SourceTrackRef',
+                       'TrackSupply',
+                       'ItemRevision',
+                       'FavouritePlot',
+                       'CoverageReport',
+                       'CoverageSource',
+                       'CoverageItem',
+                       'ReviewFlag',
+                       'FigureSource',
+                       'LoggedExport',
+                       'PlotParams',
+                       'PlotInStore',
+                       'ImportReply',
+                       'AddPlotFileReply',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ToteParams',
+                       'ItemAsked',
+                       'FigureIdParams',
+                       'ExportImageParams',
+                       'OpenRevisionParams',
+                       'HostRequest']} })
+
+
+class PlotLeftOut(PlotInStore):
+    """
+    A plot a change could not reach, and why, for the analyst (BRW-21).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    reason: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlotLeftOut']} })
+    store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotParams',
+                       'CreateCatalogueReply',
+                       'PlotInStore',
+                       'ImportParams',
+                       'AddPlotFileParams',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ToteParams',
+                       'ReviewFlagListed',
+                       'FigureIdParams',
+                       'ExportImageParams',
+                       'OpenRevisionParams',
+                       'HostRequest']} })
+    item: str = Field(default=..., description="""The plot's id.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
+                       'SourceTrackRef',
+                       'TrackSupply',
+                       'ItemRevision',
+                       'FavouritePlot',
+                       'CoverageReport',
+                       'CoverageSource',
+                       'CoverageItem',
+                       'ReviewFlag',
+                       'FigureSource',
+                       'LoggedExport',
+                       'PlotParams',
+                       'PlotInStore',
+                       'ImportReply',
+                       'AddPlotFileReply',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ToteParams',
+                       'ItemAsked',
+                       'FigureIdParams',
+                       'ExportImageParams',
+                       'OpenRevisionParams',
+                       'HostRequest']} })
+
+
+class TagsReply(ConfiguredBaseModel):
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    changed: list[TaggedPlot] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply', 'TagsReply']} })
+    left_out: list[PlotLeftOut] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TagsReply']} })
 
 
 class NarrativeChoices(ConfiguredBaseModel):
@@ -11965,6 +12192,7 @@ class ImportParams(NarrativeChoices):
     store: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -11984,6 +12212,8 @@ class ImportParams(NarrativeChoices):
                        'ImportSensorParams']} })
     agent: AgentRef = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -11992,6 +12222,8 @@ class ImportParams(NarrativeChoices):
                        'ExportImageParams',
                        'HostRequest']} })
     allow_newer_schema: Optional[bool] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -12030,6 +12262,7 @@ class ImportReply(ConfiguredBaseModel):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -12073,6 +12306,7 @@ class AddPlotFileParams(ConfiguredBaseModel):
     store: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -12092,6 +12326,8 @@ class AddPlotFileParams(ConfiguredBaseModel):
                        'ImportSensorParams']} })
     agent: AgentRef = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -12100,6 +12336,8 @@ class AddPlotFileParams(ConfiguredBaseModel):
                        'ExportImageParams',
                        'HostRequest']} })
     allow_newer_schema: Optional[bool] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -12121,6 +12359,7 @@ class AddPlotFileReply(ConfiguredBaseModel):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -12191,6 +12430,8 @@ class PreviewNarrativeParams(ConfiguredBaseModel):
                        'ImportSensorParams']} })
     agent: Optional[AgentRef] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -12201,6 +12442,7 @@ class PreviewNarrativeParams(ConfiguredBaseModel):
     store: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -12223,6 +12465,7 @@ class PreviewNarrativeParams(ConfiguredBaseModel):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -12578,6 +12821,8 @@ class PreviewSensorParams(ConfiguredBaseModel):
                        'ImportSensorParams']} })
     agent: Optional[AgentRef] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -12588,6 +12833,7 @@ class PreviewSensorParams(ConfiguredBaseModel):
     store: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -12610,6 +12856,7 @@ class PreviewSensorParams(ConfiguredBaseModel):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -12907,6 +13154,7 @@ class ToteParams(ConfiguredBaseModel):
     store: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -12929,6 +13177,7 @@ class ToteParams(ConfiguredBaseModel):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -13024,6 +13273,7 @@ class ReviewFlagListed(ReviewFlag):
     store: Optional[str] = Field(default=None, description="""The store it is in; null if none in the configuration holds it.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13058,6 +13308,7 @@ class ReviewFlagListed(ReviewFlag):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -13117,6 +13368,7 @@ class OpenParams(PlotParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13139,6 +13391,7 @@ class OpenParams(PlotParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -13152,6 +13405,8 @@ class OpenParams(PlotParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13202,6 +13457,7 @@ class HistoryParams(PlotParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13224,6 +13480,7 @@ class HistoryParams(PlotParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -13237,6 +13494,8 @@ class HistoryParams(PlotParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13275,6 +13534,8 @@ class ListedStep(ConfiguredBaseModel):
                        'ListedStep']} })
     agent: str = Field(default=..., description="""Who made it: each of its records' agents, once.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13334,6 +13595,8 @@ class MoveParams(PlotParams):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
     allow_newer_schema: Optional[bool] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -13341,6 +13604,7 @@ class MoveParams(PlotParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13363,6 +13627,7 @@ class MoveParams(PlotParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -13376,6 +13641,8 @@ class MoveParams(PlotParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13395,6 +13662,8 @@ class GotoParams(MoveParams):
                        'TakeNewDataReply',
                        'OpenRevisionReply']} })
     allow_newer_schema: Optional[bool] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -13402,6 +13671,7 @@ class GotoParams(MoveParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13424,6 +13694,7 @@ class GotoParams(MoveParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -13437,6 +13708,8 @@ class GotoParams(MoveParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13475,6 +13748,8 @@ class SetColourParams(PlotChangeParams):
                        'FixMarkChanges']} })
     colour_name: Optional[str] = Field(default=None, description="""The colour's name, for the step's name.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SetColourParams', 'MarkFixParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -13482,6 +13757,7 @@ class SetColourParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13504,6 +13780,7 @@ class SetColourParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -13517,6 +13794,8 @@ class SetColourParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13548,6 +13827,8 @@ class SetHiddenParams(PlotChangeParams):
                        'SensorCutRow',
                        'SensorRow']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -13555,6 +13836,7 @@ class SetHiddenParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13577,6 +13859,7 @@ class SetHiddenParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -13590,6 +13873,8 @@ class SetHiddenParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13619,6 +13904,8 @@ class SetTrackFrequenciesParams(PlotChangeParams):
     arrow_interval: Optional[Union[Duration, float, str]] = Field(default=None, json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'Duration'}, {'range': 'float'}, {'range': 'string'}],
          'domain_of': ['TrackProperties', 'SetTrackFrequenciesParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -13626,6 +13913,7 @@ class SetTrackFrequenciesParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13648,6 +13936,7 @@ class SetTrackFrequenciesParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -13661,6 +13950,8 @@ class SetTrackFrequenciesParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13679,6 +13970,8 @@ class SetViewParams(PlotChangeParams):
                        'SetViewParams']} })
     hash: str = Field(default=..., description="""The view's hash as last read.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SetViewParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -13686,6 +13979,7 @@ class SetViewParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13708,6 +14002,7 @@ class SetViewParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -13721,6 +14016,8 @@ class SetViewParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13740,6 +14037,8 @@ class AddAnnotationParams(PlotChangeParams):
                        'AddAnnotationParams',
                        'EditAnnotationParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -13747,6 +14046,7 @@ class AddAnnotationParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13769,6 +14069,7 @@ class AddAnnotationParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -13782,6 +14083,8 @@ class AddAnnotationParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13828,6 +14131,8 @@ class EditAnnotationParams(PlotChangeParams):
                        'AddAnnotationParams',
                        'EditAnnotationParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -13835,6 +14140,7 @@ class EditAnnotationParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13857,6 +14163,7 @@ class EditAnnotationParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -13870,6 +14177,8 @@ class EditAnnotationParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13890,6 +14199,8 @@ class DeleteFeaturesParams(PlotChangeParams):
                        'DeleteFeaturesParams',
                        'MergeTracksParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -13897,6 +14208,7 @@ class DeleteFeaturesParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13919,6 +14231,7 @@ class DeleteFeaturesParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -13932,6 +14245,8 @@ class DeleteFeaturesParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13946,6 +14261,8 @@ class SetNorthArrowParams(PlotChangeParams):
 
     shown: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SetNorthArrowParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -13953,6 +14270,7 @@ class SetNorthArrowParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13975,6 +14293,7 @@ class SetNorthArrowParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -13988,6 +14307,8 @@ class SetNorthArrowParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -14002,6 +14323,8 @@ class AddNarrativeParams(PlotChangeParams):
 
     entry: NarrativeSpec = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['AddNarrativeParams', 'EditNarrativeParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -14009,6 +14332,7 @@ class AddNarrativeParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -14031,6 +14355,7 @@ class AddNarrativeParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -14044,6 +14369,8 @@ class AddNarrativeParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -14075,6 +14402,8 @@ class EditNarrativeParams(PlotChangeParams):
                        'LinkTracksParams']} })
     entry: NarrativeSpec = Field(default=..., description="""The members to change; null clears one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AddNarrativeParams', 'EditNarrativeParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -14082,6 +14411,7 @@ class EditNarrativeParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -14104,6 +14434,7 @@ class EditNarrativeParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -14117,6 +14448,8 @@ class EditNarrativeParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -14151,6 +14484,8 @@ class ImportNarrativeParams(NarrativeChoices, PlotChangeParams):
     platform: Optional[str] = Field(default=None, description="""The source of entries whose document names none.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlatformTrack', 'NarrativeChoices', 'NarrativePreview']} })
     duplicates: Optional[DuplicatesEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeChoices']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -14158,6 +14493,7 @@ class ImportNarrativeParams(NarrativeChoices, PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -14180,6 +14516,7 @@ class ImportNarrativeParams(NarrativeChoices, PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -14193,6 +14530,8 @@ class ImportNarrativeParams(NarrativeChoices, PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -14221,7 +14560,7 @@ class NarrativeImportReply(PlotChangeReply):
                        'SensorPreview',
                        'NarrativeImportReply',
                        'SensorImportReply']} })
-    changed: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply']} })
+    changed: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply', 'TagsReply']} })
     feature: Optional[str] = Field(default=None, description="""The feature made or changed.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply',
                        'EditAnnotationParams',
                        'EditNarrativeParams',
@@ -14315,6 +14654,7 @@ class NarrativeParams(PlotParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -14337,6 +14677,7 @@ class NarrativeParams(PlotParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -14350,6 +14691,8 @@ class NarrativeParams(PlotParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -14613,6 +14956,7 @@ class SensorsParams(PlotParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -14635,6 +14979,7 @@ class SensorsParams(PlotParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -14648,6 +14993,8 @@ class SensorsParams(PlotParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -14979,6 +15326,8 @@ class ResolveAmbiguityParams(PlotChangeParams, AmbiguityResolution):
     other_cut_ids: Optional[list[str]] = Field(default=None, description="""With keep bearing or ambiguous_bearing: cuts kept on their other bearing in the same step, so one step keeps some cuts' first bearings and others' twins, as a box drawn over the Bearings plot with Select bearings on asks (product owner, 28 Oct 2026). A cut named here and in cut_ids was boxed on both sides: it is left as it is, and the step says so. Hidden cuts are left as they are.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AmbiguityResolution']} })
     clear_cut_ids: Optional[list[str]] = Field(default=None, description="""With keep bearing or ambiguous_bearing: resolved cuts made ambiguous again in the same step, as a box drawn over their kept bearings with Select bearings on asks (product owner, 28 Oct 2026); one not resolved is left. Given (even empty), with other_cut_ids, the step is named for a box: \"Kept 12 Towed array cuts to starboard and made 15 ambiguous again\". Hidden cuts are left as they are.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AmbiguityResolution']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -14986,6 +15335,7 @@ class ResolveAmbiguityParams(PlotChangeParams, AmbiguityResolution):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15008,6 +15358,7 @@ class ResolveAmbiguityParams(PlotChangeParams, AmbiguityResolution):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -15021,6 +15372,8 @@ class ResolveAmbiguityParams(PlotChangeParams, AmbiguityResolution):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15043,6 +15396,8 @@ class ImportSensorParams(PlotChangeParams):
     hosts: Optional[NameMap] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ImportSensorParams']} })
     again: Optional[bool] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ImportSensorParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -15050,6 +15405,7 @@ class ImportSensorParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15072,6 +15428,7 @@ class ImportSensorParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -15085,6 +15442,8 @@ class ImportSensorParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15112,7 +15471,7 @@ class SensorImportReply(PlotChangeReply):
                        'SensorPreview',
                        'NarrativeImportReply',
                        'SensorImportReply']} })
-    changed: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply']} })
+    changed: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply', 'TagsReply']} })
     feature: Optional[str] = Field(default=None, description="""The feature made or changed.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply',
                        'EditAnnotationParams',
                        'EditNarrativeParams',
@@ -15163,6 +15522,8 @@ class SetArrayOffsetParams(PlotChangeParams):
     offset: Optional[Length] = Field(default=None, description="""Distance astern; null for at the ship.""", json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeParams', 'NarrativeReply', 'SetArrayOffsetParams']} })
     mode: Optional[ArrayModeEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['SetArrayOffsetParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -15170,6 +15531,7 @@ class SetArrayOffsetParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15192,6 +15554,7 @@ class SetArrayOffsetParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -15205,6 +15568,8 @@ class SetArrayOffsetParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15225,6 +15590,8 @@ class CutsParams(PlotChangeParams):
                        'CutsParams',
                        'TmaExcludeCutParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -15232,6 +15599,7 @@ class CutsParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15254,6 +15622,7 @@ class CutsParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -15267,6 +15636,8 @@ class CutsParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15299,6 +15670,7 @@ class TmaResidualsParams(PlotParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15321,6 +15693,7 @@ class TmaResidualsParams(PlotParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -15334,6 +15707,8 @@ class TmaResidualsParams(PlotParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15460,6 +15835,8 @@ class TmaCreateParams(PlotChangeParams, TmaRequest):
                    'exact_number_dimensions': 1},
          'domain_of': ['TmaRequest', 'TmaSuggestion']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -15467,6 +15844,7 @@ class TmaCreateParams(PlotChangeParams, TmaRequest):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15489,6 +15867,7 @@ class TmaCreateParams(PlotChangeParams, TmaRequest):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -15502,6 +15881,8 @@ class TmaCreateParams(PlotChangeParams, TmaRequest):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15631,6 +16012,7 @@ class TmaSuggestParams(PlotParams, TmaRequest):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15653,6 +16035,7 @@ class TmaSuggestParams(PlotParams, TmaRequest):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -15666,6 +16049,8 @@ class TmaSuggestParams(PlotParams, TmaRequest):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15704,7 +16089,7 @@ class TmaChangeReply(PlotChangeReply):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
     residuals: Optional[TmaResiduals] = Field(default=None, description="""The solution's residuals after the change.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TmaView', 'TmaResidualsReply', 'TmaChangeReply']} })
-    changed: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply']} })
+    changed: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply', 'TagsReply']} })
     feature: Optional[str] = Field(default=None, description="""The feature made or changed.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply',
                        'EditAnnotationParams',
                        'EditNarrativeParams',
@@ -15750,7 +16135,7 @@ class TmaCreateReply(TmaChangeReply):
                         'residuals': {'name': 'residuals', 'required': True}}})
 
     residuals: TmaResiduals = Field(default=..., description="""The solution's residuals after the change.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TmaView', 'TmaResidualsReply', 'TmaChangeReply']} })
-    changed: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply']} })
+    changed: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply', 'TagsReply']} })
     feature: str = Field(default=..., description="""The feature made or changed.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply',
                        'EditAnnotationParams',
                        'EditNarrativeParams',
@@ -15821,6 +16206,8 @@ class TmaSplitLegParams(PlotChangeParams):
     join: Optional[bool] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TmaSplitLegParams']} })
     side: Optional[SplitSideEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TmaCut', 'SensorCutRow', 'TmaSplitLegParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -15828,6 +16215,7 @@ class TmaSplitLegParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15850,6 +16238,7 @@ class TmaSplitLegParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -15863,6 +16252,8 @@ class TmaSplitLegParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15917,6 +16308,8 @@ class TmaExcludeCutParams(PlotChangeParams):
                        'TmaExcludeMessage',
                        'TmaExcludeCutParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -15924,6 +16317,7 @@ class TmaExcludeCutParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15946,6 +16340,7 @@ class TmaExcludeCutParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -15959,6 +16354,8 @@ class TmaExcludeCutParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15997,6 +16394,8 @@ class EditTrackParams(PlotChangeParams):
                        'TmaMenuMessage',
                        'EditTrackParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -16004,6 +16403,7 @@ class EditTrackParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -16026,6 +16426,7 @@ class EditTrackParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -16039,6 +16440,8 @@ class EditTrackParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -16091,6 +16494,8 @@ class SplitTrackParams(PlotChangeParams):
                        'SplitTrackParams']} })
     names: Optional[list[str]] = Field(default=None, min_length=2, max_length=2, json_schema_extra = { "linkml_meta": {'domain_of': ['SplitTrackParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -16098,6 +16503,7 @@ class SplitTrackParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -16120,6 +16526,7 @@ class SplitTrackParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -16133,6 +16540,8 @@ class SplitTrackParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -16200,6 +16609,8 @@ class MergeTracksParams(PlotChangeParams):
                        'SensorRow',
                        'MergeTracksParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -16207,6 +16618,7 @@ class MergeTracksParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -16229,6 +16641,7 @@ class MergeTracksParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -16242,6 +16655,8 @@ class MergeTracksParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -16288,6 +16703,7 @@ class FindJumpsParams(PlotParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -16310,6 +16726,7 @@ class FindJumpsParams(PlotParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -16323,6 +16740,8 @@ class FindJumpsParams(PlotParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -16465,6 +16884,8 @@ class RemoveJumpsParams(PlotChangeParams):
                        'MarkFixParams',
                        'SetSourcePreferenceParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -16472,6 +16893,7 @@ class RemoveJumpsParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -16494,6 +16916,7 @@ class RemoveJumpsParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -16507,6 +16930,8 @@ class RemoveJumpsParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -16553,6 +16978,7 @@ class SmoothingPreviewParams(PlotParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -16575,6 +17001,7 @@ class SmoothingPreviewParams(PlotParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -16588,6 +17015,8 @@ class SmoothingPreviewParams(PlotParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -16632,6 +17061,8 @@ class SmoothTrackParams(PlotChangeParams):
                        'MarkFixParams',
                        'SetSourcePreferenceParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -16639,6 +17070,7 @@ class SmoothTrackParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -16661,6 +17093,7 @@ class SmoothTrackParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -16674,6 +17107,8 @@ class SmoothTrackParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -16768,7 +17203,7 @@ class SmoothingReply(SmoothingSummary, PlotChangeReply):
     largest: Optional[Length] = Field(default=None, description="""The most any moved.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TmaFocus', 'SmoothingSummary']} })
     largest_time: Optional[str] = Field(default=None, description="""When; null if none moved.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SmoothingSummary']} })
     summary: Optional[str] = Field(default=None, description="""The words for it.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SmoothingSummary']} })
-    changed: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply']} })
+    changed: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply', 'TagsReply']} })
     feature: Optional[str] = Field(default=None, description="""The feature made or changed.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply',
                        'EditAnnotationParams',
                        'EditNarrativeParams',
@@ -16917,6 +17352,8 @@ class MarkFixParams(PlotChangeParams):
                        'MarkFixParams',
                        'SetSourcePreferenceParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -16924,6 +17361,7 @@ class MarkFixParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -16946,6 +17384,7 @@ class MarkFixParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -16959,6 +17398,8 @@ class MarkFixParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -16987,6 +17428,7 @@ class CoverageParams(PlotParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -17009,6 +17451,7 @@ class CoverageParams(PlotParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -17022,6 +17465,8 @@ class CoverageParams(PlotParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -17073,6 +17518,7 @@ class ItemAsked(ConfiguredBaseModel):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -17115,6 +17561,8 @@ class TakeNewDataParams(PlotChangeParams):
                        'LinkTracksParams',
                        'DismissNewDataParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -17122,6 +17570,7 @@ class TakeNewDataParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -17144,6 +17593,7 @@ class TakeNewDataParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -17157,6 +17607,8 @@ class TakeNewDataParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -17184,7 +17636,7 @@ class TakeNewDataReply(PlotChangeReply):
                        'TmaSuggestedMessage',
                        'TmaMadeMessage',
                        'TakeNewDataReply']} })
-    changed: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply']} })
+    changed: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply', 'TagsReply']} })
     feature: Optional[str] = Field(default=None, description="""The feature made or changed.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply',
                        'EditAnnotationParams',
                        'EditNarrativeParams',
@@ -17268,6 +17720,8 @@ class SetSourcePreferenceParams(PlotChangeParams):
                        'LinkTracksParams',
                        'DismissNewDataParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -17275,6 +17729,7 @@ class SetSourcePreferenceParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -17297,6 +17752,7 @@ class SetSourcePreferenceParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -17310,6 +17766,8 @@ class SetSourcePreferenceParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -17351,6 +17809,8 @@ class LinkTracksParams(PlotChangeParams):
                        'DismissNewDataParams']} })
     linked: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['LinkChangedMessage', 'LinkTracksParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -17358,6 +17818,7 @@ class LinkTracksParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -17380,6 +17841,7 @@ class LinkTracksParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -17393,6 +17855,8 @@ class LinkTracksParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -17416,6 +17880,8 @@ class DismissNewDataParams(PlotChangeParams):
                        'LinkTracksParams',
                        'DismissNewDataParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -17423,6 +17889,7 @@ class DismissNewDataParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -17445,6 +17912,7 @@ class DismissNewDataParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -17458,6 +17926,8 @@ class DismissNewDataParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -17471,6 +17941,8 @@ class ClearReviewFlagParams(PlotChangeParams):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -17478,6 +17950,7 @@ class ClearReviewFlagParams(PlotChangeParams):
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -17500,6 +17973,7 @@ class ClearReviewFlagParams(PlotChangeParams):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -17513,6 +17987,8 @@ class ClearReviewFlagParams(PlotChangeParams):
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -17528,6 +18004,7 @@ class FigureIdParams(ConfiguredBaseModel):
     store: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -17550,6 +18027,7 @@ class FigureIdParams(ConfiguredBaseModel):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -17696,6 +18174,7 @@ class ExportImageParams(ConfiguredBaseModel):
     store: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -17718,6 +18197,7 @@ class ExportImageParams(ConfiguredBaseModel):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -17730,6 +18210,8 @@ class ExportImageParams(ConfiguredBaseModel):
                        'HostRequest']} })
     agent: AgentRef = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -17738,6 +18220,8 @@ class ExportImageParams(ConfiguredBaseModel):
                        'ExportImageParams',
                        'HostRequest']} })
     allow_newer_schema: Optional[bool] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'MoveParams',
@@ -18205,6 +18689,7 @@ class OpenRevisionParams(ConfiguredBaseModel):
     store: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -18227,6 +18712,7 @@ class OpenRevisionParams(ConfiguredBaseModel):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -18437,6 +18923,7 @@ class HostRequest(ConfiguredBaseModel):
     store: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotParams',
                        'CreateCatalogueReply',
+                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -18459,6 +18946,7 @@ class HostRequest(ConfiguredBaseModel):
                        'FigureSource',
                        'LoggedExport',
                        'PlotParams',
+                       'PlotInStore',
                        'ImportReply',
                        'AddPlotFileReply',
                        'PreviewNarrativeParams',
@@ -18483,6 +18971,8 @@ class HostRequest(ConfiguredBaseModel):
                        'HostRequest']} })
     agent: AgentRef = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -18748,6 +19238,12 @@ StoreListed.model_rebuild()
 StoresReply.model_rebuild()
 CreateCatalogueParams.model_rebuild()
 CreateCatalogueReply.model_rebuild()
+PlotInStore.model_rebuild()
+SetTagsParams.model_rebuild()
+RenameTagParams.model_rebuild()
+TaggedPlot.model_rebuild()
+PlotLeftOut.model_rebuild()
+TagsReply.model_rebuild()
 NarrativeChoices.model_rebuild()
 ImportParams.model_rebuild()
 ImportReply.model_rebuild()

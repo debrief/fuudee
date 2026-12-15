@@ -374,3 +374,25 @@ def with_tma_error_cut_off(config: models.UserConfig, degrees: float | None) -> 
     keep = None if degrees is None or degrees == DEFAULT_TMA_ERROR_CUT_OFF else float(degrees)
     changed = config.model_copy(update={"tma_error_cut_off": keep})
     return changed.model_copy(update={"config_version": _layout(changed)})
+
+
+# --- The Plot browser's favourites (BRW-23, BRW-24) ---------------------------------------
+# Personal: kept here by catalogue and item id, never in a catalogue. A favourite whose plot
+# can no longer be found is kept; the browser leaves it out and says how many.
+
+
+def favourites(config: models.UserConfig) -> list[tuple[str, str]]:
+    """The plots the analyst marked as favourites: (catalogue id, item id), in order marked."""
+    return [(f.catalogue, f.item) for f in config.favourites or []]
+
+
+def with_favourite(
+    config: models.UserConfig, catalogue: str, item: str, favourite: bool
+) -> models.UserConfig:
+    """A copy of the configuration with the plot marked as a favourite, or not. Holding
+    any, the file says version 5, so an earlier Debrief says to update."""
+    kept = [f for f in config.favourites or [] if (f.catalogue, f.item) != (catalogue, item)]
+    if favourite:
+        kept.append(models.FavouritePlot(catalogue=catalogue, item=item))
+    changed = config.model_copy(update={"favourites": kept or None})
+    return changed.model_copy(update={"config_version": _layout(changed)})

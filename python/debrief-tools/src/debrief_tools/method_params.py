@@ -142,6 +142,32 @@ class CreateCatalogue(Params):
     ]
 
 
+class PlotInStore(Params):
+    store: StrictStr
+    item: StrictStr
+
+
+Tags = list[StrictStr]
+
+
+class SetTags(Params):
+    plots: Annotated[
+        list[PlotInStore],
+        Field(min_length=1),
+        Refusal("set_tags needs plots, each a store and an item"),
+    ]
+    add: Annotated[Tags, Refusal("add must be a list of tags")] = []
+    remove: Annotated[Tags, Refusal("remove must be a list of tags")] = []
+    allow_newer_schema: StrictBool = False
+
+
+class RenameTag(Params):
+    tag: Annotated[StrictStr, Refusal("rename_tag needs the tag to rename")]
+    to: Annotated[StrictStr | None, Refusal("to must be the tag's new name")] = None
+    stores: Annotated[list[StrictStr] | None, Refusal("stores must be a list of store ids")] = None
+    allow_newer_schema: StrictBool = False
+
+
 class Import(Params):
     # path, store and agent are read in turn by the handler, the store first.
     modes: Annotated[
