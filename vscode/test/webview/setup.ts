@@ -6,10 +6,16 @@
  * - A ResizeObserver the test drives: `resized(element)` calls every observer watching it, as
  *   the browser would after a layout.
  * - PointerEvent, which jsdom lacks, as a MouseEvent with a pointer id.
+ * - SVG support as Leaflet tests for it (createSVGRect), so a map draws its vectors as SVG paths
+ *   (the Plot browser's map), which a test can then find by class.
  * - Element sizes: jsdom lays nothing out, so `sized(element, { width, height })` says what
  *   clientWidth, clientHeight and offsetHeight read.
  */
 import { afterEach } from "vitest";
+
+// Leaflet draws vectors as SVG only where the browser can make an SVG rectangle; jsdom cannot.
+const svg = globalThis.SVGSVGElement?.prototype as (SVGSVGElement & { createSVGRect?: unknown }) | undefined;
+if (svg && !svg.createSVGRect) Object.defineProperty(svg, "createSVGRect", { value: () => ({ x: 0, y: 0, width: 0, height: 0 }) });
 
 export interface DrawCall {
   name: string;

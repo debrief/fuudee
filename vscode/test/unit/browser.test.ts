@@ -1,6 +1,6 @@
 import type { BrowserPlot, BrowserView } from "@debrief/schemas";
 import { describe, expect, it } from "vitest";
-import { axisOf, barOf, chips, cleared, describeCount, describeNothing, matches, shown, tagFacets, tagSuggestions } from "../../webview/browserlogic.js";
+import { axisOf, barOf, chips, cleared, describeCount, describeNothing, describeUnmapped, matches, meets, shown, sketchOf, SKETCH_POINTS, tagFacets, tagSuggestions } from "../../webview/browserlogic.js";
 
 const plot = (item: string, over: Partial<BrowserPlot> = {}): BrowserPlot => ({
   store: "study",
@@ -97,5 +97,35 @@ describe("the timeline column (BRW-08)", () => {
     expect(bar.left).toBeGreaterThan(0.9);
     expect(barOf(view.plots[3], axis)).toBeUndefined();
     expect(axisOf([view.plots[3]])).toBeUndefined();
+  });
+});
+
+describe("the Plot browser's map (BRW-07, BRW-13, BRW-30)", () => {
+  const area = { west: -10, south: 48, east: 0, north: 55 };
+  it("finds a plot's outline in an area, across the antimeridian too; a plot with no outline in none", () => {
+    expect(meets([-5, 50, -4, 51], area)).toBe(true);
+    expect(meets([5, 50, 6, 51], area)).toBe(false);
+    expect(meets([-5, 56, -4, 57], area)).toBe(false);
+    expect(meets(undefined, area)).toBe(false);
+    expect(meets([170, -20, -170, -10], { west: 175, south: -30, east: 185, north: 0 })).toBe(true);
+    expect(meets([179, 0, 179.5, 1], { west: -200, south: -10, east: -170, north: 10 })).toBe(true);
+    expect(meets([10, 0, 11, 1], { west: -200, south: -10, east: 200, north: 10 })).toBe(true);
+  });
+  it("says how many plots shown have no outline", () => {
+    expect(describeUnmapped([{ store: "s", item: "a", title: "A", bbox: [0, 0, 1, 1] }])).toBeUndefined();
+    expect(describeUnmapped([{ store: "s", item: "a", title: "A" }, { store: "s", item: "b", title: "B" }])).toBe("2 plots with no area are not drawn.");
+  });
+  it("sketches a plot's tracks, thinned, ignoring everything else", () => {
+    const line = Array.from({ length: 1000 }, (_, i) => [i / 100, 50 + i / 1000]);
+    const sketch = sketchOf({ store: "s", item: "p" }, [
+      { geometry: { type: "LineString", coordinates: line }, properties: { kind: "track", name: "NELSON" } },
+      { geometry: { type: "Point", coordinates: [0, 0] }, properties: { kind: "annotation" } },
+      { geometry: null, properties: { kind: "track", name: "EMPTY" } },
+    ]);
+    expect(sketch.tracks.map((t) => t.name)).toEqual(["NELSON"]);
+    const points = sketch.tracks[0].points;
+    expect(points.length / 2).toBeLessThanOrEqual(SKETCH_POINTS + 1);
+    expect(points.slice(0, 2)).toEqual([0, 50]);
+    expect(points.slice(-2)).toEqual([9.99, 50.999]);
   });
 });

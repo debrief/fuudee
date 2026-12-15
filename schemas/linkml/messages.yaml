@@ -116,6 +116,7 @@ enums:
       plot_open_asked: {}
       tags_asked: {}
       favourite_asked: {}
+      sketch_asked: {}
 
 slots:
   # The members webview messages carry; each kind's class names its own.
@@ -135,6 +136,10 @@ slots:
   plot_in_store:
     description: One plot, by its store and item.
     range: PlotInStore
+    inlined: true
+  sketch:
+    description: A plot's tracks, simplified, for the Plot browser's map (BRW-07).
+    range: PlotSketch
     inlined: true
   tags_added: {multivalued: true, description: "Tags to add (tags_asked)."}
   tags_removed: {multivalued: true, description: "Tags to remove (tags_asked)."}
@@ -916,8 +921,8 @@ classes:
 
   ShowPlotsMessage:
     is_a: WebviewMessageBase
-    description: "Host to Plot browser: every plot of the analyst's catalogues as one set (browser), and the view the analyst left it in (browser_state), the first time; or, with message alone, what became of what the analyst asked (tags left out, and why), leaving what is shown (BRW-02, BRW-21)."
-    slots: [browser, browser_state, message]
+    description: "Host to Plot browser: every plot of the analyst's catalogues as one set (browser), and the view the analyst left it in (browser_state), the first time; or, with message alone, what became of what the analyst asked (tags left out, and why), leaving what is shown (BRW-02, BRW-21); or, with sketch alone, the tracks of the plot it asked for (BRW-07)."
+    slots: [browser, browser_state, message, sketch]
     slot_usage:
       kind: {equals_string: show_plots}
 
@@ -953,3 +958,11 @@ classes:
       kind: {equals_string: favourite_asked}
       plot_in_store: {required: true}
       favourite: {required: true}
+
+  SketchAskedMessage:
+    is_a: WebviewMessageBase
+    description: "Plot browser to host: sketch this plot's tracks (plot_in_store), read from its plot file, for the map (BRW-07). The host answers with show_plots carrying sketch; the browser keeps it (BRW-30)."
+    slots: [plot_in_store]
+    slot_usage:
+      kind: {equals_string: sketch_asked}
+      plot_in_store: {required: true}

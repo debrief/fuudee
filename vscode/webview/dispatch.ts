@@ -66,7 +66,7 @@ export const SENT: Record<Component, readonly MessageKind[]> = {
   form: ["ready", "cancel", "run_tool"],
   annotation: ["ready", "cancel", "save_annotation", "delete_annotation"],
   results: ["ready"],
-  browser: ["ready", "plot_open_asked", "tags_asked", "favourite_asked", "browser_state_changed"],
+  browser: ["ready", "plot_open_asked", "tags_asked", "favourite_asked", "browser_state_changed", "sketch_asked"],
 };
 
 /** A component's receiver: each message checked, one its page never sends refused, the rest handled. Resolves when the handler has. */
@@ -119,6 +119,7 @@ export interface BrowserHandlers {
   tags(plots: PlotInStore[], add: string[], remove: string[]): unknown;
   favourite(plot: PlotInStore, favourite: boolean): unknown;
   stateChanged(state: BrowserState): unknown;
+  sketch(plot: PlotInStore): unknown;
 }
 /** The Plot browser's callbacks as messages (docs/plot-browser-srd.md). */
 export const browserEvents = (send: Send): PlotBrowserHost => ({
@@ -126,6 +127,7 @@ export const browserEvents = (send: Send): PlotBrowserHost => ({
   tags: (plots, add, remove) => send({ kind: "tags_asked", plots, ...(add.length && { tags_added: add }), ...(remove.length && { tags_removed: remove }) }),
   favourite: (plot, favourite) => send({ kind: "favourite_asked", plot_in_store: plot, favourite }),
   stateChanged: (state) => send({ kind: "browser_state_changed", browser_state: state }),
+  sketch: (plot) => send({ kind: "sketch_asked", plot_in_store: plot }),
 });
 export const receiveBrowser = (h: BrowserHandlers, check: Check, refused: Refused) =>
   receiver(
@@ -136,6 +138,7 @@ export const receiveBrowser = (h: BrowserHandlers, check: Check, refused: Refuse
       tags_asked: (m) => h.tags(m.plots, m.tags_added ?? [], m.tags_removed ?? []),
       favourite_asked: (m) => h.favourite(m.plot_in_store, m.favourite === true),
       browser_state_changed: (m) => h.stateChanged(m.browser_state),
+      sketch_asked: (m) => h.sketch(m.plot_in_store),
     },
     check,
     refused,

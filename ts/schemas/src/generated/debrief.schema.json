@@ -773,6 +773,32 @@
       "title": "AssetKindEnum",
       "type": "string"
     },
+    "BrowserArea": {
+      "additionalProperties": false,
+      "description": "An area of the map, in WGS84 degrees: the area filter (BRW-13).",
+      "properties": {
+        "east": {
+          "type": "number"
+        },
+        "north": {
+          "type": "number"
+        },
+        "south": {
+          "type": "number"
+        },
+        "west": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "west",
+        "south",
+        "east",
+        "north"
+      ],
+      "title": "BrowserArea",
+      "type": "object"
+    },
     "BrowserCatalogue": {
       "additionalProperties": false,
       "description": "A catalogue as the browser lists it, or names it with why it cannot be read (BRW-04).",
@@ -936,6 +962,17 @@
       "additionalProperties": false,
       "description": "The analyst's view of the browser: its filters, sort and layout (BRW-16). View state, kept by the host for the workspace and restored when the pane opens again, never written to a catalogue.",
       "properties": {
+        "area": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BrowserArea"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Only plots whose outline meets this area: the map's view while Filter to map view is on (BRW-13)."
+        },
         "descending": {
           "type": [
             "boolean",
@@ -950,6 +987,20 @@
         },
         "filters_folded": {
           "description": "The filter panel folded to its strip; open by default (BRW-16).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "map_filter": {
+          "description": "Filter to map view is on: panning and zooming set the area (BRW-13).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "map_folded": {
+          "description": "The map folded away (a narrow pane).",
           "type": [
             "boolean",
             "null"
@@ -6849,6 +6900,40 @@
       "title": "PlotReply",
       "type": "object"
     },
+    "PlotSketch": {
+      "additionalProperties": false,
+      "description": "A simplified sketch of a plot's tracks, read from its plot file, drawn on the browser's map for the plot under the pointer or selected (BRW-07, BRW-30). A few hundred points a track at most.",
+      "properties": {
+        "item": {
+          "description": "The plot's id.",
+          "type": "string"
+        },
+        "problem": {
+          "description": "Why the plot file could not be read, for the analyst.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "store": {
+          "description": "The store's id in the analyst's configuration.",
+          "type": "string"
+        },
+        "tracks": {
+          "items": {
+            "$ref": "#/$defs/SketchTrack"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "tracks",
+        "store",
+        "item"
+      ],
+      "title": "PlotSketch",
+      "type": "object"
+    },
     "PlotView": {
       "additionalProperties": false,
       "description": "View state saved in the plot file: not content, so not undoable and not recorded in provenance (SUB-22). Two people changing it at once are told, not silently overwritten (SUB-28). Later view state joins here.",
@@ -9780,7 +9865,7 @@
     },
     "ShowPlotsMessage": {
       "additionalProperties": false,
-      "description": "Host to Plot browser: every plot of the analyst's catalogues as one set (browser), and the view the analyst left it in (browser_state), the first time; or, with message alone, what became of what the analyst asked (tags left out, and why), leaving what is shown (BRW-02, BRW-21).",
+      "description": "Host to Plot browser: every plot of the analyst's catalogues as one set (browser), and the view the analyst left it in (browser_state), the first time; or, with message alone, what became of what the analyst asked (tags left out, and why), leaving what is shown (BRW-02, BRW-21); or, with sketch alone, the tracks of the plot it asked for (BRW-07).",
       "properties": {
         "browser": {
           "anyOf": [
@@ -9813,6 +9898,17 @@
             "string",
             "null"
           ]
+        },
+        "sketch": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlotSketch"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A plot's tracks, simplified, for the Plot browser's map (BRW-07)."
         }
       },
       "required": [
@@ -10053,6 +10149,48 @@
       ],
       "title": "SideEnum",
       "type": "string"
+    },
+    "SketchAskedMessage": {
+      "additionalProperties": false,
+      "description": "Plot browser to host: sketch this plot's tracks (plot_in_store), read from its plot file, for the map (BRW-07). The host answers with show_plots carrying sketch; the browser keeps it (BRW-30).",
+      "properties": {
+        "kind": {
+          "const": "sketch_asked",
+          "type": "string"
+        },
+        "plot_in_store": {
+          "$ref": "#/$defs/PlotInStore",
+          "description": "One plot, by its store and item."
+        }
+      },
+      "required": [
+        "plot_in_store",
+        "kind"
+      ],
+      "title": "SketchAskedMessage",
+      "type": "object"
+    },
+    "SketchTrack": {
+      "additionalProperties": false,
+      "description": "One track of a sketch.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "points": {
+          "description": "Its positions, simplified: longitude then latitude, WGS84 degrees, in turn.",
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "points"
+      ],
+      "title": "SketchTrack",
+      "type": "object"
     },
     "SkippedPicture": {
       "additionalProperties": false,
@@ -15070,6 +15208,9 @@
         },
         {
           "$ref": "#/$defs/FavouriteAskedMessage"
+        },
+        {
+          "$ref": "#/$defs/SketchAskedMessage"
         }
       ],
       "title": "WebviewMessage"
@@ -15165,7 +15306,8 @@
         "browser_state_changed",
         "plot_open_asked",
         "tags_asked",
-        "favourite_asked"
+        "favourite_asked",
+        "sketch_asked"
       ],
       "title": "WebviewMessageKindEnum",
       "type": "string"

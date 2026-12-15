@@ -837,6 +837,16 @@ def catalogue_view() -> str:
     return json.dumps({"id": _cat().id, "title": _cat().model.title or _cat().id, "items": items})
 
 
+def plot_features(item: str) -> str:
+    """A plot's features as its plot file holds them, for the Plot browser's sketch of its
+    tracks (BRW-07): the page thins them, as VS Code does from the file."""
+    try:
+        plot = _cat().read_plot(item)
+    except (CatalogueError, OSError, ValueError) as error:
+        return json.dumps({"error": str(error)})
+    return json.dumps({"features": plot.model_dump(mode="json", exclude_none=True)["features"]})
+
+
 def set_tags(request_json: str) -> str:
     """Tags added to and removed from plots, as debrief/set_tags makes them (BRW-19): each
     plot's tags in its item, the change not a revision, ignoring case. The plots that changed

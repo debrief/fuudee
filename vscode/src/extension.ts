@@ -6,7 +6,7 @@
  */
 import { userInfo } from "node:os";
 import * as vscode from "vscode";
-import type { AmbiguityResolution, BrowserView, AnnotationSpec, ContextTracksEnum, LineStringGeometry, CoverageReport, KnownStore, FigureSource, RevisionShown, NarrativeSpec, ReviewFlag, ReviewFlagListed, TimelineEntry, ParameterValue, PlotView, SharedState, SharedStateChange, TimeRange, TmaRequest, TmaView, ToolDeclaration, ToteResult, ToteView as ToteChoice, TrackEdit } from "@debrief/schemas";
+import type { AmbiguityResolution, BrowserView, StacItem, AnnotationSpec, ContextTracksEnum, LineStringGeometry, CoverageReport, KnownStore, FigureSource, RevisionShown, NarrativeSpec, ReviewFlag, ReviewFlagListed, TimelineEntry, ParameterValue, PlotView, SharedState, SharedStateChange, TimeRange, TmaRequest, TmaView, ToolDeclaration, ToteResult, ToteView as ToteChoice, TrackEdit } from "@debrief/schemas";
 import { formatBearing, formatPosition, formatQuantity, formatTime, parsePosition, POSITION_EXAMPLE, UNIT_LABELS } from "@debrief/kernel";
 import { defaultPivotIndex, describeDistance, describeSpeed, describeTurn, FIX_PROMPT, FIX_PROMPT_DR, fixIndexAt, fixMeans, fixToEdit, jumpSpeed, legNow, mergedName, mergePlan, periodIndices, readArrayOffset, arrayOffsetTitle, readBearing, readDistance, readSpeed, readTurn } from "../webview/trackedit.js";
 import { legExtent, reckoningOf, type Anchor } from "@debrief/kernel";
@@ -14,7 +14,7 @@ import { MODE_LABELS, REMEMBERED_IN_VSCODE, type PlottingMode } from "./importmo
 import { addStore, DEFAULT_TMA_ERROR_CUT_OFF, favourites, loadConfig, narrativeAnswers, removeStore, sameLocation, tmaErrorCutOff, trackImportMode, updateConfig, withNarrativeAnswers, withTmaErrorCutOff, withFavourite, withTrackImportMode, type TrackImportMode } from "@debrief/config";
 import { changedSince, historyOnDisk, knownStores, openPlot, plotFile, type OpenedPlot } from "./catalogue.js";
 import { existsSync, statSync, unwatchFile, watchFile } from "node:fs";
-import { mkdir, realpath, rename, rm, stat, unlink, writeFile } from "node:fs/promises";
+import { mkdir, readFile, realpath, rename, rm, stat, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { count, describeTimes, settings as displaySettings } from "./format.js";
 import type { NarrativeChoices } from "./narrativeimport.js";
@@ -25,6 +25,7 @@ import { FormPanel } from "./panels/form.js";
 import { MapPanel } from "./panels/map.js";
 import { OPEN_AT_START, PlotBrowserPanel } from "./panels/browser.js";
 import { browserView, favouritePlot, registerBrowser, tagPlots, type BrowserHost } from "../webview/panels/flows/browser.js";
+import { sketchOf } from "../webview/browserlogic.js";
 import { ResultsPanel } from "./panels/results.js";
 import { TIME_VIEW, TimeView } from "./panels/timeview.js";
 import { TOTE_VIEW, ToteView } from "./panels/toteview.js";
@@ -2252,6 +2253,20 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
       tags: (plots, add, remove) => tagPlots(browserHost, plots, add, remove),
       favourite: (plot, on) => favouritePlot(browserHost, plot, on),
       wanted: () => void browserHost.refreshBrowser(),
+      // Read straight from the plot file, unchecked: a sketch needs only the tracks' positions (BRW-07).
+      sketch: async (plot) => {
+        try {
+          const store = storeById(plot.store);
+          if (!store) throw new Error("its catalogue is no longer in your settings");
+          const item = JSON.parse(await readFile(path.join(store.location, plot.item, `${plot.item}.json`), "utf8")) as StacItem;
+          const file = plotFile(store, item);
+          if (!file) throw new Error("it has no plot file");
+          const content = JSON.parse(await readFile(file, "utf8")) as { features?: [] };
+          return sketchOf(plot, content.features ?? []);
+        } catch (error) {
+          return { ...plot, tracks: [], problem: `Its tracks could not be read: ${(error as Error).message}` };
+        }
+      },
     },
     log,
   );

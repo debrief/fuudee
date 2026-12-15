@@ -24,7 +24,7 @@ const view = fixture.browser!;
 beforeEach(() => {
   element = document.createElement("div");
   document.body.append(element);
-  host = { open: vi.fn(), tags: vi.fn(), favourite: vi.fn(), stateChanged: vi.fn() };
+  host = { open: vi.fn(), tags: vi.fn(), favourite: vi.fn(), stateChanged: vi.fn(), sketch: vi.fn() };
   control = new PlotBrowserControl(element, host);
 });
 
@@ -32,8 +32,10 @@ describe("the Plot browser", () => {
   it("restores the view the analyst left it in, and says how many plots that shows", () => {
     control.show(view, fixture.browser_state!);
     expect(q<HTMLInputElement>(".brw-search").value).toBe("red");
-    expect(all(".brw-chip").map((c) => c.textContent?.replace(" ×", ""))).toEqual(["Search: red", "Catalogue: Trial K", "Tag: trial k", "Period: from 3 Nov 2026"]);
+    expect(all(".brw-chip").map((c) => c.textContent?.replace(" ×", ""))).toEqual(["Search: red", "Catalogue: Trial K", "Tag: trial k", "Period: from 3 Nov 2026", "In map view"]);
     expect(q(".brw-count").textContent).toBe("1 plot");
+    expect(q<HTMLInputElement>(".brw-map-filter").checked).toBe(true);
+    expect(q(".brw-map-box").classList.contains("brw-map-filtering")).toBe(true);
   });
   it("names a catalogue that cannot be read, and the favourites left out (BRW-04, BRW-24)", () => {
     control.show(view);
@@ -145,5 +147,73 @@ describe("the Plot browser's details (BRW-40, BRW-41)", () => {
   it("opens the plot from Open plot", () => {
     q<HTMLButtonElement>(".brw-open-plot").click();
     expect(host.open).toHaveBeenCalledWith({ store: "trial-k", item: "run-3" });
+  });
+
+  describe("its map (BRW-05, BRW-07, BRW-13)", () => {
+    const mapped: BrowserView = {
+      catalogues: [{ store: "sim", catalogue: "sim", title: "Simulation" }],
+      plots: [
+        { store: "sim", item: "west", title: "West", bbox: [-10, 50, -8, 52], tags: [] },
+        { store: "sim", item: "east", title: "East", bbox: [8, 50, 10, 52], tags: ["Odd"] },
+        { store: "sim", item: "nowhere", title: "Nowhere", tags: [] },
+      ],
+    };
+
+    it("outlines the plots the list shows, and says how many have no area", () => {
+      control.show(mapped);
+      expect(control.outlined.sort()).toEqual(["sim/east", "sim/west"]);
+      expect(all(".brw-map path.brw-outline")).toHaveLength(2);
+      expect(q(".brw-map-note").textContent).toBe("1 plot with no area is not drawn.");
+      control.change({ tags: ["Odd"] });
+      expect(control.outlined).toEqual(["sim/east"]);
+    });
+
+    it("asks for the tracks of the plot under the pointer once it rests there, and draws them when they come (BRW-30)", () => {
+      vi.useFakeTimers();
+      try {
+        control.show(mapped);
+        const row = (item: string) => element.querySelector<HTMLElement>(`.brw-row[data-plot="sim/${item}"]`)!;
+        row("west").dispatchEvent(new MouseEvent("pointerover", { bubbles: true }));
+        row("east").dispatchEvent(new MouseEvent("pointerover", { bubbles: true }));
+        vi.advanceTimersByTime(200);
+        // Moved on before it rested: only the second asked for.
+        expect(host.sketch.mock.calls).toEqual([[{ store: "sim", item: "east" }]]);
+        control.sketched({ store: "sim", item: "east", tracks: [{ name: "NELSON", points: [8.5, 50.5, 9, 51, 9.5, 51.5] }] });
+        expect(all(".brw-map path.brw-sketch")).toHaveLength(1);
+        // Kept: pointing at it again draws it without asking.
+        row("west").dispatchEvent(new MouseEvent("pointerover", { bubbles: true }));
+        row("east").dispatchEvent(new MouseEvent("pointerover", { bubbles: true }));
+        vi.advanceTimersByTime(200);
+        expect(host.sketch.mock.calls.filter(([p]) => p.item === "east")).toHaveLength(1);
+        expect(all(".brw-map path.brw-sketch")).toHaveLength(1);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("makes the map's view the area filter while Filter to map view is on, and the chip turns it off", () => {
+      control.show(mapped);
+      const box = q<HTMLInputElement>(".brw-map-filter");
+      box.checked = true;
+      box.dispatchEvent(new Event("change", { bubbles: true }));
+      const state = host.stateChanged.mock.lastCall![0];
+      expect(state.map_filter).toBe(true);
+      expect(state.area).toEqual(expect.objectContaining({ west: expect.any(Number), north: expect.any(Number) }));
+      // An area holding only the eastern plot, as panning there would set.
+      control.change({ ...state, area: { west: 5, south: 45, east: 15, north: 55 } });
+      expect(control.shownPlots.map((p) => p.item)).toEqual(["east"]);
+      expect(q(".brw-map-box").classList.contains("brw-map-filtering")).toBe(true);
+      q<HTMLButtonElement>('.brw-chip[data-chip="area"]').click();
+      expect(control.viewState.area).toBeUndefined();
+      expect(control.viewState.map_filter).toBeUndefined();
+      expect(control.shownPlots).toHaveLength(3);
+    });
+
+    it("folds away, remembered with the view", () => {
+      control.show(mapped);
+      q<HTMLButtonElement>(".brw-map-fold").click();
+      expect(host.stateChanged.mock.lastCall![0].map_folded).toBe(true);
+      expect(q(".brw-map-box").hidden).toBe(true);
+    });
   });
 });

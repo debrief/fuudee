@@ -1,0 +1,12 @@
+{
+  "kind": "show_plots",
+  "sketch": {
+    "store": "trial-k",
+    "item": "run-3",
+    "tracks": [
+      {
+        "name": "NELSON"
+      }
+    ]
+  }
+}

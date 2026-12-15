@@ -5,9 +5,9 @@ categories: [Capability]
 slug: plot-browser
 ---
 
-# The Plot browser: every plot in one list, tagged your way
+# The Plot browser: every plot in one list and on one map, tagged your way
 
-A trial or a run of simulations leaves you with dozens or hundreds of plots across several catalogues, and the Catalogues tree shows them one folder at a time. The Plot browser shows them all in one list, with each plot's period as a bar on one time axis, filters to narrow it down, and tags to gather the plots that belong together.
+A trial or a run of simulations leaves you with dozens or hundreds of plots across several catalogues, and the Catalogues tree shows them one folder at a time. The Plot browser shows them all in one list, with each plot's period as a bar on one time axis, a map of where each one is, filters to narrow it down, and tags to gather the plots that belong together.
 
 <!-- more -->
 
@@ -15,11 +15,17 @@ A trial or a run of simulations leaves you with dozens or hundreds of plots acro
 
 ## One list
 
-![The Plot browser at 1440 pixels, dark theme: filters by catalogue, tag and favourite on the left; the list of 29 plots with title, catalogue, platforms, tags and a bar for each plot's period under day headings from 3 to 7 November; Serial 1 marked Open; Serial 3 selected and its details on the right, with + Add tag, Open plot and Add to favourites](images/phase-4/plot-browser-wide.png)
+![The Plot browser at 1440 pixels, dark theme: filters by catalogue, tag and favourite on the left; the list of 30 plots with title, catalogue, platforms, tags and a bar for each plot's period under day headings from 3 to 7 November; Serial 1 marked Open; on the right a map with each plot's area outlined, Serial 3 selected with a heavier outline and its two tracks sketched, and its details beneath, with + Add tag, Open plot and Add to favourites](images/phase-4/plot-browser-wide.png)
 
 Each row is a plot: its title, its catalogue and period, its platforms (the names of its tracks), its tags and a star for a favourite. The last column is a time line: each plot's period is a bar on one axis for every plot shown, so a week of runs reads at a glance. Press a day's heading to see only the plots on that day. Press any other heading to sort by it, and again to sort the other way. The list draws only the rows in sight, so a thousand plots scroll as easily as ten.
 
 The plot you have open is marked *Open*, in words as well as by its icon. Point at a plot, or select it, and its details show beside the list, whole: nothing is cut short there.
+
+## On the map
+
+Beside the list, a map outlines the area each plot covers, from its catalogue: nothing is opened to draw it. Point at a plot, in the list or on the map, and its tracks are sketched inside its outline, so you can tell at a glance which run went where; the sketch is kept, so pointing at it again is instant. Choose an outline to select its plot, and the list scrolls to it. Drag to pan, scroll or use + and − to zoom, and ⤢ to see every plot again. A plot whose catalogue gives no area is listed but not drawn, and the map says how many.
+
+Looking around the map changes nothing else, until you switch on **Filter to map view**. Then the map's view is a filter: pan or zoom and the list follows at once, showing only the plots in view. The map is edged in colour and a chip says *In map view*; remove the chip, or switch it off, to see them all again.
 
 ## Narrow it down
 
@@ -37,9 +43,9 @@ A favourite is yours alone: press a plot's star (or F on the selected row). Favo
 
 In VS Code the browser is an editor tab. It opens by itself when you start VS Code in a workspace with catalogues and no plot open, as Debrief's home page; to turn that off, search Settings for *Plot browser* and clear **Open at start**. Open it at any time with **Browse plots** on the Catalogues view's title bar or in the Command Palette, or with **Browse this catalogue** on a catalogue's menu, which shows that catalogue alone. There is only ever one tab: asking again brings it forward with your filters kept. A plot you open from it opens beside it, so the browser stays where you left it.
 
-In a narrower editor the details move under the list:
+In a narrower editor the map and the details move under the list, and the map folds away when you want the room:
 
-![The Plot browser at 800 pixels: the filters above, the list with the Catalogue and Platforms columns folded away, and Serial 3's details below the list](images/phase-4/plot-browser-narrow.png)
+![The Plot browser at 800 pixels: the filters above, the list with the Catalogue and Platforms columns folded away, then the map with Serial 3's tracks sketched, and its details below](images/phase-4/plot-browser-narrow.png)
 
 In the playground and the web demo it is the **Plot browser** panel, beside the Timeline and Coverage under the map. Your tags and favourites there last only while the tab is open, and the browser says so. Try it here:
 
@@ -47,4 +53,4 @@ In the playground and the web demo it is the **Plot browser** panel, beside the 
 
 ## What is next
 
-A map beside the list, outlining where each plot is and sketching its tracks when you point at one; choosing a set of plots by hand or *all matching*, running a tool on the whole set, and saving the set as a tag to gather it again.
+Choosing a set of plots by hand or *all matching*, running a tool on the whole set, and saving the set as a tag to gather it again.
