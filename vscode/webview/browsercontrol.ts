@@ -855,6 +855,6 @@ ${fixed ? `<p class="brw-quiet">${plural(fixed, "plot")} in read-only catalogues
     const tag = this.renaming?.tag;
     this.renaming = undefined;
     this.drawFilters(chips(this.state, this.view.catalogues).length);
-    if (tag !== undefined) this.filters.querySelector<HTMLElement>(`[data-rename="${CSS.escape(tag)}"]`)?.focus();
+    if (tag !== undefined) Array.from(this.filters.querySelectorAll<HTMLElement>("[data-rename]")).find((b) => b.dataset.rename === tag)?.focus();
   }
 }
