@@ -115,6 +115,8 @@
 
 /* Details: one plot, whole. */
 .brw-details { flex: 0 1 auto; overflow: auto; min-height: 0; overflow-wrap: anywhere; }
+/* Not the host's section heading (the playground's side column capitalises its h2s): a plot's title as written. */
+.brw .brw-d-title { display: block; margin: 0 0 6px; font-size: 15px; font-weight: 600; letter-spacing: normal; text-transform: none; color: inherit; }
 .brw-details dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; }
 .brw-details dt { color: var(--vscode-descriptionForeground); }
 .brw-details dd { margin: 0; min-width: 0; }
