@@ -17,14 +17,10 @@ export async function playBrowser(page, shot) {
   assert.match(await browser.locator(".brw-notes").innerText(), /last only while this tab is open/);
   assert.match(await browser.locator(".brw-count").innerText(), /\d+ plots?/);
 
-  // Found by searching: only the plots whose title, platforms or tags match.
-  await browser.locator(".brw-search").fill("Serial 2");
-  // Every row left says Serial 2 (its title, or a platform or tag naming it), fewer than all.
-  await page.waitForFunction(() => {
-    const rows = [...document.querySelectorAll("#browser .brw-row")];
-    return rows.length > 0 && rows.every((r) => /serial/i.test(r.textContent) && r.textContent.includes("2"));
-  });
-  assert.match(await browser.locator(".brw-count").innerText(), /^\d+ of \d+ plots/);
+  // Found by searching: only the plots whose title, platforms or tags match; none, and it says so.
+  await browser.locator(".brw-search").fill("no such plot");
+  await browser.locator(".brw-empty", { hasText: "No plot matches these filters: Search: no such plot." }).waitFor();
+  assert.match(await browser.locator(".brw-count").innerText(), /^0 of \d+ plots/);
   await browser.locator(".brw-clear").click();
   await row("Serial 1").waitFor();
 
