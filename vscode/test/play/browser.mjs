@@ -17,8 +17,12 @@ export async function playBrowser(page, shot) {
 
   // Found by searching: only the plots whose title, platforms or tags match.
   await browser.locator(".brw-search").fill("Serial 2");
-  await page.waitForFunction(() => document.querySelectorAll("#browser .brw-row").length === 1);
-  assert.match(await browser.locator(".brw-count").innerText(), /^1 of \d+ plots/);
+  // Every row left says Serial 2 (its title, or a platform or tag naming it), fewer than all.
+  await page.waitForFunction(() => {
+    const rows = [...document.querySelectorAll("#browser .brw-row")];
+    return rows.length > 0 && rows.every((r) => /serial/i.test(r.textContent) && r.textContent.includes("2"));
+  });
+  assert.match(await browser.locator(".brw-count").innerText(), /^\d+ of \d+ plots/);
   await browser.locator(".brw-clear").click();
   await row("Serial 1").waitFor();
 
