@@ -32,6 +32,8 @@ This document asks for one host-neutral model of each panel and each command, so
 - **PAR-03** VS Code's `TreeDataProvider`s and the playground's `OutlineTree` (`play/outline.ts`) shall be thin **renderers** of the panel model. A renderer may map an icon name to artwork and choose fonts and spacing. It shall not add, drop, reorder or reword nodes.
 - **PAR-04** Row text shall come from one function per node kind. This covers the tag order (e.g. `TMA · <contact> · DR · selected · hidden on map · <when>`) and the fall-back from `times` to `time` and `time_range`. The existing pieces (`cutRow`, `legRow`, `fixRow`, `sensorDetail`, `trackDetails`, `describeTimes`) shall be called from there and nowhere else.
 
+- *Note (product owner, 15 Dec 2026):* the plot browser ([plot-browser-srd.md](plot-browser-srd.md), BRW-01) is a webview component that both hosts draw from the start, so it needs no panel model of its own. Once it lands, the playground's Catalogue panel may be reduced to what the Catalogues tree shows in VS Code.
+
 ### 3.2 Shared action catalogue
 
 - **PAR-05** Every user action shall be declared once, in an **action catalogue**. Each entry gives the action's id, title, which node kinds and selections it applies to, its placement (panel toolbar, overflow, row context menu, group and order), and an enablement predicate that returns *enabled* or *a reason*. The catalogue covers outline, track, sensor, cut, fix, annotation, catalogue, tool and history actions.

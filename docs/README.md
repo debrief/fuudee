@@ -5,6 +5,7 @@ Background documents for Debrief v4, first exported from their live Claude Docs 
 | Document | File | Live doc |
 | --- | --- | --- |
 | Software Requirements Document (SRD), rev 91 | [srd.md](srd.md) | https://claude.ai/artifact/DCMfz96c7xVJSwvhakBp6z |
+| Plot browser requirements (BRW), 15 Dec 2026; supplements the SRD | [plot-browser-srd.md](plot-browser-srd.md) | https://claude.ai/artifact/8vMvp2aohhUdpjwP8TSqJg |
 | Delivery plan | [delivery-plan.md](delivery-plan.md) | https://claude.ai/artifact/SQpBSFzqENPG6LVJuGtaMb |
 | Decision log, 11 to 28 Oct 2026 (delivery decisions, moved out of the plan) | [decision-log-2026-10.md](decision-log-2026-10.md) | none |
 | Decision log, 11 Oct 2026 (SRD open issues) | [decision-log-2026-10-11.md](decision-log-2026-10-11.md) | https://claude.ai/artifact/EaKjZB5XQRSHjG69RfrPcj |
