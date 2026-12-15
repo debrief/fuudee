@@ -12,6 +12,7 @@ How an analyst puts a plot together from the catalogue items that have data for 
 | CAP-10 | New data for the current plot is marked in the browser with an icon or halo, limited to the folder tree the plot draws from. |
 | CAP-11 | The analyst chooses when to take new data; taking it merges into the plot, preserving annotations and reconstruction. |
 | CAP-12 | When upstream data is revised, the analyst is told, and the browser highlights downstream products that may need review. |
+| CAP-34 to CAP-38, EXT-01 | A REP file's `;;TITLE:` line titles its plot; a folder of simulation runs is imported in one go, one plot per file, asked once how tracks are plotted, runs already there left alone, with progress and Stop. |
 | SUB-10, SUB-11 | Sources are never changed; provenance names each, with its content hash. |
 | SUB-19, SUB-21 | Every change is a recorded step, undone by replay. |
 | SUB-22 | View state in the island is neither undoable nor recorded. |
@@ -96,6 +97,21 @@ sequenceDiagram
     Host->>Analyst: notification, ⚑ in Catalogues
 ```
 
+## Importing a folder of runs
+
+A simulation of one scenario, run many times with its variables changed, writes a REP file for each run. **Import a folder of runs…** on a catalogue's menu in Catalogues imports them all into that catalogue, each as a plot of its own.
+
+1. **A run's title.** A REP file may say what its plot is called in a title line, `;;TITLE: Run 07, target at 12 kn`. The first title line names the plot, and a second is mentioned in the import's notes. A file without one is titled by its name, as before. Legacy Debrief reads the line as a comment, so the file still opens there.
+2. **Which files.** Every REP file directly in the folder is imported, in name order. Subfolders are not searched. In the playground, which cannot read a folder, the runs' files are chosen together. Each plot is named after its file (`run-07`), or `run-07-2` if that name is taken.
+3. **Asked once.** *How are the tracks in these 24 runs plotted?* offers **Over the ground (OTG)** or **Dead reckoning (DR)** for every track of every run, with the box *Use this choice for future track imports*. A remembered choice is used without asking, and each plot's notes say so, as for a single file.
+4. **Runs already there are left alone.** A file whose contents are already in the catalogue, under any name, is not imported again. Importing the same folder after more runs have finished brings in only the new ones, and carries on after a stop.
+5. **Progress and Stop.** *Importing 24 runs: 7 of 24: run-07.rep*. **Cancel** in VS Code, or **Stop** in the playground, stops before the next run. Each run is imported whole or not at all, so the catalogue never holds half a plot.
+6. **Nothing dropped silently.** A file that cannot be imported is listed with why, and the rest go on. The summary says *Imported 21 runs. 2 runs were already in the catalogue. 1 file could not be imported.*, and **Show what was not imported** lists each failure and what each run left out, beside the map.
+7. **From the command line.** `python -m debrief_io import-runs FOLDER --catalogue CATALOGUE [--mode otg|dr]` does the same unattended. It prints each run as it goes and the same summary at the end, and exits with an error if a file failed. Ctrl+C stops after taking back the run being imported.
+8. **For agents.** `debrief.importRuns` takes `{store, folder, mode}` and asks nothing. `debrief/folder_runs` lists a folder's REP files, each with the item that already holds it, and each run is then imported with `debrief/import`.
+
+*Not yet:* run variables (the values each run changed) as properties of its plot for the plot browser to filter and sort by; analysis across the runs (CAP-26), which the plot browser will start.
+
 ## Performance (NFR-01)
 
 Coverage reads each item's STAC metadata, a few kilobytes, never its plot; only the open plot is read whole, which opening it does anyway. Measured on the development container on 16 Oct 2026, with fifty items of four tracks of 2,000 fixes each (400,000 fixes; `test_coverage_of_a_study_of_fifty_items_stays_responsive`):
@@ -121,5 +137,7 @@ A platform's periods are cut by a sweep along the time, each source's spans open
 - **VS Code:** `vscode/src/views/catalogues.ts` (the marks and tracks), `vscode/src/panels/coverageview.ts` and `vscode/webview/coverage.ts`, `refreshCollation` and `collate` in `vscode/src/extension.ts`; played in `vscode/test/integration/suite.ts` (`playCollation`).
 - **The playground:** the Catalogue and Coverage panels in `vscode/play/host.ts`, `coverage`, `collate`, `new_data` and `revise` in `vscode/play/play.py`; played in `vscode/test/play/collation.mjs`.
 - **Schema:** 0.0.21: `collation.yaml` (`CoverageReport` and its parts), `TrackProperties.supplies`, `platform_links`, `platform_unlinks`, `ProvRecord.drawn_from`, `PlotView.collation`, `StacItemProperties.created`, `debrief:revision`, `debrief:coverage`, `debrief:drawn_from`; messages `show_coverage`, `source_chosen`, `link_changed`, `take_asked`, `dismiss_asked`, `review_cleared`; shared vectors `schemas/vectors/collation.json`.
+
+- **Importing a folder of runs:** `debrief_io.rep.title_line` and `rep_title`, `debrief_io.runs` (`run_files`, `already_imported`, `import_runs`, `runs_summary`), `debrief_io.importer.free_item_id`, the command line `python -m debrief_io import-runs`, the service's `debrief/folder_runs`; the shared flow `vscode/webview/panels/flows/importruns.ts`, VS Code's folder dialog and progress notification in `vscode/src/extension.ts`, the playground's files chosen together and progress note in `vscode/play/host.ts` (`run_held` in `play.py`); design note [folder-of-runs.md](https://github.com/debrief/fuudee/blob/main/docs/notes/folder-of-runs.md). Tests: `python/debrief-io/tests/test_runs.py`, `test_rep.py`, `test_importer.py`, the service test, `vscode/test/unit/importruns.test.ts`, and the playground's `vscode/test/play/imports.mjs`.
 
 *Not yet:* converting data in the browser (CAP-08 names it; importers convert as they import); a choice of source for a period finer than the periods the sources' coverage gives; drawing the stitched track's joins on the map; notifying an analyst of a revision made in another analyst's catalogue before they next refresh it.

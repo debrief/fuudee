@@ -209,3 +209,27 @@ def test_each_track_is_plotted_as_the_host_says_and_the_notes_say_so(setup) -> N
     assert all(t.properties.plotting_mode is None for t in _by_name(catalogue, "plain").values())
     with pytest.raises(ValueError, match="not a way to plot a track"):
         import_rep(catalogue, source, item_id="bad", modes="sideways")
+
+
+def test_a_title_line_names_the_plot(tmp_path: Path) -> None:
+    catalogue = Catalogue.create(tmp_path / "cat", "ex", "Exercise", "Test")
+    source = tmp_path / "run-07.rep"
+    source.write_text(";;TITLE: Run 07, target at 12 kn\n;;TITLE: Run 08\n" + REP)
+    report = import_rep(catalogue, source)
+    # The item keeps the file's name, so runs with the same title stay apart.
+    assert report.item_id == "run-07"
+    assert catalogue.read_item("run-07").properties.title == "Run 07, target at 12 kn"
+    assert "The file has 2 title lines; the first, 'Run 07, target at 12 kn', names the plot." in (
+        report.notes
+    )
+    # A title the host gives wins over the file's.
+    other = tmp_path / "run-08.rep"
+    other.write_text(";;TITLE: Run 08\n" + REP)
+    import_rep(catalogue, other, title="Chosen")
+    assert catalogue.read_item("run-08").properties.title == "Chosen"
+
+
+def test_without_a_title_line_the_plot_is_named_after_the_file(setup) -> None:
+    catalogue, source = setup
+    import_rep(catalogue, source)
+    assert catalogue.read_item("serial-01").properties.title == "serial-01"

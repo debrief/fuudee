@@ -17,7 +17,10 @@ tested against their cases. A fix line is:
   hemisphere may be run together with the longitude degrees ("N021").
 - Course is true degrees, speed knots, depth metres or NaN.
 
-Lines starting with ';;' are comments and carry no data. Narrative lines
+Lines starting with ';;' are comments and carry no data, except a title line,
+';;TITLE: <text>', which names the plot made from the file (the first one
+wins). Legacy Debrief reads it as a comment, so a file carrying one still
+opens there. Narrative lines
 (;NARRATIVE:, ;NARRATIVE2:) and sensor lines (;SENSOR:, ;SENSOR2:, ;SENSOR3:,
 parse_sensor; a .dsf file from the acoustic replay application is these alone)
 are read. Other lines starting with ';' are other record types (annotations,
@@ -132,6 +135,8 @@ class RepFile:
     errors: list[tuple[int, str]] = field(default_factory=list)
     # Comment lines (';;'), which hold no data.
     comments: int = 0
+    # The text of each ';;TITLE:' line, in file order; the first names the plot.
+    titles: list[str] = field(default_factory=list)
 
 
 def colour_for(symbology: str) -> str:
@@ -508,6 +513,23 @@ def parse_sensor(line: str, number: int = 0) -> RepSensorCut:
 
 
 _RECORD_TYPE = re.compile(r";\S*")
+_TITLE = re.compile(r";;\s*TITLE:(.*)", re.IGNORECASE)
+
+
+def title_line(line: str) -> str | None:
+    """The text of a ';;TITLE:' line, trimmed; None for any other line or an empty title."""
+    match = _TITLE.fullmatch(line.strip())
+    if match is None:
+        return None
+    return match.group(1).strip() or None
+
+
+def rep_title(text: str) -> str | None:
+    """The plot title a REP file gives itself: its first ';;TITLE:' line, if it has one."""
+    for raw in text.splitlines():
+        if (title := title_line(raw)) is not None:
+            return title
+    return None
 
 
 def parse_rep(text: str) -> RepFile:
@@ -519,7 +541,10 @@ def parse_rep(text: str) -> RepFile:
         if not line:
             continue
         if line.startswith(";;"):
-            result.comments += 1
+            if (title := title_line(line)) is not None:
+                result.titles.append(title)
+            else:
+                result.comments += 1
             continue
         if line.startswith(";"):
             record = _RECORD_TYPE.match(line).group(0)

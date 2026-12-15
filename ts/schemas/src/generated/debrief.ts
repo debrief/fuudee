@@ -2760,6 +2760,37 @@ export interface FixMarkChanges {
   show_symbol?: boolean | null;
 }
 /**
+ * A REP file in the folder, and the item already holding it as a source, if any.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "FolderRun".
+ */
+export interface FolderRun {
+  /**
+   * The item already holding this file's contents: it is not imported again.
+   */
+  item?: string | null;
+  path: string;
+}
+/**
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "FolderRunsParams".
+ */
+export interface FolderRunsParams {
+  /**
+   * A folder of REP files, one for each simulation run.
+   */
+  folder: string;
+  store: string;
+}
+/**
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "FolderRunsReply".
+ */
+export interface FolderRunsReply {
+  runs: FolderRun[];
+}
+/**
  * Host to form: the tool is running (message).
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema

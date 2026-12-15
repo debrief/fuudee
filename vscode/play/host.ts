@@ -90,6 +90,7 @@ import { registerArrayOffset } from "../webview/panels/flows/arrayoffset.js";
 import { registerTime } from "../webview/panels/flows/time.js";
 import { collate as collateFlow, registerCollation, sayReviewFlags, type CollationHost } from "../webview/panels/flows/collation.js";
 import { importPlot, registerImportPlot, type ImportHost, type ImportOptions, type ImportReport } from "../webview/panels/flows/importplot.js";
+import { registerImportRuns } from "../webview/panels/flows/importruns.js";
 import { importNarrative, registerNarrativeImport, type NarrativeHost, type RememberedAnswers } from "../webview/panels/flows/narrative.js";
 import { importSensor, registerSensorImport, type SensorHost, type SensorRead } from "../webview/panels/flows/sensor.js";
 import { exportImage, registerExport, type ExportHost, type FindHost, type Traced } from "../webview/panels/flows/exportimage.js";
@@ -3138,6 +3139,35 @@ function status(text: string, busy = false): void {
  * A message, as VS Code's notifications (toast, without buttons; notify, with): its text and its buttons. Resolves to the
  * button chosen, or undefined once it goes (after 8 s, or longer while it offers a choice).
  */
+/**
+ * Long work shown as it goes, as VS Code's progress notification: a note saying what is being done
+ * now, with Stop, which stops before the next piece of work. It goes when the work ends.
+ */
+async function progressNote<T>(title: string, work: (report: (text: string) => void, stopped: () => boolean) => Promise<T>): Promise<T> {
+  const note = Object.assign(document.createElement("div"), { className: "toast info progress" });
+  note.setAttribute("role", "status");
+  const heading = Object.assign(document.createElement("strong"), { textContent: title });
+  const now = Object.assign(document.createElement("span"), { className: "progress-now" });
+  const stop = Object.assign(document.createElement("button"), { type: "button", textContent: "Stop", className: "toast-button" });
+  let stopping = false;
+  stop.onclick = () => {
+    stopping = true;
+    stop.disabled = true;
+    now.textContent = "Stopping after this one…";
+  };
+  note.append(heading, " ", now, stop);
+  $("toasts").append(note);
+  try {
+    return await work(
+      (text) => {
+        if (!stopping) now.textContent = text;
+      },
+      () => stopping,
+    );
+  } finally {
+    note.remove();
+  }
+}
 function toast(text: string, kind: "info" | "warning" = "info"): void {
   void notify(text, kind);
 }
@@ -3204,11 +3234,15 @@ function askDialog(q: { title?: string; text: string; choices: Choices; default?
 }
 /** A file to read, chosen in a dialog (PAR-09): uploaded, never sent anywhere (§5: VS Code opens it from disk). */
 function uploadDialog(spec: OpenSpec): Promise<PickedFile | undefined> {
+  return uploadFiles(spec, false).then((files) => files?.[0]);
+}
+/** Files uploaded, one or (many) several at once, read in the browser: undefined if none were. */
+function uploadFiles(spec: OpenSpec, many: boolean): Promise<PickedFile[] | undefined> {
   return new Promise((resolve) => {
     const dialog = document.createElement("dialog");
     dialog.className = "track-form pick-file";
     dialog.setAttribute("aria-label", spec.title);
-    const input = Object.assign(document.createElement("input"), { type: "file", id: "pick-file" });
+    const input = Object.assign(document.createElement("input"), { type: "file", id: "pick-file", multiple: many });
     const accept = [...new Set(spec.filters.flatMap((f) => f.extensions).filter((e) => e !== "*").map((e) => `.${e.toLowerCase()}`))];
     if (!spec.filters.some((f) => f.extensions.includes("*"))) input.accept = accept.join(",");
     const label = Object.assign(document.createElement("label"), { className: "file" });
@@ -3217,10 +3251,10 @@ function uploadDialog(spec: OpenSpec): Promise<PickedFile | undefined> {
     const buttons = Object.assign(document.createElement("div"), { className: "buttons" });
     buttons.append(cancel);
     dialog.append(Object.assign(document.createElement("h2"), { textContent: spec.title }), label, Object.assign(document.createElement("p"), { className: "detail", textContent: "Read in your browser; never uploaded." }), buttons);
-    let picked: PickedFile | undefined;
+    let picked: PickedFile[] | undefined;
     input.onchange = async () => {
-      const file = input.files?.[0];
-      if (file) picked = { name: file.name, data: new Uint8Array(await file.arrayBuffer()) };
+      const files = Array.from(input.files ?? []);
+      if (files.length) picked = await Promise.all(files.map(async (file) => ({ name: file.name, data: new Uint8Array(await file.arrayBuffer()) })));
       dialog.close();
     };
     cancel.onclick = () => dialog.close();
@@ -3364,6 +3398,7 @@ async function runCatalogueAction(id: string, key?: string): Promise<void> {
     case "debrief.unlinkTrack":
       return void (await runCommand(id, node));
     case "debrief.importRep":
+    case "debrief.importRuns":
       return void (await runCommand(id, node));
     case "debrief.findImageSource":
       return void (await runCommand(id));
@@ -4039,6 +4074,20 @@ const importHost: ImportHost = {
 // Importing a plot and asking again how imported tracks are plotted (webview/panels/flows/importplot.ts):
 // files are uploaded, never named by a path.
 registerImportPlot(playHost, { ...importHost, fileAt: (name) => ({ name }) });
+// Importing a folder of simulation runs, one plot per REP file (webview/panels/flows/importruns.ts):
+// a browser cannot be given a folder to read, so the runs are the REP files uploaded together (§5).
+registerImportRuns(playHost, {
+  ...importHost,
+  pickRuns: async () => {
+    const files = await uploadFiles({ title: "Import a folder of runs", openLabel: "Choose the runs' REP files", filters: [{ name: "REP files", extensions: ["rep"] }] }, true);
+    if (!files) return undefined;
+    const runs = files.filter((f) => /\.rep$/i.test(f.name)).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+    const held: (string | null)[] = [];
+    for (const file of runs) held.push(await pythonJson<string | null>("run_held", file.data ?? new Uint8Array()));
+    return { from: "the files chosen", runs: runs.map((file, i) => ({ file, ...(held[i] && { item: held[i] as string }) })) };
+  },
+  progress: (title, work) => progressNote(title, work),
+});
 $<HTMLInputElement>("file").onchange = async (e) => {
   const file = await uploaded(e.target as HTMLInputElement);
   if (file) await importPlot(importHost, { file });

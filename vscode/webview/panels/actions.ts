@@ -70,6 +70,7 @@ export const ACTIONS: readonly Action[] = [
   { id: "debrief.addCatalogue", title: "Add catalogue folder…", icon: "folder-opened", placements: [{ menu: "title", view: "debrief.catalogues", group: "navigation@3" }], only: "vscode" },
   { id: "debrief.createCatalogue", title: "Create catalogue…", icon: "new-folder", only: "vscode" },
   { id: "debrief.importRep", title: "Import plot file (REP, .dpf, Word, PDF)…", icon: "cloud-download", placements: [{ menu: "title", view: "debrief.catalogues", group: "navigation@1" }, { menu: "row", view: "debrief.catalogues", item: [{ is: "catalogue" }], group: "1_import" }] },
+  { id: "debrief.importRuns", title: "Import a folder of runs…", icon: "files", placements: [{ menu: "row", view: "debrief.catalogues", item: [{ is: "catalogue" }], group: "1_import" }] },
   { id: "debrief.addPlotFile", title: "Add a plot file…", icon: "file-add", placements: [{ menu: "title", view: "debrief.catalogues", group: "navigation@2" }, { menu: "row", view: "debrief.catalogues", item: [{ is: "catalogue" }], group: "1_import" }], only: "vscode" },
   { id: "debrief.refresh", title: "Refresh", icon: "refresh", placements: [{ menu: "title", view: "debrief.catalogues", group: "navigation@4" }], only: "vscode" },
   { id: "debrief.openPlot", title: "Open plot", placements: [{ menu: "palette", hidden: true }] },

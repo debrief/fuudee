@@ -44,6 +44,7 @@ It prints `{"port": N, "tools": M}` once it is listening. The VS Code extension:
 | `debrief/import_rep` |  | yes | `debrief.import_rep` | `debrief/import` under its old name. |
 | `debrief/add_plot_file` |  | yes | `debrief.add_plot_file` | Adds a plot file from a colleague, with its whole history. |
 | `debrief/rep_tracks` |  |  | `debrief.rep_tracks` | The tracks a REP file would import, to ask how each is plotted. |
+| `debrief/folder_runs` |  |  | `debrief.folder_runs` | The REP files in a folder of simulation runs, and which are already in the catalogue. |
 | `debrief/preview_narrative` |  |  | `debrief.preview_narrative` | What a narrative file holds, before it is read. |
 | `debrief/preview_sensor` |  |  | `debrief.preview_sensor` | What a file's sensor lines hold, before they are read. |
 | `debrief/tote` |  |  | `debrief.tote` | Measures between a primary track and its secondaries at one time. |

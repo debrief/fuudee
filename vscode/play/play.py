@@ -43,7 +43,8 @@ from debrief_io import (
     preview_sensor,
 )
 from debrief_io.document_import import SUFFIXES as DOCUMENT_SUFFIXES
-from debrief_io.importer import rep_track_names
+from debrief_io.importer import free_item_id, rep_track_names
+from debrief_io.runs import already_imported
 from debrief_kernel.time import format_utc, parse_utc
 from debrief_kernel.units import Quantity
 from debrief_sample import walkthrough
@@ -774,6 +775,13 @@ def rep_tracks(name: str, data: bytes) -> str:
         return json.dumps([])
 
 
+def run_held(data: bytes) -> str:
+    """The plot already holding a run's file, the same contents under any name, so a folder
+    of runs imported again brings in only the new ones (debrief_io.runs); null if none."""
+    (item,) = already_imported(_cat(), [bytes(data)])
+    return json.dumps(item)
+
+
 def import_file(
     name: str,
     data: bytes,
@@ -786,10 +794,7 @@ def import_file(
     PDF document as a plot of its narrative (or an ASW document's track, named track_name);
     or add a Debrief plot file (.geojson) with its whole history, as a colleague would."""
     path = _upload(name, data)
-    stem = "".join(c if c.isalnum() or c in "-_." else "-" for c in path.stem).strip("-.") or "plot"
-    taken, item_id, n = set(_cat().item_ids()), stem, 2
-    while item_id in taken:
-        item_id, n = f"{stem}-{n}", n + 1
+    item_id = free_item_id(path.name, _cat().item_ids())
     if path.suffix.lower() in (".geojson", ".json"):
         try:
             added = _cat().add_plot_file(path, YOU)

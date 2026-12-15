@@ -249,6 +249,21 @@ classes:
     attributes:
       tracks: {multivalued: true, required: true}
 
+  FolderRunsParams:
+    attributes:
+      store: {required: true}
+      folder: {required: true, description: "A folder of REP files, one for each simulation run."}
+
+  FolderRun:
+    description: A REP file in the folder, and the item already holding it as a source, if any.
+    attributes:
+      path: {required: true}
+      item: {description: "The item already holding this file's contents: it is not imported again."}
+
+  FolderRunsReply:
+    attributes:
+      runs: {range: FolderRun, multivalued: true, inlined_as_list: true, required: true}
+
   PreviewNarrativeParams:
     attributes:
       path: {required: true}
