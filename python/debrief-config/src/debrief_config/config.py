@@ -98,9 +98,9 @@ def same_location(a: str, b: str, platform: str | None = None) -> bool:
 
 
 # The layout a file needs: 1 while it holds only stores, so an earlier Debrief still reads
-# it; 2 once it remembers how tracks imported are plotted (see with_track_import_mode).
+# it. 2 was a remembered track import mode, retired 16 Dec 2026 when the file says how its
+# tracks are plotted (CAP-36); nothing writes 2 now.
 STORES_VERSION = 1
-IMPORT_MODE_VERSION = 2
 NARRATIVE_IMPORT_VERSION = 3
 TMA_CUT_OFF_VERSION = 4
 
@@ -111,7 +111,7 @@ def _layout(config: models.UserConfig) -> int:
         return TMA_CUT_OFF_VERSION
     if config.narrative_import:
         return NARRATIVE_IMPORT_VERSION
-    return IMPORT_MODE_VERSION if config.track_import_mode is not None else STORES_VERSION
+    return STORES_VERSION
 
 
 def _empty() -> models.UserConfig:
@@ -279,31 +279,6 @@ def remove_store(config: models.UserConfig, store_id: str) -> models.UserConfig:
     if not any(s.id == store_id for s in config.stores):
         raise ConfigError(f"No store with id {store_id!r}")
     return config.model_copy(update={"stores": [s for s in config.stores if s.id != store_id]})
-
-
-# How tracks imported are plotted (CAP-01, decision, product owner, 14 Oct 2026): ask for
-# each track, or the one choice the analyst said to use for future imports. User state,
-# kept here and never in a catalogue or a plot file; importers take the mode as given.
-TRACK_IMPORT_MODES = ("ask", "otg", "dr")
-
-
-def track_import_mode(config: models.UserConfig) -> str:
-    """ "ask" (the default, also when not set), "otg" or "dr"."""
-    mode = config.track_import_mode
-    if mode is None:
-        return "ask"
-    return str(getattr(mode, "value", mode))
-
-
-def with_track_import_mode(config: models.UserConfig, mode: str) -> models.UserConfig:
-    """A copy of the configuration remembering mode for future imports; "ask" clears it.
-    Remembered, the file says configuration version 2, so an earlier Debrief, which cannot
-    read it, says to update rather than that the file is not valid; cleared, version 1
-    again, so an earlier Debrief reads it."""
-    if mode not in TRACK_IMPORT_MODES:
-        raise ConfigError(f"{mode!r} is not a track import mode: ask, otg or dr")
-    changed = config.model_copy(update={"track_import_mode": None if mode == "ask" else mode})
-    return changed.model_copy(update={"config_version": _layout(changed)})
 
 
 # --- A narrative import's answers (CAP-19; product owner, 15 Oct 2026) ------------------

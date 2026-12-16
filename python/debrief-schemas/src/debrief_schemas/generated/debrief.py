@@ -990,24 +990,6 @@ class ToteRowStatusEnum(str, Enum):
     """
 
 
-class TrackImportModeEnum(str, Enum):
-    """
-    How tracks imported are plotted: ask for each track (the default), or one choice the analyst said to use for future imports. User state, kept here and never in a catalogue or a plot file.
-    """
-    ask = "ask"
-    """
-    Ask, for each track imported, whether it is plotted over the ground or by dead reckoning.
-    """
-    otg = "otg"
-    """
-    Over the ground: each fix where it was logged.
-    """
-    dr = "dr"
-    """
-    Dead reckoning: from the first fix, by each fix's recorded course and speed.
-    """
-
-
 class StoreKindEnum(str, Enum):
     """
     How a store is reached. Only static file catalogues so far (SUB-15).
@@ -5909,9 +5891,8 @@ class UserConfig(ConfiguredBaseModel):
                                                    'value': 4}},
          'from_schema': 'https://debrief.info/schemas/debrief'})
 
-    config_version: int = Field(default=..., description="""Version of this file's layout: 1 while it holds only stores; 2 once it holds track_import_mode; 3 once it holds narrative_import; 4 once it holds tma_error_cut_off. An earlier Debrief cannot read a later layout.""", ge=1, json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig']} })
+    config_version: int = Field(default=..., description="""Version of this file's layout: 1 while it holds only stores; 2 was a remembered track import mode, retired 16 Dec 2026 (CAP-36); 3 once it holds narrative_import; 4 once it holds tma_error_cut_off. An earlier Debrief cannot read a later layout.""", ge=1, json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig']} })
     stores: list[KnownStore] = Field(default=..., description="""Known stores, in the order the analyst sees them (SUB-17).""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig', 'StoresReply']} })
-    track_import_mode: Optional[TrackImportModeEnum] = Field(default=None, description="""How tracks imported are plotted, over the ground or by dead reckoning: ask (the default, also when left out), or otg or dr once the analyst chose \"Use this choice for future imports\" (CAP-01). The analyst may clear it, to be asked again.""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig']} })
     narrative_import: Optional[list[NarrativeImportAnswers]] = Field(default=None, description="""The analyst's last answers to the questions asked before a Word or PDF narrative is read into a plot, one set for each dialect, so they are offered again next time and confirmed with one key (CAP-19; product owner, 15 Oct 2026). User state, kept here and never in a catalogue or a plot file; importers are given the answers.""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig']} })
     tma_error_cut_off: Optional[float] = Field(default=None, description="""The Bearings view's error cut-off, degrees (CAP-21; product owner, 25 Oct 2026): its Error pane is green while every residual counted is within it and pink otherwise, as legacy Debrief's Stacked Dots shaded it. Left out, 3 degrees, legacy's default. The analyst's preference, kept here and never in a catalogue or a plot file.""", ge=0.01, le=180, json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig']} })
 

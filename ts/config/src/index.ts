@@ -23,11 +23,10 @@ import { homedir } from "node:os";
 import path from "node:path";
 import { CONFIG_VERSION, parseDocument, serialiseDocument, type KnownStore, type NarrativeImportAnswers, type UserConfig } from "@debrief/schemas";
 
-/** The newest configuration layout this build understands, generated from the schema (UserConfig's newest_config_version), as Python's is: 1, the stores; 2, also track_import_mode; 3, also narrative_import; 4, also tma_error_cut_off. */
+/** The newest configuration layout this build understands, generated from the schema (UserConfig's newest_config_version), as Python's is: 1, the stores; 2, retired (a remembered track import mode); 3, also narrative_import; 4, also tma_error_cut_off. */
 export { CONFIG_VERSION };
-/** The layout a file needs: 1 while it holds only stores, so an earlier Debrief still reads it; 2 once it remembers how tracks imported are plotted. As debrief_config. */
+/** The layout a file needs: 1 while it holds only stores, so an earlier Debrief still reads it. 2 (a remembered track import mode) is retired: nothing writes it. As debrief_config. */
 export const STORES_VERSION = 1;
-export const IMPORT_MODE_VERSION = 2;
 export const NARRATIVE_IMPORT_VERSION = 3;
 export const TMA_CUT_OFF_VERSION = 4;
 const FILE_NAME = "config.json";
@@ -271,30 +270,11 @@ export function removeStore(config: UserConfig, id: string): UserConfig {
   return { ...config, stores: config.stores.filter((s) => s.id !== id) };
 }
 
-/** How tracks imported are plotted (CAP-01): ask for each track, or the one choice remembered for future imports. User state, kept here, never in a catalogue or a plot file. */
-export type TrackImportMode = "ask" | "otg" | "dr";
-export const TRACK_IMPORT_MODES: readonly TrackImportMode[] = ["ask", "otg", "dr"];
-
-/** "ask" (the default, also when not set), "otg" or "dr". As debrief_config.track_import_mode. */
-export function trackImportMode(config: UserConfig): TrackImportMode {
-  return (config.track_import_mode as TrackImportMode | undefined | null) ?? "ask";
-}
-
-/** A copy of the configuration remembering mode for future imports; "ask" clears it. As debrief_config.with_track_import_mode. */
-export function withTrackImportMode(config: UserConfig, mode: TrackImportMode): UserConfig {
-  if (!TRACK_IMPORT_MODES.includes(mode)) throw new ConfigError(`"${mode}" is not a track import mode: ask, otg or dr`);
-  const rest = { ...config };
-  delete rest.track_import_mode;
-  // Remembered, version 2, so an earlier Debrief says to update rather than that the file is not valid; cleared, 1 again (unless it holds more).
-  const changed: UserConfig = mode === "ask" ? rest : { ...rest, track_import_mode: mode as UserConfig["track_import_mode"] };
-  return { ...changed, config_version: layout(changed) };
-}
-
 /** The layout a configuration needs: the oldest whose Debrief can read all it holds. As debrief_config. */
 function layout(config: UserConfig): number {
   if (config.tma_error_cut_off !== undefined && config.tma_error_cut_off !== null) return TMA_CUT_OFF_VERSION;
   if (config.narrative_import?.length) return NARRATIVE_IMPORT_VERSION;
-  return config.track_import_mode ? IMPORT_MODE_VERSION : STORES_VERSION;
+  return STORES_VERSION;
 }
 
 /**

@@ -14,12 +14,10 @@ import {
   sameLocation,
   timing,
   tmaErrorCutOff,
-  trackImportMode,
   updateConfig,
   withNarrativeAnswers,
   withoutNarrativeAnswers,
   withTmaErrorCutOff,
-  withTrackImportMode,
 } from "../src/index.js";
 
 const vectors = join(__dirname, "../../../schemas/vectors");
@@ -137,22 +135,6 @@ describe("reading and changing", () => {
   });
 });
 
-describe("the track import mode", () => {
-  it("is ask until remembered, and clearing it asks again, as in Python", () => {
-    const file = join(mkdtempSync(join(tmpdir(), "debrief-mode-")), "config.json");
-    expect(trackImportMode(loadConfig(file))).toBe("ask");
-    updateConfig((c) => withTrackImportMode(c, "otg"), file);
-    expect(trackImportMode(loadConfig(file))).toBe("otg");
-    // Remembered: version 2, which an earlier Debrief says to update for, rather than that the file is not valid.
-    expect(JSON.parse(readFileSync(file, "utf8")).config_version).toBe(2);
-    updateConfig((c) => withTrackImportMode(c, "ask"), file);
-    expect(trackImportMode(loadConfig(file))).toBe("ask");
-    expect(JSON.parse(readFileSync(file, "utf8"))).not.toHaveProperty("track_import_mode");
-    expect(JSON.parse(readFileSync(file, "utf8")).config_version).toBe(1);
-    expect(() => withTrackImportMode(loadConfig(file), "sideways" as never)).toThrow(ConfigError);
-  });
-});
-
 describe("a narrative import's answers", () => {
   it("are remembered per dialect, as in Python, and say layout 3", () => {
     const file = join(mkdtempSync(join(tmpdir(), "debrief-answers-")), "config.json");
@@ -168,8 +150,6 @@ describe("a narrative import's answers", () => {
     ]);
     expect(narrativeAnswers(loadConfig(file), "narrative-document")).toEqual({ skipTypes: ["", "COMMS"], withinPeriod: true, tracks: { "HMS NELSON": "NELSON", "RED THREE": null } });
     expect(narrativeAnswers(loadConfig(file), "rider-narrative")).toBeUndefined();
-    updateConfig((c) => withTrackImportMode(c, "ask"), file);
-    expect(JSON.parse(readFileSync(file, "utf8")).config_version).toBe(3);
     updateConfig(withoutNarrativeAnswers, file);
     expect(JSON.parse(readFileSync(file, "utf8"))).toEqual({ config_version: 1, stores: [] });
   });

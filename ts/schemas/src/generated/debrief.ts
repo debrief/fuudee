@@ -398,13 +398,6 @@ export type ToteRowStatusEnum = "ok" | "no_data" | "missing";
  */
 export type SplitSideEnum = "before" | "after";
 /**
- * How tracks imported are plotted: ask for each track (the default), or one choice the analyst said to use for future imports. User state, kept here and never in a catalogue or a plot file.
- *
- * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
- * via the `definition` "TrackImportModeEnum".
- */
-export type TrackImportModeEnum = "ask" | "otg" | "dr";
-/**
  * Any of WebviewMessageBase's classes, told apart by kind.
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -6867,7 +6860,7 @@ export interface UndoAskedMessage {
  */
 export interface UserConfig {
   /**
-   * Version of this file's layout: 1 while it holds only stores; 2 once it holds track_import_mode; 3 once it holds narrative_import; 4 once it holds tma_error_cut_off. An earlier Debrief cannot read a later layout.
+   * Version of this file's layout: 1 while it holds only stores; 2 was a remembered track import mode, retired 16 Dec 2026 (CAP-36); 3 once it holds narrative_import; 4 once it holds tma_error_cut_off. An earlier Debrief cannot read a later layout.
    */
   config_version: number;
   /**
@@ -6882,10 +6875,6 @@ export interface UserConfig {
    * The Bearings view's error cut-off, degrees (CAP-21; product owner, 25 Oct 2026): its Error pane is green while every residual counted is within it and pink otherwise, as legacy Debrief's Stacked Dots shaded it. Left out, 3 degrees, legacy's default. The analyst's preference, kept here and never in a catalogue or a plot file.
    */
   tma_error_cut_off?: number | null;
-  /**
-   * How tracks imported are plotted, over the ground or by dead reckoning: ask (the default, also when left out), or otg or dr once the analyst chose "Use this choice for future imports" (CAP-01). The analyst may clear it, to be asked again.
-   */
-  track_import_mode?: TrackImportModeEnum | null;
 }
 /**
  * Map to host: the analyst panned or zoomed (viewport).

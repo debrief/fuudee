@@ -1212,9 +1212,8 @@ def _format_settings_problems(settings: g.FormatSettings, raw: dict[str, Any]) -
 
 # CONFIG_VERSION, the newest per-user configuration layout this build understands, is
 # generated from UserConfig's newest_config_version (schemas/linkml/config.yaml), as
-# TypeScript's is: 1, the stores; 2, also the choice of how tracks imported are plotted
-# (track_import_mode), which an earlier Debrief cannot read, so a file holding it says 2
-# and an earlier Debrief says to update; 3, also the answers to a narrative import's
+# TypeScript's is: 1, the stores; 2, a remembered track import mode, retired 16 Dec 2026
+# (CAP-36); 3, also the answers to a narrative import's
 # questions (narrative_import); 4, also the Bearings view's error cut-off (tma_error_cut_off).
 
 
