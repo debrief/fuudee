@@ -135,11 +135,11 @@
       <label class="file">A narrative into the open plot: REP <code>;NARRATIVE:</code> lines, Word (.docx, .doc) or PDF <input id="narrative-file" type="file" accept=".rep,.REP,.txt,.docx,.doc,.pdf"></label>
       <label class="file">Sensor data into the open plot: a .dsf file, or REP <code>;SENSOR:</code> lines <input id="sensor-file" type="file" accept=".dsf,.DSF,.rep,.REP"></label>
       <div class="detail">Read and imported in your browser; never uploaded.</div>
-      <div id="import-mode" class="detail import-mode"><span id="import-mode-text">Debrief asks, for each track of a REP file, whether it is plotted over the ground (OTG) or by dead reckoning (DR).</span> <button id="ask-again" hidden title="Forget the choice you made for future imports, and be asked for each track again">Ask again</button></div>
+      <div id="import-mode" class="detail import-mode">A REP file's tracks are plotted as its <code>;;MODE: DR</code> or <code>;;MODE: OTG</code> line says, and over the ground without one.</div>
     </div>
   </section>
 <div id="toasts" class="toasts" aria-live="polite"></div>
-<dialog id="ask"><h2 id="ask-title" hidden></h2><p id="ask-text"></p><label id="ask-remember" class="check" hidden><input type="checkbox" id="ask-remember-box"> <span id="ask-remember-text"></span></label><div id="ask-buttons" class="buttons"></div></dialog>
+<dialog id="ask"><h2 id="ask-title" hidden></h2><p id="ask-text"></p><div id="ask-buttons" class="buttons"></div></dialog>
 <script type="module" src="host.js"></script>
 </body>
 </html>

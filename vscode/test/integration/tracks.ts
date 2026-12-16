@@ -5,6 +5,8 @@
  */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import * as vscode from "vscode";
 import type { DebriefApi } from "../../src/extension.js";
@@ -336,8 +338,8 @@ export function tracks(): void {
     });
   });
 
-  // Importing a REP file: each track plotted as asked (OTG or DR); "use this choice for future imports" is the
-  // analyst's own setting, in their Debrief configuration and VS Code's Settings, never in the plot; cleared to ask again.
+  // Importing a REP file: nothing asked (CAP-36). Its tracks plotted as its ;;MODE: line says, over the
+  // ground without one; an agent's modes override the file.
   feature("import", () => {
     type Imported = { item?: string; notes?: string[] };
     const demoRep = path.resolve(__dirname, "../test/integration/demo.rep");
@@ -348,30 +350,15 @@ export function tracks(): void {
       assert.equal(asked.notes?.[0], "Track 'NELSON' plotted by dead reckoning (DR).");
     });
 
-    test("remembers the analyst's choice for future imports in their settings, and clears it to ask again", async () => {
-      const settings = vscode.workspace.getConfiguration("debrief");
-      assert.equal(settings.get("trackImportMode"), "ask");
-      await settings.update("trackImportMode", "dr", vscode.ConfigurationTarget.Global);
-      try {
-        await waitFor("the remembered choice in the configuration", async () => (await vscode.commands.executeCommand<string>("debrief.trackImportMode")) === "dr" || undefined);
-        const remembered = await vscode.commands.executeCommand<Imported>("debrief.importRep", undefined, { store: sample.id, path: demoRep });
-        assert.match(remembered.notes?.at(-1) ?? "", /^Tracks were plotted by dead reckoning \(DR\) as you chose for future imports\. To change it, set Debrief: Track import mode in Settings; to be asked again for each track, run Debrief: Ask again whether imported tracks are OTG or DR\.$/);
-      } finally {
-        await vscode.commands.executeCommand("debrief.askTrackImportMode");
-      }
-      assert.equal(await vscode.commands.executeCommand<string>("debrief.trackImportMode"), "ask");
-      await waitFor("Settings to say ask", () => vscode.workspace.getConfiguration("debrief").get("trackImportMode") === "ask" || undefined);
-    });
-
-    test("asks again for each track; put away, nothing is imported", async () => {
-      // Asked again: one question for each track, as legacy Debrief asked; put away, nothing is imported.
-      const prompting = vscode.commands.executeCommand<Imported | undefined>("debrief.importRep", undefined, { store: sample.id, path: demoRep });
-      await sleep(2500);
-      await screenshot("31-import-asks");
-      await vscode.commands.executeCommand("workbench.action.closeQuickOpen");
-      assert.equal(await prompting, undefined);
-      await vscode.commands.executeCommand("debrief.openPlot", sample.id, "serial-1");
-      await waitFor("serial 1 again", () => api.session.current?.item.id === "serial-1" || undefined);
+    test("asks nothing: a file's plotting line says, and without one its tracks are over the ground", async () => {
+      const plain = await vscode.commands.executeCommand<Imported>("debrief.importRep", undefined, { store: sample.id, path: demoRep });
+      assert.ok(plain.item, "imported without a question");
+      assert.ok(!(plain.notes ?? []).some((n) => /dead reckoning/.test(n)), "over the ground");
+      const dr = path.join(os.tmpdir(), "demo-dr.rep");
+      writeFileSync(dr, `;;MODE: DR\n${readFileSync(demoRep, "utf8")}`);
+      const said = await vscode.commands.executeCommand<Imported>("debrief.importRep", undefined, { store: sample.id, path: dr });
+      assert.equal(said.notes?.at(-1), "The file's plotting line (;;MODE: DR) says how its tracks are plotted.");
+      assert.equal(said.notes?.[0], "Track 'NELSON' plotted by dead reckoning (DR).");
     });
   });
 

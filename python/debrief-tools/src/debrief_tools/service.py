@@ -77,7 +77,8 @@ from debrief_io import (
 )
 from debrief_io.document_import import SUFFIXES as DOCUMENT_SUFFIXES
 from debrief_io.documents import sniff
-from debrief_io.importer import rep_track_names
+from debrief_io.importer import free_item_id, rep_tracks_and_mode
+from debrief_io.runs import already_imported, run_files
 from debrief_kernel.time import parse_utc
 from debrief_kernel.units import Quantity as UnitQuantity
 from debrief_schemas import (
@@ -616,12 +617,8 @@ def _import(service: ToolService, params: dict[str, Any], asked: mp.Import) -> d
         raise RpcError(INVALID_PARAMS, f"{path} is not a file.")
     try:
         catalogue = Catalogue.open(Path(store.location))
-        stem = re.sub(r"[^A-Za-z0-9._-]+", "-", Path(path).stem).strip("-.") or "plot"
-        taken, item_id, n = set(catalogue.item_ids()), stem, 2
-        while item_id in taken:
-            item_id, n = f"{stem}-{n}", n + 1
         options = {
-            "item_id": item_id,
+            "item_id": free_item_id(Path(path).name, catalogue.item_ids()),
             "agent": agent_ref(params),
             "allow_newer_schema": params.get("allow_newer_schema") is True,
         }
@@ -705,15 +702,48 @@ def _rep_tracks(
     service: ToolService, params: dict[str, Any], asked: mp.RepTracks
 ) -> dict[str, Any]:
     """The tracks a REP file would import, so the host can ask the analyst how each is
-    plotted, over the ground or by dead reckoning, before importing it (CAP-01). A
-    legacy plot file says for itself: none are listed. Changes nothing."""
+    plotted, over the ground or by dead reckoning, before importing it (CAP-01), unless
+    the file's ;;MODE: line says (mode). A legacy plot file says for itself: none are
+    listed. Changes nothing."""
     path = Path(asked.path)
     if _is_plot_file(path) or _is_document(path):
         return {"tracks": []}
     try:
-        return {"tracks": rep_track_names(path)}
+        tracks, mode = rep_tracks_and_mode(path)
     except (OSError, ValueError) as error:
         raise rpc_error(error, f"{path.name} could not be read: {error}") from None
+    return {"tracks": tracks, **({"mode": mode} if mode else {})}
+
+
+@METHODS.register(
+    "debrief/folder_runs",
+    "The REP files in a folder of simulation runs, and which are already in the catalogue.",
+    mp.FolderRuns,
+    request=models.FolderRunsParams,
+    reply=models.FolderRunsReply,
+)
+def _folder_runs(
+    service: ToolService, params: dict[str, Any], asked: mp.FolderRuns
+) -> dict[str, Any]:
+    """The REP files directly in a folder, one for each simulation run, by name, each with
+    the item already holding the same contents, if any, so the host imports only the new
+    ones, one at a time through debrief/import, showing progress (EXT-01). Changes nothing."""
+    store = service.store(params.get("store"), writing=False)
+    folder = Path(asked.folder)
+    if not folder.is_dir():
+        raise RpcError(INVALID_PARAMS, f"{folder} is not a folder.")
+    try:
+        catalogue = Catalogue.open(Path(store.location))
+        files = run_files(folder)
+        held = already_imported(catalogue, (p.read_bytes() for p in files))
+    except MAPPED as error:
+        raise rpc_error(error) from None
+    return {
+        "runs": [
+            {"path": str(p), **({"item": item} if item else {})}
+            for p, item in zip(files, held, strict=True)
+        ]
+    }
 
 
 @METHODS.register(
