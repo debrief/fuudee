@@ -1,0 +1,126 @@
+/**
+ * Importing a folder of simulation runs (EXT-01, webview/panels/flows/importruns.ts), run against a
+ * recording fake host as the other shared flows are (flows.test.ts): nothing asked (each file's
+ * ;;MODE: line says how its tracks are plotted, else over the ground), runs already in the catalogue left alone, one at a time with progress and
+ * Stop, a run that fails listed while the rest go on, and the same summary as the command line's.
+ */
+import { describe, expect, it } from "vitest";
+import { importRuns, NO_RUNS, runsSummary, SHOW_DETAILS, type RunFile, type RunsHost } from "../../webview/panels/flows/importruns.js";
+import type { Severity } from "../../webview/panels/flows/host.js";
+
+interface Options {
+  runs?: RunFile[];
+  /** Runs that fail, by file name, with why. */
+  fail?: Record<string, string>;
+  omitted?: Record<string, string[]>;
+  /** Stop asked for once this many runs have been imported. */
+  stopAfter?: number;
+}
+
+const RUNS: RunFile[] = [{ file: { name: "run-01.rep" } }, { file: { name: "run-02.rep" }, item: "run-02" }, { file: { name: "run-03.rep" } }, { file: { name: "run-04.rep" } }];
+
+function host(options: Options = {}) {
+  const log = {
+    asked: [] as unknown[],
+    imported: [] as [string, unknown][],
+    progress: [] as string[],
+    messages: [] as [Severity, string, readonly string[]][],
+    buttons: [] as (string | undefined)[],
+    shown: [] as [string, readonly string[]][],
+    refreshed: 0,
+  };
+  const runs: RunsHost = {
+    ask: async (q) => (log.asked.push(q), undefined),
+    askMany: async () => undefined,
+    askText: async () => undefined,
+    pickFile: async () => undefined,
+    chooseSave: async () => undefined,
+    writeFile: async () => undefined,
+    openPanel: () => undefined,
+    oneAtATime: (work) => work(),
+    message: async (severity, text, buttons = []) => (log.messages.push([severity, text, buttons]), buttons.length ? log.buttons.shift() : undefined),
+    plot: () => undefined,
+    serviceReady: () => true,
+    reloadPlot: async () => undefined,
+    chooseCatalogue: async (_purpose, given) => given ?? "trial",
+    previewDocument: async () => undefined,
+    importFile: async (_store, file, opts) => {
+      if (options.fail?.[file.name]) throw new Error(options.fail[file.name]);
+      log.imported.push([file.name, opts]);
+      return { item: file.name.replace(/\.rep$/, ""), tracks: ["NELSON"], fixes: 2, omitted: options.omitted?.[file.name] ?? [], notes: [] };
+    },
+    addPlotFile: async () => ({ item: "x", title: "x", steps: 1 }),
+    refreshCatalogues: async () => void log.refreshed++,
+    showNotImported: async (file, lines) => void log.shown.push([file.name, lines]),
+    openPlotIn: async () => undefined,
+    pickRuns: async (_store, folder) => ({ from: folder ?? "/runs", runs: options.runs ?? RUNS }),
+    progress: async (title, work) => {
+      log.progress.push(title);
+      return work(
+        (text) => void log.progress.push(text),
+        () => options.stopAfter !== undefined && log.imported.length >= options.stopAfter,
+      );
+    },
+  };
+  return { runs, log };
+}
+
+describe("import a folder of runs (shared flow)", () => {
+  it("asks nothing, leaves runs already there, and imports the rest one at a time, each as its file says", async () => {
+    const { runs, log } = host();
+    const done = await importRuns(runs);
+    // Each file's ;;MODE: line says, else over the ground.
+    expect(log.asked).toEqual([]);
+    expect(log.imported).toEqual([
+      ["run-01.rep", {}],
+      ["run-03.rep", {}],
+      ["run-04.rep", {}],
+    ]);
+    expect(log.progress).toEqual(["Importing 3 runs", "1 of 3: run-01.rep", "2 of 3: run-03.rep", "3 of 3: run-04.rep"]);
+    expect(log.refreshed).toBe(1);
+    expect(log.messages).toEqual([["info", "Imported 3 runs. 1 run was already in the catalogue.", []]]);
+    expect(done).toMatchObject({ imported: [{ name: "run-01.rep", item: "run-01" }, { name: "run-03.rep", item: "run-03" }, { name: "run-04.rep", item: "run-04" }], already: [{ name: "run-02.rep", item: "run-02" }], failed: [], notReached: [] });
+  });
+
+  it("lists a run that cannot be imported and goes on; what was not imported is shown when asked", async () => {
+    const { runs, log } = host({ fail: { "run-03.rep": "run-03.rep could not be imported: no tracks could be read from it." }, omitted: { "run-04.rep": ["1 ;CIRCLE: line not imported (not yet supported)."] } });
+    log.buttons = [SHOW_DETAILS];
+    const done = await importRuns(runs);
+    expect(log.imported.map(([name]) => name)).toEqual(["run-01.rep", "run-04.rep"]);
+    expect(log.messages).toEqual([["warning", "Imported 2 runs. 1 run was already in the catalogue. 1 file could not be imported.", [SHOW_DETAILS]]]);
+    expect(log.shown).toEqual([
+      ["/runs", ["run-03.rep could not be imported: no tracks could be read from it.", "run-04.rep: 1 ;CIRCLE: line not imported (not yet supported)."]],
+    ]);
+    expect(done).toMatchObject({ failed: [{ name: "run-03.rep" }] });
+  });
+
+  it("stops before the next run when asked, and lists those not reached", async () => {
+    const { runs, log } = host({ stopAfter: 1 });
+    const done = await importRuns(runs);
+    expect(log.imported.map(([name]) => name)).toEqual(["run-01.rep"]);
+    expect(done).toMatchObject({ notReached: ["run-03.rep", "run-04.rep"] });
+    expect(log.messages[0][1]).toBe("Imported 1 run. 1 run was already in the catalogue. Stopped before 2 runs.");
+  });
+
+  it("says when every run is already there, or there are none, and imports nothing", async () => {
+    const all = host({ runs: [{ file: { name: "run-01.rep" }, item: "run-01" }] });
+    await importRuns(all.runs);
+    expect(all.log.asked).toEqual([]);
+    expect(all.log.messages).toEqual([["info", "Imported 0 runs. 1 run was already in the catalogue.", []]]);
+    const none = host({ runs: [] });
+    expect(await importRuns(none.runs)).toEqual({ problem: NO_RUNS });
+    expect(none.log.messages).toEqual([["warning", NO_RUNS, []]]);
+  });
+
+  it("takes an agent's mode for every run, whatever the files say, and says the summary without buttons", async () => {
+    const { runs, log } = host();
+    await importRuns(runs, { store: "trial", folder: "/sims/trial", mode: "dr", quiet: true });
+    expect(log.imported[0]).toEqual(["run-01.rep", { modes: "dr" }]);
+    expect(log.messages).toEqual([["info", "Imported 3 runs. 1 run was already in the catalogue.", []]]);
+  });
+
+  it("says its summary in the command line's words (debrief_io.runs.runs_summary)", () => {
+    expect(runsSummary(0, 3, 0, 0)).toBe("Imported 0 runs. 3 runs were already in the catalogue.");
+    expect(runsSummary(1, 1, 1, 1)).toBe("Imported 1 run. 1 run was already in the catalogue. 1 file could not be imported. Stopped before 1 run.");
+  });
+});

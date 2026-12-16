@@ -157,6 +157,11 @@ class RepTracks(Params):
     path: File = Field(None, validate_default=True)
 
 
+class FolderRuns(Params):
+    # store is read by the handler.
+    folder: Annotated[StrictStr, Refusal("folder is a folder of REP files")]
+
+
 class PreviewNarrative(Params):
     path: File = Field(None, validate_default=True)
     item: Annotated[StrictStr | None, Refusal("item is the plot's id")] = None

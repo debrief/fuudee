@@ -337,18 +337,6 @@ async function nextFits(page) {
   await resize(page, 1400, 820);
 }
 
-/** Over the ground, for each track of a REP file, as legacy Debrief asked: each question answered once it is asked. */
-async function answerImport(page) {
-  const dialog = page.locator("dialog#ask[open]", { has: page.locator("#ask-title", { hasText: / plotted\? / }) });
-  for (let i = 0; i < 4; i++) {
-    const asked = await dialog.waitFor({ timeout: 8000 }).then(() => true, () => false);
-    if (!asked) break;
-    const title = await page.locator("#ask-title").innerText();
-    await choose(page, "Over the ground (OTG)");
-    await page.waitForFunction((t) => !document.querySelector("dialog#ask[open]") || document.getElementById("ask-title")?.textContent !== t, title, { timeout: 10000 });
-  }
-}
-
 /** Draw an area on the map, clear of the tracks (the north-east of the exercise area), and name it. */
 async function drawArea(page, act = async (x) => x) {
   const mapFrame = page.frameLocator(".frame-map");
@@ -479,14 +467,12 @@ export async function playTours(page, shot, root) {
   await notDone(page, "coverageShown", "Coverage before the log is imported");
   // A file of the reader's own is not the walkthrough's import.
   await page.locator("#file").setInputFiles(path.join(root, "sample", "serial-3", "sources", "red-one.rep"));
-  await answerImport(page);
   await page.locator(".toast", { hasText: /^Imported 1 track/ }).waitFor({ timeout: 60000 });
   await notDone(page, "imported", "the reader's own file is not the walkthrough's log");
   // The new plot is offered, not opened (PAR-12): the copy stays open.
   assert.equal(await page.locator("#plots").inputValue(), "serial-1-collate");
   // The step's button opens the walkthrough's copy again, then imports its log.
   await go(page, 1).click();
-  await answerImport(page);
   await done(page, "imported");
   assert.equal(await page.locator("#plots").inputValue(), "serial-1-collate", "the copy is open: the log is new data for it");
   await page.locator('#items li[data-key="plot:play:blue-one-nav-log"] > .row .icon[data-icon="sparkle"]').waitFor({ state: "attached", timeout: 60000 });
@@ -920,9 +906,8 @@ export async function speedRun(page, root) {
   let t = Date.now();
   let c = actions;
   await chooseFile(path.join(root, "sample", "serial-2", "sources", "red-one.rep"));
-  await page.locator("dialog#ask[open]").waitFor({ timeout: 60000 });
-  await act(choose(page, "Over the ground (OTG)"));
-  // What came in is said; the plot offered, not opened (PAR-12): nothing to close.
+  // Nothing asked (CAP-36): no plotting line, so over the ground. What came in is said; the plot
+  // offered, not opened (PAR-12): nothing to close.
   await page.locator(".toast", { hasText: /^Imported 1 track/ }).waitFor({ timeout: 60000 });
   const dpf = path.resolve("../python/debrief-io/tests/data/shapes.dpf");
   assert.ok(existsSync(dpf), "the legacy plot the speed run imports");
@@ -1067,7 +1052,6 @@ export async function playDemo(browser, siteUrl, shot) {
       `;NARRATIVE2: 230615 083000.000 ${marker} ${marker}TYPE Seen by ${marker} at the start.`,
     ].join("\n") + "\n";
   await page.locator("#file").setInputFiles({ name: `${marker.toLowerCase()}.rep`, mimeType: "text/plain", buffer: Buffer.from(rep) });
-  await answerImport(page);
   const imported = page.locator(".toast", { hasText: /^Imported 1 track/ });
   await imported.waitFor({ timeout: 60000 });
   await imported.getByRole("button", { name: "Open plot" }).click();
