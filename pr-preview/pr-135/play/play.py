@@ -22,11 +22,9 @@ from debrief_config import (
     load_config,
     narrative_answers,
     tma_error_cut_off,
-    track_import_mode,
     update_config,
     with_narrative_answers,
     with_tma_error_cut_off,
-    with_track_import_mode,
 )
 from debrief_io import (
     Choices,
@@ -699,17 +697,6 @@ def colleague(item: str, at: str, when: str | None = None) -> str:
 # are plotted once they chose "Use this choice for future imports". User state, held in the
 # page's settings file, never in the catalogue or a plot; the importer is given the answer.
 SETTINGS = Path("/play/settings/config.json")
-
-
-def import_mode() -> str:
-    """ask, otg or dr: how tracks imported are plotted, remembered or not."""
-    return track_import_mode(load_config(SETTINGS))
-
-
-def set_import_mode(mode: str) -> str:
-    """Remember a choice for future imports, or, with ask, clear it."""
-    SETTINGS.parent.mkdir(parents=True, exist_ok=True)
-    return track_import_mode(update_config(lambda c: with_track_import_mode(c, mode), SETTINGS))
 
 
 def error_cut_off() -> float:
