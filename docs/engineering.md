@@ -102,6 +102,10 @@ Not touched: `KNOWN_METHODS`, group tuples, elif ladders, the module docstring. 
 4. A migration in both registries if the change can be migrated; before 1.0.0 none is promised, and the CHANGELOG says so.
 5. Fixtures for the new kind in both languages' test lists; a guard test for any hand-written fast-path validator.
 
+### Let a tool run across a set of plots
+
+Nothing to add: a tool whose `outputs` hold `non_spatial` and otherwise only `state_change` is offered for a set (`across.runs_on_sets`), and the service, the Plot browser and `run-across` run it plot by plot and gather its tables ([design note](notes/cross-plot-runs.md)). A new way of gathering (one line per plot on a graph, say) goes in `across.gather`, never in a host.
+
 ### Add a schema module or vector
 
 A vector is a fact both languages must agree on. Add the JSON under `schemas/vectors/`, a test in each language that reads it, and nothing that hand-copies the values. The TypeScript that a vector holds lives in `ts/kernel/src`, its test in `ts/kernel/test`, never in `vscode/webview`: a page imports it from `@debrief/kernel`, so a future web host has it too and it is tested without the extension's setup. Keep the kernel free of the DOM and of VS Code; its words are held to the language guide and its colours to the theme check like a page's (`check-language.mjs` and `check-theme.mjs` read `ts/kernel/src`).

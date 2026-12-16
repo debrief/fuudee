@@ -1,0 +1,96 @@
+id: https://debrief.info/schemas/debrief/crossplot
+name: debrief_crossplot
+title: "Cross-plot runs: one tool across a set of plots, its results gathered into one"
+license: EPL-2.0
+prefixes:
+  linkml: https://w3id.org/linkml/
+  debrief: https://debrief.info/schemas/debrief/
+default_prefix: debrief
+default_range: string
+imports:
+  - linkml:types
+  - core
+  - prov
+  - tools
+  - browser
+
+description: >-
+  A tool run across a set of plots (CAP-26, CAP-27, CAP-30, CAP-31;
+  docs/notes/cross-plot-runs.md). The tool runs on each plot read-only,
+  on the tracks the analyst named once for the whole set; each plot's
+  tables are gathered into one, every row naming the plot it came from.
+  The provenance lists every plot of the set: those that contributed, by
+  their content hash at the time of the run, and those skipped, failed or
+  not reached because the run was cancelled.
+
+enums:
+  CrossPlotOutcomeEnum:
+    description: What became of one plot of a cross-plot run (CAP-27).
+    permissible_values:
+      contributed: {description: "The tool ran on it, and its rows are in the result."}
+      skipped: {description: "The tool could not apply to it: a named track missing, say."}
+      failed: {description: "The tool ran on it and failed, or its plot could not be read."}
+      not_reached: {description: "The run was cancelled before it reached this plot."}
+
+classes:
+  CrossPlotRun:
+    description: >-
+      One plot of a cross-plot run, and what became of it (CAP-27). A plot
+      that contributed has its content hash as it was read, and its result
+      while the run's results are being gathered.
+    is_a: PlotInStore
+    attributes:
+      title: {description: "The plot's title, as its row names it."}
+      outcome: {range: CrossPlotOutcomeEnum, required: true}
+      reason: {description: "Why it was skipped or failed, for the analyst."}
+      content_hash: {description: "The plot's content hash when the tool read it (SUB-19)."}
+      result:
+        description: The tool's result on this plot; left out of a gathered result's provenance.
+        range: ToolResult
+        inlined: true
+
+  CrossPlotTable:
+    description: >-
+      One of the tool's tables, gathered from every plot that contributed: a
+      Plot column first, naming each row's plot, and the plot itself for each
+      row, so an outlier leads to the plot that produced it (CAP-30).
+    attributes:
+      table: {range: NonSpatialResult, required: true, inlined: true}
+      plots:
+        description: Each row's plot, in the table's order.
+        range: PlotInStore
+        multivalued: true
+        inlined_as_list: true
+        required: true
+
+  CrossPlotResult:
+    description: >-
+      A tool's results across a set of plots, gathered into one, with every
+      plot of the set and what became of it (CAP-26, CAP-27).
+    attributes:
+      tool: {required: true, description: "The tool's name."}
+      tool_title: {required: true}
+      tool_version: {required: true}
+      track_names:
+        description: The tracks the tool worked on in every plot, by name, in the order given.
+        multivalued: true
+        required: true
+      parameters:
+        range: ParameterValue
+        multivalued: true
+        inlined_as_list: true
+        required: true
+      agent: {range: AgentRef, required: true, inlined: true}
+      started: {range: UtcTimestamp, required: true}
+      ended: {range: UtcTimestamp, required: true}
+      tables:
+        range: CrossPlotTable
+        multivalued: true
+        inlined_as_list: true
+        required: true
+      plots:
+        description: Every plot of the set, in the order given, without its result.
+        range: CrossPlotRun
+        multivalued: true
+        inlined_as_list: true
+        required: true

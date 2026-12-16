@@ -125,6 +125,7 @@ File = Annotated[str, BeforeValidator(_a_file, json_schema_input_type=str)]
 
 class ToolsForSelection(Params):
     kinds: Annotated[Features, Refusal("kinds must be a list of feature kinds")]
+    set_of_plots: Annotated[StrictBool, Refusal("set_of_plots must be true or false")] = False
 
 
 def _not_blank(value: str) -> str:
@@ -166,6 +167,29 @@ class RenameTag(Params):
     to: Annotated[StrictStr | None, Refusal("to must be the tag's new name")] = None
     stores: Annotated[list[StrictStr] | None, Refusal("stores must be a list of store ids")] = None
     allow_newer_schema: StrictBool = False
+
+
+ParameterValues = list[Annotated[dict[str, Any], shaped(models.ParameterValue)]]
+
+
+class RunOnPlot(Params):
+    store: Annotated[StrictStr, Refusal("run_on_plot needs a store and an item")]
+    item: Annotated[StrictStr, Refusal("run_on_plot needs a store and an item")]
+    tool: Annotated[StrictStr, Refusal("run_on_plot needs the tool's name")]
+    track_names: Annotated[list[StrictStr], Refusal("track_names must be a list of track names")]
+    parameters: Annotated[ParameterValues, Refusal("parameters must be a list of values")] = []
+
+
+class GatherRuns(Params):
+    tool: Annotated[StrictStr, Refusal("gather_runs needs the tool's name")]
+    track_names: Annotated[list[StrictStr], Refusal("track_names must be a list of track names")]
+    parameters: Annotated[ParameterValues, Refusal("parameters must be a list of values")] = []
+    runs: Annotated[
+        list[Annotated[dict[str, Any], shaped(models.CrossPlotRun)]],
+        Field(min_length=1),
+        Refusal("gather_runs needs runs, one for each plot of the set"),
+    ]
+    started: Annotated[StrictStr, Refusal("started must be the time the run began")]
 
 
 class Import(Params):

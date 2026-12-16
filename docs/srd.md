@@ -294,7 +294,7 @@ Capabilities are replaceable and are where feature requests land. Each shall be 
 
 ### 7.10 Cross-plot analysis
 
-- **CAP-26** The analyst shall be able to run a tool across a set of plots selected in the catalogue, producing a single aggregated non-spatial result. Unlike TL-13, a saved result shall become its own catalogue item, linked to each contributing plot as a parent (SUB-23). A run shall show progress and be cancellable.
+- **CAP-26** The analyst shall be able to run a tool across a set of plots selected in the catalogue, producing a single aggregated non-spatial result. Unlike TL-13, a saved result shall become its own catalogue item, linked to each contributing plot as a parent (SUB-23). A run shall show progress and be cancellable. *Amendment (product owner, 16 Dec 2026):* the tool works on tracks named once for the set, found by name in each plot; a plot missing one is skipped and listed. Only tools that change no feature run on a set ([cross-plot runs](notes/cross-plot-runs.md)).
 - **CAP-27** An aggregated result's provenance shall list every contributing plot, identified by a content hash taken at the time of the run. It shall also list any selected plots that were skipped, failed, or not reached because the run was cancelled.
 - **CAP-30** Each row or point of an aggregated result shall identify the plot that contributed it, and the analyst shall be able to open that plot from the result, so an outlier in the aggregate leads directly to the run that produced it (proxy).
 - **CAP-31** A cross-plot run shall be able to execute unattended from the command line (TL-01), and should process plots in parallel where the tools permit. Per-tool speed remains the tool author's concern (PRN-03); Debrief's contribution is the batching (proxy).

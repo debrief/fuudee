@@ -1357,6 +1357,8 @@ def test_every_method_that_writes_is_known_and_reading_ones_do_not_write() -> No
         "debrief/export_image",
         "debrief/set_tags",
         "debrief/rename_tag",
+        # Writes nothing, but the gathered result names who ran it (CAP-27).
+        "debrief/gather_runs",
     }
     assert service.IMAGE_METHODS == {"debrief/export_image"}
 

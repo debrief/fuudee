@@ -104,7 +104,7 @@ from debrief_stac.catalogue import review_flags
 from debrief_stac.fixes import describe_largest
 from debrief_stac.tags import TagError
 from debrief_stac.tote import measure_groups, tote
-from debrief_tools import diagnostics, figures
+from debrief_tools import across, diagnostics, figures
 from debrief_tools import method_params as mp
 from debrief_tools.entries import history_steps, move, offered_tools
 from debrief_tools.methods import Handler, Method, Methods, Params
@@ -537,7 +537,69 @@ def _tools_call(service: ToolService, params: dict[str, Any], _: None) -> dict[s
 def _tools_for_selection(
     service: ToolService, params: dict[str, Any], asked: mp.ToolsForSelection
 ) -> dict[str, Any]:
-    return {"tools": offered_tools(service.declarations, asked.kinds)}
+    offered = offered_tools(service.declarations, asked.kinds)
+    if asked.set_of_plots:
+        offered = [n for n in offered if across.runs_on_sets(service.declarations[n])]
+    return {"tools": offered}
+
+
+@METHODS.register(
+    "debrief/run_on_plot",
+    "Runs a tool read-only on one plot of a set, on the tracks named; writes nothing.",
+    mp.RunOnPlot,
+    request=models.RunOnPlotParams,
+    reply=models.CrossPlotRun,
+)
+def _run_on_plot(
+    service: ToolService, params: dict[str, Any], asked: mp.RunOnPlot
+) -> dict[str, Any]:
+    """One plot of a cross-plot run (CAP-26), in the worker as any tool runs (TL-02). The
+    hosts call it plot by plot, to show progress and stop between plots (BRW-27). A request
+    no plot could run is refused; this plot skipped or failed is the answer's outcome."""
+    outcome = service.worker.run_on_plot(
+        {
+            "store": asked.store,
+            "item": asked.item,
+            "tool": asked.tool,
+            "track_names": asked.track_names,
+            "parameters": asked.parameters,
+        }
+    )
+    if "error" in outcome:
+        raise RpcError(INVALID_PARAMS, outcome["error"])
+    return outcome["run"]
+
+
+@METHODS.register(
+    "debrief/gather_runs",
+    "Gathers each plot's run of a set into one result, a Plot column first, with every "
+    "plot and what became of it.",
+    mp.GatherRuns,
+    agent=True,
+    request=models.GatherRunsParams,
+    reply=models.CrossPlotResult,
+)
+def _gather_runs(
+    service: ToolService, params: dict[str, Any], asked: mp.GatherRuns
+) -> dict[str, Any]:
+    """Each plot's results gathered into one table per title (CAP-30), with every plot of
+    the set and what became of it, by content hash (CAP-27)."""
+    declaration = service.declarations.get(asked.tool)
+    if declaration is None:
+        raise RpcError(INVALID_PARAMS, f"There is no tool called {asked.tool}.")
+    try:
+        runs = [models.CrossPlotRun.model_validate(r) for r in asked.runs]
+        parameters = [models.ParameterValue.model_validate(p) for p in asked.parameters]
+    except ValueError as error:
+        raise RpcError(INVALID_PARAMS, f"gather_runs cannot read the runs: {error}") from None
+    try:
+        parse_utc(asked.started)
+    except ValueError as error:
+        raise RpcError(INVALID_PARAMS, f"started: {error}") from None
+    result = across.gather(
+        declaration, runs, asked.track_names, parameters, agent_ref(params), asked.started
+    )
+    return json.loads(result.model_dump_json(exclude_none=True))
 
 
 @METHODS.register(
