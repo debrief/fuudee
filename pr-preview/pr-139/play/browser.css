@@ -81,7 +81,7 @@
 
 /* Beside the list: the map, the details beneath it (BRW-40). */
 .brw-side { grid-row: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; padding-left: 8px; border-left: 1px solid var(--vscode-widget-border, var(--vscode-panel-border, transparent)); }
-.brw-map-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.brw-map-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
 .brw-map-fold { background: transparent !important; border: none !important; padding: 0 !important; font-weight: 600; color: var(--vscode-foreground) !important; }
 .brw-switch { display: flex; align-items: center; gap: 4px; cursor: pointer; }
 .brw-map-box { display: flex; flex-direction: column; gap: 2px; flex: 1 1 55%; min-height: 200px; }
@@ -101,6 +101,8 @@
 
 /* Details: one plot, whole. */
 .brw-details { flex: 0 1 auto; overflow: auto; min-height: 0; overflow-wrap: anywhere; }
+/* Not the host's section heading (the playground's side column capitalises its h2s): a plot's title as written. */
+.brw .brw-d-title { display: block; margin: 0 0 6px; font-size: 15px; font-weight: 600; letter-spacing: normal; text-transform: none; color: inherit; }
 .brw-details dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; }
 .brw-details dt { color: var(--vscode-descriptionForeground); }
 .brw-details dd { margin: 0; min-width: 0; }
