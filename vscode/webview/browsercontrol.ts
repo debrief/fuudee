@@ -502,11 +502,19 @@ export class PlotBrowserControl {
 
   private hover(key: string | undefined): void {
     if (key === this.hovered) return;
+    const before = this.detailsShown;
     this.hovered = key;
     for (const row of Array.from(this.spacer.querySelectorAll<HTMLElement>(".brw-row"))) row.classList.toggle("brw-hovered", row.dataset.plot === key);
-    // The details follow the pointer unless the analyst is typing a tag there.
-    if (!this.adding) this.drawDetails();
+    // The details follow the pointer unless the analyst is typing a tag there; drawn again only when
+    // they would show another plot, so the pointer leaving a row does not move what is under it.
+    if (!this.adding && this.detailsShown !== before) this.drawDetails();
     this.markMap();
+  }
+
+  /** What the details show, as a key: drawn again only when it changes. */
+  private get detailsShown(): string {
+    const plot = this.detailed;
+    return plot ? plotKey(plot) : "";
   }
 
   /** The plot the details show: under the pointer, or else the one selected. */

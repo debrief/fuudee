@@ -25,6 +25,9 @@ export async function playBrowser(page, shot) {
   // Tagged from its details: + Add tag, typed, Enter.
   await row("Serial 1").click();
   assert.equal(await browser.locator(".brw-d-title").innerText(), "Serial 1");
+  // The pointer moved off the list first: brought into view, the button's column scrolls the map
+  // under it, and the details would follow a plot hovered there.
+  await page.mouse.move(0, 0);
   await browser.locator(".brw-add").click();
   await browser.locator(".brw-tag-input").fill("Trial K");
   await browser.locator(".brw-tag-input").press("Enter");
