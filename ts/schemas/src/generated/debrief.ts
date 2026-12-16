@@ -336,6 +336,13 @@ export type TimeStyleEnum = "time" | "date_time" | "dtg";
  */
 export type HostRequestKindEnum = "export_image";
 /**
+ * What a catalogue item is (CAP-26).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "ItemKindEnum".
+ */
+export type ItemKindEnum = "plot" | "result";
+/**
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
  * via the `definition` "ItemTypeEnum".
  */
@@ -4868,6 +4875,16 @@ export interface SaveNarrativeMessage {
   narrative: NarrativeSpec;
 }
 /**
+ * A tool's results gathered across a set of plots, saved as a result item's result asset (CAP-26): the result as the results panel showed it, every plot of the set and what became of it among it (CAP-27).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "SavedResult".
+ */
+export interface SavedResult {
+  result: CrossPlotResult;
+  schema_version: string;
+}
+/**
  * Map to host: the analyst changed the selection (selection).
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -6489,9 +6506,17 @@ export interface StacItemProperties {
    */
   "debrief:imported"?: boolean | null;
   /**
+   * What the item is (CAP-26). Left out, it is a plot, as every item was before results could be saved.
+   */
+  "debrief:item_kind"?: ItemKindEnum | null;
+  /**
    * The step_hash of the first step of the item's history: items that share it are copies of one plot, forked where their histories part (CAP-10). Derived at each change, never authoritative.
    */
   "debrief:origin"?: string | null;
+  /**
+   * A saved result's parents: each plot it was gathered from, by catalogue and item, at the revision it ran at (its content hash then), so the result is traced to exactly what produced it (CAP-26, CAP-27). Authoritative (SUB-23): a plot's children are found by walking the catalogues for items naming it here, never from a link it holds.
+   */
+  "debrief:parents"?: ItemRef[] | null;
   /**
    * Platform names, for catalogue search (SUB-16).
    */

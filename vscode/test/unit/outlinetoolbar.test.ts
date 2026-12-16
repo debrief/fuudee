@@ -26,7 +26,7 @@ const solutionTimes = Array.from({ length: 8 }, (_, i) => T(i));
 /** BLUE ONE carries a towed array of four cuts (one hidden) and a hull array of 1,200, which VS Code pages by 500. */
 const plot = {
   type: "FeatureCollection",
-  schema_version: "0.0.25",
+  schema_version: "0.0.26",
   provenance: [],
   features: [
     track("track-blue", "BLUE ONE", { style: { colour: "#0064bd" } }),

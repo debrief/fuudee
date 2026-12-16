@@ -104,3 +104,12 @@ classes:
       finished:
         range: boolean
         description: The run has finished, gathered or cancelled; the browser stops showing it.
+
+  SavedResult:
+    description: >-
+      A tool's results gathered across a set of plots, saved as a result
+      item's result asset (CAP-26): the result as the results panel showed it,
+      every plot of the set and what became of it among it (CAP-27).
+    attributes:
+      schema_version: {range: SchemaVersion, required: true}
+      result: {range: CrossPlotResult, required: true, inlined: true}
