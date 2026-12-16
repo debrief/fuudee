@@ -28,7 +28,9 @@ export async function playBrowser(page, shot) {
   await browser.locator(".brw-add").click();
   await browser.locator(".brw-tag-input").fill("Trial K");
   await browser.locator(".brw-tag-input").press("Enter");
-  await row("Serial 1").locator(".brw-tag", { hasText: "Trial K" }).waitFor({ timeout: 60000 });
+  await row("Serial 1").locator(".brw-tag", { hasText: "Trial K" }).waitFor({ state: "attached", timeout: 60000 });
+  // (Attached, not visible: a narrow panel folds the Tags column away; the details show it.)
+  await browser.locator(".brw-details .brw-tag", { hasText: "Trial K" }).waitFor();
   assert.match(await browser.locator(".brw-details").innerText(), /Tags last changed by you, in the browser/);
   await shot("browser-01-tagged");
 
