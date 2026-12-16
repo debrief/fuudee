@@ -645,6 +645,7 @@ export class PlotBrowserControl {
 
   /** What the details show, as a key: drawn again only when it changes. */
   private get detailsShown(): string {
+    if (this.detailedSet) return "set";
     const plot = this.detailed;
     return plot ? plotKey(plot) : "";
   }
