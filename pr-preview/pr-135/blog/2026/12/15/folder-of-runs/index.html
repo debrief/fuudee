@@ -69,7 +69,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="pr-preview-banner" style="background:#fff4ce;color:#3b2f00;border-bottom:1px solid #e0c060;padding:6px 16px;font:14px/1.4 system-ui,sans-serif;text-align:center">Preview of <a style="color:inherit;text-decoration:underline" href="https://github.com/debrief/fuudee/pull/135">pull request #135</a>: Import a folder of simulation runs, one plot per REP file. Built from ee73ef0 on 2026-12-15 22:46 UTC. <a style="color:inherit;text-decoration:underline" href="https://debrief.github.io/fuudee/pr-preview/">All previews</a></div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="pr-preview-banner" style="background:#fff4ce;color:#3b2f00;border-bottom:1px solid #e0c060;padding:6px 16px;font:14px/1.4 system-ui,sans-serif;text-align:center">Preview of <a style="color:inherit;text-decoration:underline" href="https://github.com/debrief/fuudee/pull/135">pull request #135</a>: Import a folder of simulation runs, one plot per REP file. Built from ebebe36 on 2026-12-16 08:00 UTC. <a style="color:inherit;text-decoration:underline" href="https://debrief.github.io/fuudee/pr-preview/">All previews</a></div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -1795,18 +1795,21 @@
 <p>A run's file can say what its plot is called:</p>
 <div class="highlight"><pre><span></span><code>;; ASSET Build version:4-August-2006 13:34
 ;;TITLE: Run 07, target at 12 kn, layer depth 60 m
+;;MODE: DR
 951212 050000.000 NELSON @C 50 20 00.00 N 004 07 00.00 W 090.0 12.0 0
 </code></pre></div>
-<p>The first <code>;;TITLE:</code> line names the plot, so the runs are listed by what changed in each, not as <code>run-01</code> to <code>run-24</code>. Legacy Debrief reads the line as a comment and opens the file as before. A file without the line is titled by its name.</p>
+<p>The first <code>;;TITLE:</code> line names the plot, so the runs are listed by what changed in each, not as <code>run-01</code> to <code>run-24</code>. A file without the line is titled by its name.</p>
+<p><code>;;MODE: DR</code> (or <code>;;MODE: OTG</code>), before the first position, says how the file's tracks are plotted: by dead reckoning or over the ground. A file without it is plotted over the ground, which is what most simulated trials want. Legacy Debrief reads both lines as comments and opens the file as before.</p>
 <h2 id="importing-the-folder">Importing the folder<a class="headerlink" href="#importing-the-folder" title="Permanent link">&para;</a></h2>
-<p>Right-click a catalogue in Catalogues and choose <strong>Import a folder of runs…</strong>, then pick the folder. Debrief asks once, <em>How are the tracks in these 24 runs plotted?</em>, over the ground or by dead reckoning, and then imports the runs one at a time, showing which one it is on. <strong>Cancel</strong> stops before the next run.</p>
+<p>Right-click a catalogue in Catalogues and choose <strong>Import a folder of runs…</strong>, then pick the folder. Debrief asks nothing, since each file says how it's plotted, and imports the runs one at a time, showing which one it is on. <strong>Cancel</strong> stops before the next run.</p>
 <ul>
 <li><strong>Runs already in the catalogue are left alone.</strong> A run is recognised by its contents, whatever the file is called. So the folder can be imported again while the simulation is still running, and only the finished runs since are added. A stopped import carries on from where it stopped.</li>
 <li><strong>A bad file doesn't stop the rest.</strong> It is listed with why, and the summary says, for example, <em>Imported 21 runs. 2 runs were already in the catalogue. 1 file could not be imported.</em> <strong>Show what was not imported</strong> lists the failures and anything each run left out.</li>
-<li><strong>Overnight, without Debrief open:</strong> <code>python -m debrief_io import-runs FOLDER --catalogue CATALOGUE --mode dr</code> does the same from the command line.</li>
+<li><strong>Overnight, without Debrief open:</strong> <code>python -m debrief_io import-runs FOLDER --catalogue CATALOGUE</code> does the same from the command line (<code>--mode dr</code> plots every run by dead reckoning, whatever the files say).</li>
 </ul>
 <p>In the playground, which can't read a folder from your browser, choose the runs' files together.</p>
 <h2 id="whats-next">What's next<a class="headerlink" href="#whats-next" title="Permanent link">&para;</a></h2>
+<p>A single REP file with a <code>;;MODE:</code> line is imported without the question too.</p>
 <p>Each run is now an ordinary plot in the catalogue. The <a href="https://github.com/debrief/fuudee/blob/main/docs/plot-browser-srd.md">plot browser</a> will find them, and run a measurement across all of them at once. Recording each run's variables (the speed or depth it changed) for sorting and filtering will come once we've seen the analysts' own files.</p>
 <p>The <a href="../../../../../guides/interaction-models/collation/#importing-a-folder-of-runs">collation guide</a> has the rules, and the <a href="https://github.com/debrief/fuudee/blob/main/docs/notes/folder-of-runs.md">design note</a> explains why the import goes one run at a time.</p>
 

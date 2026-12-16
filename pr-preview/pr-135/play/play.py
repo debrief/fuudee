@@ -43,7 +43,7 @@ from debrief_io import (
     preview_sensor,
 )
 from debrief_io.document_import import SUFFIXES as DOCUMENT_SUFFIXES
-from debrief_io.importer import free_item_id, rep_track_names
+from debrief_io.importer import free_item_id, rep_track_names, rep_tracks_and_mode
 from debrief_io.runs import already_imported
 from debrief_kernel.time import format_utc, parse_utc
 from debrief_kernel.units import Quantity
@@ -765,14 +765,16 @@ def _upload(name: str, data: bytes) -> Path:
 
 
 def rep_tracks(name: str, data: bytes) -> str:
-    """The tracks a REP file would import, to ask how each is plotted; none for others."""
+    """The tracks a REP file would import, to ask how each is plotted, and the file's own
+    ;;MODE: line's answer, if it has one; no tracks for other files."""
     path = _upload(name, data)
     if path.suffix.lower() in (".dpf", ".xml", ".geojson", ".json", *DOCUMENT_SUFFIXES):
-        return json.dumps([])
+        return json.dumps({"tracks": []})
     try:
-        return json.dumps(rep_track_names(path))
+        tracks, mode = rep_tracks_and_mode(path)
     except Exception:  # noqa: BLE001 - the import says what is wrong with the file
-        return json.dumps([])
+        return json.dumps({"tracks": []})
+    return json.dumps({"tracks": tracks, **({"mode": mode} if mode else {})})
 
 
 def run_held(data: bytes) -> str:
