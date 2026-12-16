@@ -3405,7 +3405,7 @@ function renderCatalogues(): void {
   fillCatalogues($("items"), cataloguesModel(), cataloguesOpen, (row) => (row.run ? void runCatalogueAction(row.run.action, row.key) : renderCatalogues()), (action) => (void runCatalogueAction(action), true));
 }
 /** The playground's artwork for Catalogues' title bar (cosmetic: VS Code draws the codicons). */
-const CATALOGUE_ACTION_GLYPHS: Record<string, string> = { "cloud-download": "⇩", layers: "▤" };
+const CATALOGUE_ACTION_GLYPHS: Record<string, string> = { "cloud-download": "⇩", layers: "▤", library: "▦" };
 /** A catalogued Catalogues action: its title bar's, or a row's (by its key). One that cannot run says why (PAR-08). */
 async function runCatalogueAction(id: string, key?: string): Promise<void> {
   const { context, reasons } = playContext();
