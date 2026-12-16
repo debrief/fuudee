@@ -5,9 +5,6 @@
   --brw-cols: 32px minmax(160px, 2.2fr) minmax(80px, 1fr) minmax(80px, 1.2fr) minmax(70px, 1fr) minmax(160px, 2.6fr);
   /* Laid out by its own width, not the window's: a panel in the playground, a tab beside a plot in VS Code. */
   container-type: inline-size;
-  /* Nothing in it widens what holds it: the grid scrolls inside, and anything placed absolutely is held here. */
-  position: relative;
-  overflow: hidden;
   height: 100%;
   min-height: 0;
   font-size: 13px;
