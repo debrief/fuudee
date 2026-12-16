@@ -1,0 +1,23 @@
+{
+ "shots": [
+  {
+   "source": "blog/posts/2026-12-15-folder-of-runs.md",
+   "url": "blog/2026/12/15/folder-of-runs/",
+   "title": "A folder of simulation runs, imported in one go",
+   "file": "blog-posts-2026-12-15-folder-of-runs.png"
+  },
+  {
+   "source": "guides/interaction-models/collation.md",
+   "url": "guides/interaction-models/collation/",
+   "title": "Collation",
+   "file": "guides-interaction-models-collation.png"
+  },
+  {
+   "source": "guides/interaction-models/long-running-operations.md",
+   "url": "guides/interaction-models/long-running-operations/",
+   "title": "Long-running operations",
+   "file": "guides-interaction-models-long-running-operations.png"
+  }
+ ],
+ "more": 0
+}
