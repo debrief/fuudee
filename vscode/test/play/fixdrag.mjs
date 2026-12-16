@@ -329,7 +329,7 @@ export async function playFixDrag(page, shot) {
   // The new plot offered, not opened (PAR-12).
   await imported.getByRole("button", { name: "Open plot" }).click();
   await page.waitForFunction(() => document.getElementById("plots")?.value === "demo");
-  assert.match(await page.locator("#outline").textContent(), /\(DR\)/);
+  assert.match(await page.locator("#outline").textContent(), /NELSON DR · /);
   await shot("fixdrag-07-import-plotting-line");
   // Without the line: over the ground, nothing asked.
   await page.locator("#file").setInputFiles(rep);
