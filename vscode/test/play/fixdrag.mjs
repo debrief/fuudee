@@ -9,6 +9,7 @@
 // courses (product owner, 14 Oct 2026); over the ground again asks first; all undone.
 import { showPanel } from "./dock.mjs";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { onSelection } from "./menus.mjs";
 
 export async function playFixDrag(page, shot) {
@@ -317,47 +318,23 @@ export async function playFixDrag(page, shot) {
   for (let i = 0; i < 5; i++) await page.keyboard.press("Control+z");
   await page.waitForFunction(() => /RED ONE plotted by dead reckoning[^]*undone/.test(document.getElementById("history")?.textContent ?? ""));
 
-  // Importing a REP file asks how each track is plotted, as legacy Debrief did; "use this choice for
-  // future imports" is the reader's own setting (not the plot's), said in the import's notes and cleared by Ask again.
+  // Importing a REP file asks nothing (CAP-36): its ;;MODE: line says how its tracks are plotted, and
+  // the summary says so; without one, over the ground.
   const rep = new URL("../integration/demo.rep", import.meta.url).pathname;
-  await page.locator("#file").setInputFiles(rep);
-  // The shared question (PAR-10): VS Code's choices, words and order, the box apart from them; one question per track.
   const asked = page.locator("dialog#ask");
-  await asked.waitFor();
-  assert.equal(await asked.locator("#ask-title").innerText(), "How is NELSON plotted? (1 of 3)");
-  assert.equal(await asked.locator("#ask-text").innerText(), "Over the ground, as logged, or dead reckoned from course and speed");
-  assert.deepEqual(await asked.locator("#ask-buttons button").evaluateAll((bs) => bs.map((b) => b.firstChild.textContent)), ["Over the ground (OTG)", "Dead reckoning (DR)", "Cancel"]);
-  const remember = asked.getByRole("checkbox", { name: "Use this choice for future track imports" });
-  assert.equal(await remember.isChecked(), false);
-  await shot("fixdrag-07-import-asks");
-  await asked.locator("#ask-buttons button", { hasText: "Dead reckoning (DR)" }).click();
-  await page.waitForFunction(() => document.getElementById("ask-title")?.textContent === "How is BLUE plotted? (2 of 3)");
-  await remember.check();
-  await asked.locator("#ask-buttons button", { hasText: "Over the ground (OTG)" }).click();
-  // What came in is said, and the new plot offered, not opened (PAR-12).
-  const imported = page.locator(".toast", { hasText: /^Imported 3 tracks/ });
+  await page.locator("#file").setInputFiles({ name: "demo.rep", mimeType: "text/plain", buffer: Buffer.from(`;;MODE: DR\n${readFileSync(rep, "utf8")}`) });
+  const imported = page.locator(".toast", { hasText: /^Imported 3 tracks.*The file's plotting line \(;;MODE: DR\) says how its tracks are plotted\./ });
   await imported.waitFor({ timeout: 60000 });
+  assert.equal(await asked.isVisible(), false, "not asked");
+  // The new plot offered, not opened (PAR-12).
   await imported.getByRole("button", { name: "Open plot" }).click();
   await page.waitForFunction(() => document.getElementById("plots")?.value === "demo");
-  await showPanel(page, "import"); // Import, a menu in the top bar
-  await page.locator("#import-mode-text", { hasText: "plotted over the ground (OTG), as you chose for future imports" }).waitFor();
-  assert.equal(await page.locator("#ask-again").isVisible(), true);
-  await page.keyboard.press("Escape"); // the menu closed, from the keyboard, back to its button
-  await page.locator("#panel-import").waitFor({ state: "hidden" });
-  // Remembered: the next import asks nothing, and its summary says how to be asked again.
+  assert.match(await page.locator("#outline").textContent(), /\(DR\)/);
+  await shot("fixdrag-07-import-plotting-line");
+  // Without the line: over the ground, nothing asked.
   await page.locator("#file").setInputFiles(rep);
-  await page.locator(".toast", { hasText: "Tracks were plotted over the ground (OTG) as you chose for future imports. To be asked again for each track, choose Ask again under Import." }).waitFor({ timeout: 60000 });
+  await page.locator(".toast", { hasText: /^Imported 3 tracks, \d+ fixes\./ }).last().waitFor({ timeout: 60000 });
   assert.equal(await asked.isVisible(), false, "not asked");
-  await showPanel(page, "import");
-  await page.locator("#ask-again").click();
-  await page.locator("#ask-again").waitFor({ state: "hidden" });
-  assert.match(await page.locator("#import-mode-text").textContent(), /^Debrief asks, for each track/);
-  await page.locator(".toast", { hasText: "Debrief will ask, for each track imported, whether it is plotted over the ground (OTG) or by dead reckoning (DR)." }).waitFor();
-  // Asked again, and stopping imports nothing.
-  await page.locator("#file").setInputFiles(rep);
-  await asked.waitFor();
-  await asked.locator("#ask-buttons button", { hasText: "Cancel" }).click();
-  await page.locator(".toast", { hasText: "Nothing was imported." }).waitFor();
 }
 
 /** Played by play.mjs (shards.mjs: the descriptor's fields). */

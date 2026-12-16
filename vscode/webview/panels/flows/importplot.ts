@@ -1,7 +1,7 @@
 /**
  * Importing a plot (CAP-01, SUB-17, EXT-14), written once for both front ends (PAR-09 to PAR-12): a
- * REP file, its tracks each plotted over the ground or by dead reckoning as asked (or as the
- * analyst chose for future imports; "Ask again" clears that); a legacy .dpf plot; a Word or PDF
+ * REP file, its tracks plotted over the ground or by dead reckoning as its `;;MODE:` line says, and
+ * over the ground without one, nothing asked (CAP-01, CAP-36; product owner, 16 Dec 2026); a legacy .dpf plot; a Word or PDF
  * document, narrative or (ASW data) one platform's track, named as legacy Debrief asked; or a
  * Debrief plot file with its whole history. Each becomes a plot of its own in a catalogue.
  *
@@ -9,9 +9,8 @@
  * something did not, and "Open plot". The plot is offered, never opened by itself (PAR-12). Which
  * catalogue it goes into is VS Code's question only: the playground has one (§5).
  */
-import type { TrackImportMode } from "@debrief/config";
 import { count } from "../../../src/format.js";
-import { chooseModes, modeChoices, modeQuestion, REMEMBER_LABEL, type ModeChoice, type PlottingMode } from "../../../src/importmode.js";
+import type { PlottingMode } from "../../../src/importmode.js";
 import type { AddPlotFileReply, ImportReply } from "@debrief/schemas";
 import type { NarrativePreview } from "../../../src/narrativeimport.js";
 import { confirmNewerSchema } from "./runtool.js";
@@ -22,10 +21,9 @@ import { registerCommands, type Host } from "./register.js";
 /** What an import brought in (debrief/import), and a Debrief plot file added with its history (debrief/add_plot_file): generated from rpc.yaml. */
 export type ImportReport = ImportReply;
 export type AddedPlotFile = AddPlotFileReply;
-/** How the tracks are plotted, as the importer takes it, and the note to add when a remembered choice was used; or an ASW document's track's name. */
+/** How the tracks are plotted, when an agent says (the file's ;;MODE: line otherwise); or an ASW document's track's name. */
 export interface ImportOptions {
   modes?: string | Record<string, PlottingMode>;
-  remembered?: string;
   track_name?: string;
 }
 
@@ -38,13 +36,6 @@ export interface ImportHost extends FlowHost {
   chooseCatalogue(purpose: "import" | "add", given?: string): Promise<string | { problem: string } | undefined>;
   /** What a Word or PDF document holds: narrative, or (fixes) positions of one platform. */
   previewDocument(file: PickedFile): Promise<NarrativePreview | undefined>;
-  /** The tracks a REP file would import, to ask how each is plotted, and how its ;;MODE: line says they are, if it does: then nothing is asked. */
-  repTracks(file: PickedFile): Promise<{ tracks: string[]; mode?: PlottingMode }>;
-  /** The choice remembered for future imports (debrief-config's, VS Code's Settings), or "ask". */
-  importMode(): Promise<TrackImportMode>;
-  setImportMode(mode: TrackImportMode): Promise<void>;
-  /** What the import's notes add to a remembered choice: how to change it, in this front end's words. */
-  readonly rememberedNote: string;
   /** Import the file as a new plot: throws a Refusal for a newer schema. */
   importFile(store: string, file: PickedFile, options: ImportOptions, allowNewerSchema: boolean): Promise<ImportReport>;
   /** Add a Debrief plot file with its history: throws a Refusal for a newer schema. */
@@ -60,7 +51,6 @@ export const NO_SERVICE = "Debrief's tool service is not running. Run 'Debrief: 
 export const NOTHING_IMPORTED = "Nothing was imported.";
 export const SHOW_NOT_IMPORTED = "Show what was not imported";
 export const OPEN_PLOT = "Open plot";
-export const ASK_AGAIN_SAID = "Debrief will ask, for each track imported, whether it is plotted over the ground (OTG) or by dead reckoning (DR).";
 
 /** The files Import offers. */
 export const IMPORT_FILES: OpenSpec = {
@@ -92,18 +82,6 @@ export interface ImportGiven {
 /** What happened: the plot made, what its notes say and what was not imported; or why not. Undefined if the analyst stopped. */
 export type Imported = { item: string; notes?: string[]; omitted?: string[] } | { problem: string } | undefined;
 
-/** How one track is plotted, asked as legacy Debrief asked, with the box for future imports. */
-async function askMode(host: FlowHost, track: string, index: number, of: number): Promise<ModeChoice | undefined> {
-  const modes = modeChoices();
-  const answer = await host.askRemembering({
-    title: modeQuestion(track, index, of),
-    text: "Over the ground, as logged, or dead reckoned from course and speed",
-    choices: modes.map((c) => ({ label: c.label, description: c.description, id: c.mode })),
-    remember: REMEMBER_LABEL,
-  });
-  return answer && { mode: answer.choice as PlottingMode, remember: answer.remember };
-}
-
 /** Import a REP, .dpf, Word or PDF file, or a Debrief plot file, into a catalogue. */
 export async function importPlot(host: ImportHost, given: ImportGiven = {}): Promise<Imported> {
   const fail = (severity: "warning" | "error", problem: string) => (void host.message(severity, problem), { problem });
@@ -116,9 +94,9 @@ export async function importPlot(host: ImportHost, given: ImportGiven = {}): Pro
   if (isPlotFile(file.name)) return addPlot(host, store, file, given.quiet);
   const stopped = () => (void host.message("info", NOTHING_IMPORTED), undefined);
   try {
-    // How each track is plotted (CAP-01): a legacy plot says; a REP file's tracks are asked about.
+    // How each track is plotted (CAP-01, CAP-36): a legacy plot says; a REP file's ;;MODE: line says,
+    // and over the ground without one. Nothing is asked; an agent may say.
     let options: ImportOptions = {};
-    let fileSays = false;
     if (given.modes) options = { modes: given.modes };
     else if (isDocument(file.name)) {
       // A document: narrative, which has no tracks to ask about; or ASW data, a track, which legacy Debrief asked a name for.
@@ -130,15 +108,6 @@ export async function importPlot(host: ImportHost, given: ImportGiven = {}): Pro
           if (name === undefined) return stopped();
           options = { track_name: name };
         }
-      }
-    } else if (!isLegacyPlot(file.name)) {
-      const { tracks, mode } = await host.repTracks(file);
-      // The file says how its tracks are plotted (its ;;MODE: line): the importer reads it, and nothing is asked.
-      if (mode) fileSays = true;
-      else {
-        const asked = await chooseModes(tracks, await host.importMode(), (track, index, of) => askMode(host, track, index, of), (mode) => host.setImportMode(mode));
-        if (!asked) return stopped();
-        options = { modes: asked.modes, ...(asked.remembered && { remembered: host.rememberedNote }) };
       }
     }
     let report: ImportReport;
@@ -153,10 +122,9 @@ export async function importPlot(host: ImportHost, given: ImportGiven = {}): Pro
     const parts = [count(report.tracks.length, "track"), count(report.fixes, "fix", "fixes")];
     if (report.annotations) parts.push(count(report.annotations, "annotation"));
     if (report.narrative_entries) parts.push(count(report.narrative_entries, "narrative entry", "narrative entries"));
-    // A remembered choice is said, with how to change it (CAP-01).
-    const remembered = options.remembered ? ` ${report.notes?.at(-1) ?? ""}` : "";
-    const said = fileSays ? ` ${report.notes?.find((n) => n.startsWith("The file's plotting line")) ?? ""}`.trimEnd() : "";
-    const summary = `Imported ${parts.join(", ")}.${remembered}${said}`;
+    // A file that says how its tracks are plotted is said to have (CAP-36).
+    const said = ` ${report.notes?.find((n) => n.startsWith("The file's plotting line")) ?? ""}`.trimEnd();
+    const summary = `Imported ${parts.join(", ")}.${said}`;
     const done = { item: report.item, notes: report.notes ?? [], omitted: report.omitted };
     if (given.quiet) {
       void host.message("info", summary);
@@ -208,13 +176,7 @@ async function addPlot(host: ImportHost, store: string, file: PickedFile, quiet?
   }
 }
 
-/** Ask again, for each track imported, how it is plotted: the choice for future imports forgotten. */
-export async function askAgain(host: ImportHost): Promise<void> {
-  await host.setImportMode("ask");
-  void host.message("info", ASK_AGAIN_SAID);
-}
-
-export const IMPORT_COMMANDS = { importRep: "debrief.importRep", askTrackImportMode: "debrief.askTrackImportMode" } as const;
+export const IMPORT_COMMANDS = { importRep: "debrief.importRep" } as const;
 
 /** What an agent or a test gives Import: the catalogue, the file by its path, and answers. */
 export interface ImportAsk {
@@ -227,8 +189,7 @@ export interface ImportAsk {
 /**
  * Importing a plot, registered once for both hosts (review of 7 Nov 2026, finding 2): a REP, .dpf,
  * Word or PDF file, or a Debrief plot file, into the catalogue of the row it was run on (or the one
- * given); given a path (agents and tests), only what must be is asked. Ask again: imported tracks'
- * plotting asked again from the next import.
+ * given); given a path (agents and tests), only what must be is asked.
  */
 export function registerImportPlot(host: Host, imports: ImportHost & { fileAt: FileAt }): void {
   registerCommands(host, IMPORT_COMMANDS, {
@@ -241,6 +202,5 @@ export function registerImportPlot(host: Host, imports: ImportHost & { fileAt: F
         ...(given?.track_name && { trackName: given.track_name }),
       });
     },
-    askTrackImportMode: () => askAgain(imports),
   });
 }

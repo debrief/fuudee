@@ -138,7 +138,7 @@
           {
             "id": "collate.import",
             "title": "Import the navigation log",
-            "description": "Import blue-one-nav-log.rep, a REP file. Debrief asks, for each track, whether it is plotted over the ground (OTG), each fix where it was logged, or by dead reckoning (DR); choose **Over the ground (OTG)**. The file is kept unchanged as a source, and the import is a plot of its own in the catalogue. A legacy Debrief .dpf plot is imported the same way.\n\nThe button below imports it. To choose it yourself with **Import plot file (REP, .dpf, Word, PDF)…** on Catalogues' title bar, it is in walkthroughs/collate in VS Code's storage for Debrief: on a Mac, ~/Library/Application Support/Code/User/globalStorage/debrief.debrief, which the file dialog opens after **Cmd+Shift+G**; on Windows, %APPDATA%\\Code\\User\\globalStorage\\debrief.debrief; on Linux, ~/.config/Code/User/globalStorage/debrief.debrief. Your own files are imported the same way.\n\n**Keyboard:** In each question, ↓ chooses and Enter imports.\n\n[Import the navigation log](command:debrief.walkthrough.do?%5B%22collate%22%2C%22debrief.walkthrough.importLog%22%5D)",
+            "description": "Import blue-one-nav-log.rep, a REP file. Its track is plotted over the ground (OTG), each fix where it was logged, since the file has no plotting line (;;MODE: DR would plot it by dead reckoning). The file is kept unchanged as a source, and the import is a plot of its own in the catalogue. A legacy Debrief .dpf plot is imported the same way.\n\nThe button below imports it. To choose it yourself with **Import plot file (REP, .dpf, Word, PDF)…** on Catalogues' title bar, it is in walkthroughs/collate in VS Code's storage for Debrief: on a Mac, ~/Library/Application Support/Code/User/globalStorage/debrief.debrief, which the file dialog opens after **Cmd+Shift+G**; on Windows, %APPDATA%\\Code\\User\\globalStorage\\debrief.debrief; on Linux, ~/.config/Code/User/globalStorage/debrief.debrief. Your own files are imported the same way.\n\n**Keyboard:** Tab to the button and press Enter.\n\n[Import the navigation log](command:debrief.walkthrough.do?%5B%22collate%22%2C%22debrief.walkthrough.importLog%22%5D)",
             "media": {
               "svg": "media/walkthroughs/collate-import.svg",
               "altText": "A REP file of fixes becoming a new item in the catalogue."
@@ -452,7 +452,6 @@
       {"command": "debrief.markFix", "title": "Fixes: colour, label or comment…", "category": "Debrief", "icon": "$(list-unordered)"},
       {"command": "debrief.moveFix", "title": "Move a fix…", "category": "Debrief", "icon": "$(location)"},
       {"command": "debrief.plottingMode", "title": "Plot over the ground or by dead reckoning…", "category": "Debrief"},
-      {"command": "debrief.askTrackImportMode", "title": "Ask again whether imported tracks are OTG or DR", "category": "Debrief"},
       {"command": "debrief.goToTime", "title": "Go to this time", "category": "Debrief"},
       {"command": "debrief.addNarrative", "title": "Add narrative entry…", "category": "Debrief", "icon": "$(comment)", "enablement": "debrief.plotOpen"},
       {"command": "debrief.editNarrative", "title": "Change narrative entry…", "category": "Debrief"},
@@ -657,14 +656,6 @@
           "default": 120,
           "minimum": 5,
           "markdownDescription": "Seconds a tool may run before Debrief stops it."
-        },
-        "debrief.trackImportMode": {
-          "type": "string",
-          "enum": ["ask", "otg", "dr"],
-          "enumDescriptions": ["Ask, for each track imported, whether it is plotted over the ground or by dead reckoning.", "Plot every track imported over the ground (OTG): each fix where it was logged.", "Plot every track imported by dead reckoning (DR): from the first fix, by each fix's course and speed."],
-          "default": "ask",
-          "scope": "application",
-          "markdownDescription": "How tracks imported from REP files are plotted. Set when you choose *Use this choice for future imports*; set it back to `ask` (or run **Debrief: Ask again whether imported tracks are OTG or DR**) to be asked for each track again. Kept with your Debrief settings, never in a plot."
         },
         "debrief.tma.errorCutOff": {
           "type": "number",

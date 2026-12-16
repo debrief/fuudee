@@ -40,7 +40,7 @@ In the playground, which can't read a folder from your browser, choose the runs'
 
 ## What's next
 
-A single REP file with a `;;MODE:` line is imported without the question too.
+Importing a single REP file asks nothing either now: it's plotted as its `;;MODE:` line says, or over the ground. The question for each track, and **Ask again**, have gone. A track plotted the wrong way is changed with **Plot over the ground or by dead reckoning…** on its menu.
 
 Each run is now an ordinary plot in the catalogue. The [plot browser](https://github.com/debrief/fuudee/blob/main/docs/plot-browser-srd.md) will find them, and run a measurement across all of them at once. Recording each run's variables (the speed or depth it changed) for sorting and filtering will come once we've seen the analysts' own files.
 

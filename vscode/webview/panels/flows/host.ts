@@ -68,19 +68,6 @@ export interface ManyQuestion {
   picked: readonly string[];
 }
 
-/**
- * A pick with, apart from it, a box to tick to remember the choice ("Use this choice for future
- * track imports"), as legacy Debrief asked: one question, not two. VS Code shows the box as the
- * list's last line, chosen to tick it; the playground as a box above the choices.
- */
-export interface RememberQuestion {
-  title: string;
-  text: string;
-  choices: readonly Choice[];
-  /** The box's words. */
-  remember: string;
-}
-
 /** A line of text (VS Code's input box; the playground's text field), checked as it is typed. Undefined if cancelled. */
 export interface TextQuestion {
   title: string;
@@ -157,7 +144,6 @@ export interface PlotRef {
 export interface FlowHost {
   ask(question: Question): Promise<string | undefined>;
   askMany(question: ManyQuestion): Promise<string[] | undefined>;
-  askRemembering(question: RememberQuestion): Promise<{ choice: string; remember: boolean } | undefined>;
   askText(question: TextQuestion): Promise<string | undefined>;
   /** A file chosen to read, or undefined if none was. */
   pickFile(spec: OpenSpec): Promise<PickedFile | undefined>;

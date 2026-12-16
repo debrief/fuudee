@@ -107,7 +107,6 @@ export const ACTIONS: readonly Action[] = [
   { id: "debrief.markFix", title: "Fixes: colour, label or comment…", icon: "list-unordered", placements: [{ menu: "row", view: "debrief.outline", item: [{ re: "^feature-track" }], group: "0_track@9" }] },
   { id: "debrief.moveFix", title: "Move a fix…", icon: "location", placements: [{ menu: "row", view: "debrief.outline", item: [{ re: "^feature-track" }], group: "0_track@10" }] },
   { id: "debrief.plottingMode", title: "Plot over the ground or by dead reckoning…", placements: [{ menu: "row", view: "debrief.outline", item: [{ re: "^feature-track" }], group: "0_track@11" }] },
-  { id: "debrief.askTrackImportMode", title: "Ask again whether imported tracks are OTG or DR" },
   { id: "debrief.goToTime", title: "Go to this time", placements: [{ menu: "palette", hidden: true }] },
   { id: "debrief.addNarrative", title: "Add narrative entry…", icon: "comment", enablement: [{ key: "debrief.plotOpen" }], placements: [{ menu: "title", view: "debrief.timeline", group: "navigation@1" }] },
   { id: "debrief.editNarrative", title: "Change narrative entry…", placements: [{ menu: "palette", hidden: true }] },
