@@ -1246,6 +1246,9 @@ class WebviewMessageKindEnum(str, Enum):
     sketch_asked = "sketch_asked"
     tag_rename_asked = "tag_rename_asked"
     focus_asked = "focus_asked"
+    set_run_asked = "set_run_asked"
+    set_run_cancelled = "set_run_cancelled"
+    show_cross_plot = "show_cross_plot"
 
 
 class StepStateEnum(str, Enum):
@@ -8627,6 +8630,7 @@ class BrowserView(ConfiguredBaseModel):
                        'CrossPlotTable',
                        'CrossPlotResult',
                        'TagsAskedMessage',
+                       'SetRunAskedMessage',
                        'SetTagsParams']} })
     open: Optional[PlotInStore] = Field(default=None, description="""The plot open in the plot editor (BRW-09).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView']} })
     missing_favourites: Optional[int] = Field(default=None, description="""How many favourites name a plot that can no longer be found (BRW-24).""", ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView']} })
@@ -8943,6 +8947,7 @@ class CrossPlotTable(ConfiguredBaseModel):
                        'CrossPlotTable',
                        'CrossPlotResult',
                        'TagsAskedMessage',
+                       'SetRunAskedMessage',
                        'SetTagsParams']} })
 
 
@@ -8959,7 +8964,7 @@ class CrossPlotResult(ConfiguredBaseModel):
                        'RunOnPlotParams',
                        'GatherRunsParams',
                        'ListedStep']} })
-    tool_title: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotResult']} })
+    tool_title: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotResult', 'SetRunProgress']} })
     tool_version: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotResult']} })
     track_names: list[str] = Field(default=..., description="""The tracks the tool worked on in every plot, by name, in the order given.""", json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotResult', 'RunOnPlotParams', 'GatherRunsParams']} })
     parameters: list[ParameterValue] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
@@ -8988,6 +8993,7 @@ class CrossPlotResult(ConfiguredBaseModel):
                        'CrossPlotTable',
                        'CrossPlotResult',
                        'TagsAskedMessage',
+                       'SetRunAskedMessage',
                        'SetTagsParams']} })
 
     @field_validator('started')
@@ -9015,6 +9021,18 @@ class CrossPlotResult(ConfiguredBaseModel):
             err_msg = f"Invalid ended format: {v}"
             raise ValueError(err_msg)
         return v
+
+
+class SetRunProgress(ConfiguredBaseModel):
+    """
+    How far a cross-plot run has got, as the Plot browser shows it: the tool, how many plots of how many are done, and whether the run has finished (BRW-27).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    tool_title: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotResult', 'SetRunProgress']} })
+    done: int = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SetRunProgress']} })
+    of: int = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SetRunProgress']} })
+    finished: Optional[bool] = Field(default=None, description="""The run has finished, gathered or cancelled; the browser stops showing it.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SetRunProgress']} })
 
 
 class TimelineEntry(ConfiguredBaseModel):
@@ -12185,7 +12203,7 @@ class TmaMadeMessage(WebviewMessageBase):
 
 class ShowPlotsMessage(WebviewMessageBase):
     """
-    Host to Plot browser: every plot of the analyst's catalogues as one set (browser), and the view the analyst left it in (browser_state), the first time; or, with message alone, what became of what the analyst asked (tags left out, and why), leaving what is shown (BRW-02, BRW-21); or, with sketch alone, the tracks of the plot it asked for (BRW-07); browser_focus, whether Focus is on (VS Code, BRW-37).
+    Host to Plot browser: every plot of the analyst's catalogues as one set (browser), and the view the analyst left it in (browser_state), the first time; or, with message alone, what became of what the analyst asked (tags left out, and why), leaving what is shown (BRW-02, BRW-21); or, with sketch alone, the tracks of the plot it asked for (BRW-07); browser_focus, whether Focus is on (VS Code, BRW-37); set_run, how far a run across a set of plots has got (BRW-27).
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief',
          'slot_usage': {'kind': {'equals_string': 'show_plots', 'name': 'kind'}}})
@@ -12204,6 +12222,7 @@ class ShowPlotsMessage(WebviewMessageBase):
                        'TakeNewDataReply']} })
     sketch: Optional[PlotSketch] = Field(default=None, description="""A plot's tracks, simplified, for the Plot browser's map (BRW-07).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ShowPlotsMessage']} })
     browser_focus: Optional[bool] = Field(default=None, description="""Whether the Plot browser's Focus is on: its editor group maximised, the Side Bar and Panel hidden (show_plots; VS Code, BRW-37).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ShowPlotsMessage']} })
+    set_run: Optional[SetRunProgress] = Field(default=None, description="""How far a run of a tool across a set of plots has got (BRW-27).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ShowPlotsMessage']} })
     kind: Literal["show_plots"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'AgentRef',
                        'TrackProperties',
@@ -12252,7 +12271,7 @@ class BrowserStateChangedMessage(WebviewMessageBase):
 
 class PlotOpenAskedMessage(WebviewMessageBase):
     """
-    Plot browser to host: open this plot (plot_in_store) in the plot editor, beside the browser (BRW-09, BRW-36).
+    Plot browser or results to host: open this plot (plot_in_store) in the plot editor, beside the browser (BRW-09, BRW-36), or from a row of a cross-plot result (CAP-30).
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief',
          'slot_usage': {'kind': {'equals_string': 'plot_open_asked', 'name': 'kind'},
@@ -12287,10 +12306,11 @@ class TagsAskedMessage(WebviewMessageBase):
          'slot_usage': {'kind': {'equals_string': 'tags_asked', 'name': 'kind'},
                         'plots': {'name': 'plots', 'required': True}}})
 
-    plots: list[PlotInStore] = Field(default=..., description="""Plots, each by its store and item (tags_asked).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView',
+    plots: list[PlotInStore] = Field(default=..., description="""Plots, each by its store and item (tags_asked, set_run_asked).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView',
                        'CrossPlotTable',
                        'CrossPlotResult',
                        'TagsAskedMessage',
+                       'SetRunAskedMessage',
                        'SetTagsParams']} })
     tags_added: Optional[list[str]] = Field(default=None, description="""Tags to add (tags_asked).""", json_schema_extra = { "linkml_meta": {'domain_of': ['TagsAskedMessage']} })
     tags_removed: Optional[list[str]] = Field(default=None, description="""Tags to remove (tags_asked).""", json_schema_extra = { "linkml_meta": {'domain_of': ['TagsAskedMessage']} })
@@ -12398,6 +12418,90 @@ class TagRenameAskedMessage(WebviewMessageBase):
                        'ListedStep',
                        'HostRequest'],
          'equals_string': 'tag_rename_asked'} })
+
+
+class SetRunAskedMessage(WebviewMessageBase):
+    """
+    Plot browser to host: run a tool across these plots (plots), the analyst choosing the tracks and the tool next (BRW-26). The host answers with show_plots carrying set_run as each plot is done, and the result in the results panel (BRW-27).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief',
+         'slot_usage': {'kind': {'equals_string': 'set_run_asked', 'name': 'kind'},
+                        'plots': {'name': 'plots', 'required': True}}})
+
+    plots: list[PlotInStore] = Field(default=..., description="""Plots, each by its store and item (tags_asked, set_run_asked).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView',
+                       'CrossPlotTable',
+                       'CrossPlotResult',
+                       'TagsAskedMessage',
+                       'SetRunAskedMessage',
+                       'SetTagsParams']} })
+    kind: Literal["set_run_asked"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'AgentRef',
+                       'TrackProperties',
+                       'AnnotationProperties',
+                       'NarrativeProperties',
+                       'SensorProperties',
+                       'SensorCutProperties',
+                       'SensorObservationsProperties',
+                       'PlotProperties',
+                       'ParameterDeclaration',
+                       'KnownStore',
+                       'TimelineEntry',
+                       'WebviewMessageBase',
+                       'ListedStep',
+                       'HostRequest'],
+         'equals_string': 'set_run_asked'} })
+
+
+class SetRunCancelledMessage(WebviewMessageBase):
+    """
+    Plot browser to host: cancel the run across a set of plots; the plots not yet run are listed as not reached (BRW-27, CAP-27).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief',
+         'slot_usage': {'kind': {'equals_string': 'set_run_cancelled', 'name': 'kind'}}})
+
+    kind: Literal["set_run_cancelled"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'AgentRef',
+                       'TrackProperties',
+                       'AnnotationProperties',
+                       'NarrativeProperties',
+                       'SensorProperties',
+                       'SensorCutProperties',
+                       'SensorObservationsProperties',
+                       'PlotProperties',
+                       'ParameterDeclaration',
+                       'KnownStore',
+                       'TimelineEntry',
+                       'WebviewMessageBase',
+                       'ListedStep',
+                       'HostRequest'],
+         'equals_string': 'set_run_cancelled'} })
+
+
+class ShowCrossPlotMessage(WebviewMessageBase):
+    """
+    Host to results: a tool's results gathered from a set of plots (cross_plot), each row naming its plot, which the analyst can open (CAP-30).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief',
+         'slot_usage': {'cross_plot': {'name': 'cross_plot', 'required': True},
+                        'kind': {'equals_string': 'show_cross_plot', 'name': 'kind'}}})
+
+    cross_plot: CrossPlotResult = Field(default=..., description="""A tool's results gathered from a set of plots, with every plot and what became of it (CAP-27, CAP-30).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ShowCrossPlotMessage']} })
+    kind: Literal["show_cross_plot"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'AgentRef',
+                       'TrackProperties',
+                       'AnnotationProperties',
+                       'NarrativeProperties',
+                       'SensorProperties',
+                       'SensorCutProperties',
+                       'SensorObservationsProperties',
+                       'PlotProperties',
+                       'ParameterDeclaration',
+                       'KnownStore',
+                       'TimelineEntry',
+                       'WebviewMessageBase',
+                       'ListedStep',
+                       'HostRequest'],
+         'equals_string': 'show_cross_plot'} })
 
 
 class FocusAskedMessage(WebviewMessageBase):
@@ -13100,6 +13204,7 @@ class SetTagsParams(ConfiguredBaseModel):
                        'CrossPlotTable',
                        'CrossPlotResult',
                        'TagsAskedMessage',
+                       'SetRunAskedMessage',
                        'SetTagsParams']} })
     add: Optional[list[str]] = Field(default=None, description="""Tags to add; one held already in other letters keeps its spelling.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SetTagsParams']} })
     remove: Optional[list[str]] = Field(default=None, description="""Tags to remove.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SetTagsParams']} })
@@ -20587,6 +20692,7 @@ BrowserState.model_rebuild()
 CrossPlotRun.model_rebuild()
 CrossPlotTable.model_rebuild()
 CrossPlotResult.model_rebuild()
+SetRunProgress.model_rebuild()
 TimelineEntry.model_rebuild()
 WebviewMessageBase.model_rebuild()
 ReadyMessage.model_rebuild()
@@ -20666,6 +20772,9 @@ TagsAskedMessage.model_rebuild()
 FavouriteAskedMessage.model_rebuild()
 SketchAskedMessage.model_rebuild()
 TagRenameAskedMessage.model_rebuild()
+SetRunAskedMessage.model_rebuild()
+SetRunCancelledMessage.model_rebuild()
+ShowCrossPlotMessage.model_rebuild()
 FocusAskedMessage.model_rebuild()
 PlotHistory.model_rebuild()
 HistoryStep.model_rebuild()
@@ -20897,6 +21006,9 @@ class WebviewMessage(
                 SketchAskedMessage,
                 TagRenameAskedMessage,
                 FocusAskedMessage,
+                SetRunAskedMessage,
+                SetRunCancelledMessage,
+                ShowCrossPlotMessage,
             ],
             Field(discriminator="kind"),
         ]

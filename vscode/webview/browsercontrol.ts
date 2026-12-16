@@ -27,7 +27,9 @@
  *   away, Shift-click selects a range; **Select all N** takes every plot the list shows. With more
  *   than one selected the details are the set's: its tags, each removable from all of them, and
  *   **Save set as tag**, which tags every plot so the set can be gathered again; plots in
- *   read-only catalogues are left out, and said (BRW-21).
+ *   read-only catalogues are left out, and said (BRW-21). **Run tool on set…** runs a tool on every
+ *   plot of the set, on tracks named once for all of them (BRW-26); the toolbar shows how far it has
+ *   got, "Track summary: 12 of 40 plots…", with Cancel (BRW-27).
  * - **Renaming a tag** (BRW-22): each tag in the filter panel can be renamed, or removed, across
  *   every writable catalogue shown, the panel first saying how many plots it changes.
  * - **Focus** (VS Code only, BRW-37): the browser takes the window; pressed again, the Side Bar and
@@ -38,7 +40,7 @@
  * - Marks never rely on colour alone: the star is a filled or hollow star and says so; read-only and
  *   open are words.
  */
-import type { BrowserCatalogue, BrowserPlot, BrowserSortEnum, BrowserState, BrowserView, PlotInStore, PlotSketch } from "@debrief/schemas";
+import type { BrowserCatalogue, BrowserPlot, BrowserSortEnum, BrowserState, BrowserView, PlotInStore, PlotSketch, SetRunProgress } from "@debrief/schemas";
 import { BrowserMap } from "./browsermap.js";
 import {
   axisOf,
@@ -78,6 +80,10 @@ export interface PlotBrowserHost {
   renameTag(tag: string, to: string | undefined): void;
   /** Focus on or off (VS Code, BRW-37): the host answers with focused(). */
   focus(): void;
+  /** Run a tool across these plots (BRW-26): the host asks which tracks and tool, then answers with running(). */
+  runOnSet(plots: PlotInStore[]): void;
+  /** Cancel the run across a set: the plots not yet run are not reached (BRW-27). */
+  cancelRun(): void;
 }
 
 /** What a host gives the browser beyond its messages. */
@@ -139,6 +145,8 @@ export class PlotBrowserControl {
   private readonly empty: HTMLElement;
   private readonly details: HTMLElement;
   private readonly status: HTMLElement;
+  /** How far a run across a set has got, with Cancel (BRW-27). */
+  private readonly run: HTMLElement;
   private readonly mapBox: HTMLElement;
   private readonly mapHead: HTMLElement;
   private readonly mapNote: HTMLElement;
@@ -166,6 +174,7 @@ export class PlotBrowserControl {
     <span class="brw-count" aria-live="polite"></span>
     <button type="button" class="brw-clear">Clear filters</button>
     <span class="brw-setbar"></span>
+    <span class="brw-run" hidden><span class="brw-run-text" role="status"></span> <button type="button" class="brw-run-cancel">Cancel</button></span>
     <button type="button" class="brw-focus" aria-pressed="false" title="Give the browser the whole window" hidden>Focus</button>
   </div>
   <div class="brw-notes"></div>
@@ -195,6 +204,11 @@ export class PlotBrowserControl {
       const target = event.target as HTMLElement;
       if (target.closest(".brw-select-all")) this.selectAll();
       else if (target.closest(".brw-select-none")) this.select(undefined);
+    });
+    this.run = element.querySelector(".brw-run")!;
+    this.run.querySelector(".brw-run-cancel")!.addEventListener("click", () => {
+      this.run.querySelector<HTMLElement>(".brw-run-text")!.textContent = "Cancelling…";
+      this.host.cancelRun();
     });
     this.notes = element.querySelector(".brw-notes")!;
     this.head = element.querySelector(".brw-head")!;
@@ -304,6 +318,18 @@ export class PlotBrowserControl {
   /** What became of what the analyst asked: tags left out and why (BRW-21), say. */
   say(message: string): void {
     this.status.textContent = message;
+  }
+
+  /** How far a run across a set has got (BRW-27): "Track summary: 12 of 40 plots…" with Cancel, until it finishes. */
+  running(progress: SetRunProgress): void {
+    this.run.hidden = !!progress.finished;
+    if (progress.finished) return;
+    this.run.querySelector<HTMLElement>(".brw-run-text")!.textContent = `${progress.tool_title}: ${progress.done} of ${plural(progress.of, "plot")}…`;
+  }
+
+  /** Whether a run across a set is showing, for tests and agents. */
+  get runShowing(): string | undefined {
+    return this.run.hidden ? undefined : (this.run.querySelector(".brw-run-text")?.textContent ?? "");
   }
 
   /** Whether Focus is on, as the host says (BRW-37). */
@@ -681,7 +707,7 @@ export class PlotBrowserControl {
 <dl>
 <dt>Tags</dt><dd><ul class="brw-tags">${tagItems || `<li class="brw-quiet">None</li>`}</ul>${adder}${leftOut ? `<p class="brw-quiet">${escape(leftOut)}</p>` : ""}</dd>
 </dl>
-<div class="brw-actions"><button type="button" class="brw-select-none">Clear selection</button></div>`;
+<div class="brw-actions"><button type="button" class="brw-run-set">Run tool on set…</button><button type="button" class="brw-select-none">Clear selection</button></div>`;
     if (this.adding) {
       this.drawSuggestions();
       this.details.querySelector<HTMLInputElement>(".brw-tag-input")!.focus();
@@ -775,7 +801,8 @@ export class PlotBrowserControl {
     else if (target.closest(".brw-add")) {
       this.adding = true;
       this.drawDetails();
-    } else if (target.closest(".brw-select-none")) this.select(undefined);
+    } else if (target.closest(".brw-run-set")) this.host.runOnSet(where);
+    else if (target.closest(".brw-select-none")) this.select(undefined);
   }
 
   private detailsKeyed(event: KeyboardEvent): void {

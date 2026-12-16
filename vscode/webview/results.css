@@ -14,3 +14,6 @@ th { white-space: normal; }
 .heading { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 .heading h1 { margin: 0; }
 .judgement { margin: 0 0 16px; padding: 6px 10px; border-left: 3px solid var(--vscode-textBlockQuote-border); background: var(--vscode-textBlockQuote-background); line-height: 1.5; max-width: 40rem; }
+.summary { margin: 0 0 16px; }
+.plot-link { color: var(--vscode-textLink-foreground); }
+.plot-link:hover { color: var(--vscode-textLink-activeForeground); }

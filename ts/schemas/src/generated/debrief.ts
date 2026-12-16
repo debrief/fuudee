@@ -502,7 +502,10 @@ export type WebviewMessage =
   | FavouriteAskedMessage
   | SketchAskedMessage
   | TagRenameAskedMessage
-  | FocusAskedMessage;
+  | FocusAskedMessage
+  | SetRunAskedMessage
+  | SetRunCancelledMessage
+  | ShowCrossPlotMessage;
 /**
  * Every webview message's kind. Each has one class below, which says what the message is for and which members it carries.
  *
@@ -587,7 +590,10 @@ export type WebviewMessageKindEnum =
   | "favourite_asked"
   | "sketch_asked"
   | "tag_rename_asked"
-  | "focus_asked";
+  | "focus_asked"
+  | "set_run_asked"
+  | "set_run_cancelled"
+  | "show_cross_plot";
 
 export interface DebriefSchemaDefinitions {}
 /**
@@ -4469,7 +4475,7 @@ export interface PlotLeftOut {
   store: string;
 }
 /**
- * Plot browser to host: open this plot (plot_in_store) in the plot editor, beside the browser (BRW-09, BRW-36).
+ * Plot browser or results to host: open this plot (plot_in_store) in the plot editor, beside the browser (BRW-09, BRW-36), or from a row of a cross-plot result (CAP-30).
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
  * via the `definition` "PlotOpenAskedMessage".
@@ -5247,6 +5253,43 @@ export interface SetNorthArrowParams {
   store: string;
 }
 /**
+ * Plot browser to host: run a tool across these plots (plots), the analyst choosing the tracks and the tool next (BRW-26). The host answers with show_plots carrying set_run as each plot is done, and the result in the results panel (BRW-27).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "SetRunAskedMessage".
+ */
+export interface SetRunAskedMessage {
+  kind: "set_run_asked";
+  /**
+   * Plots, each by its store and item (tags_asked, set_run_asked).
+   */
+  plots: PlotInStore[];
+}
+/**
+ * Plot browser to host: cancel the run across a set of plots; the plots not yet run are listed as not reached (BRW-27, CAP-27).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "SetRunCancelledMessage".
+ */
+export interface SetRunCancelledMessage {
+  kind: "set_run_cancelled";
+}
+/**
+ * How far a cross-plot run has got, as the Plot browser shows it: the tool, how many plots of how many are done, and whether the run has finished (BRW-27).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "SetRunProgress".
+ */
+export interface SetRunProgress {
+  done: number;
+  /**
+   * The run has finished, gathered or cancelled; the browser stops showing it.
+   */
+  finished?: boolean | null;
+  of: number;
+  tool_title: string;
+}
+/**
  * Host to map: the selection changed elsewhere (selection).
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -5459,6 +5502,19 @@ export interface ShowCoverageMessage {
   time?: TimeState | null;
 }
 /**
+ * Host to results: a tool's results gathered from a set of plots (cross_plot), each row naming its plot, which the analyst can open (CAP-30).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "ShowCrossPlotMessage".
+ */
+export interface ShowCrossPlotMessage {
+  /**
+   * A tool's results gathered from a set of plots, with every plot and what became of it (CAP-27, CAP-30).
+   */
+  cross_plot: CrossPlotResult;
+  kind: "show_cross_plot";
+}
+/**
  * Host to map: ring these fixes of a track for the analyst to check (feature_id, fix_times), such as jumps found before they are removed, and perhaps draw the track as a change would leave it (preview), with a note (message); with no feature_id, take them away.
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -5569,7 +5625,7 @@ export interface ShowPlotMessage {
   viewport?: Viewport | null;
 }
 /**
- * Host to Plot browser: every plot of the analyst's catalogues as one set (browser), and the view the analyst left it in (browser_state), the first time; or, with message alone, what became of what the analyst asked (tags left out, and why), leaving what is shown (BRW-02, BRW-21); or, with sketch alone, the tracks of the plot it asked for (BRW-07); browser_focus, whether Focus is on (VS Code, BRW-37).
+ * Host to Plot browser: every plot of the analyst's catalogues as one set (browser), and the view the analyst left it in (browser_state), the first time; or, with message alone, what became of what the analyst asked (tags left out, and why), leaving what is shown (BRW-02, BRW-21); or, with sketch alone, the tracks of the plot it asked for (BRW-07); browser_focus, whether Focus is on (VS Code, BRW-37); set_run, how far a run across a set of plots has got (BRW-27).
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
  * via the `definition` "ShowPlotsMessage".
@@ -5589,6 +5645,10 @@ export interface ShowPlotsMessage {
   browser_state?: BrowserState | null;
   kind: "show_plots";
   message?: string | null;
+  /**
+   * How far a run of a tool across a set of plots has got (BRW-27).
+   */
+  set_run?: SetRunProgress | null;
   /**
    * A plot's tracks, simplified, for the Plot browser's map (BRW-07).
    */
@@ -6538,7 +6598,7 @@ export interface TaggedPlot {
 export interface TagsAskedMessage {
   kind: "tags_asked";
   /**
-   * Plots, each by its store and item (tags_asked).
+   * Plots, each by its store and item (tags_asked, set_run_asked).
    */
   plots: PlotInStore[];
   /**

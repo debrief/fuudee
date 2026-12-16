@@ -11,7 +11,7 @@
  * workspace's state, never in a catalogue, and given back when the tab opens again (BRW-16).
  */
 import * as vscode from "vscode";
-import type { BrowserState, BrowserView, MessageOf, PlotInStore, PlotSketch } from "@debrief/schemas";
+import type { BrowserState, BrowserView, MessageOf, PlotInStore, PlotSketch, SetRunProgress } from "@debrief/schemas";
 import { checkMessage } from "../messages.js";
 import { receiveBrowser } from "../../webview/dispatch.js";
 import { startup } from "../startup.js";
@@ -35,6 +35,10 @@ export interface BrowserActions {
   wanted(): void;
   /** A plot's tracks, simplified, read from its plot file, for the map (BRW-07). */
   sketch(plot: PlotInStore): Promise<PlotSketch>;
+  /** Run a tool across these plots (BRW-26, flows/crossplot.ts): what to say when it is over. */
+  runOnSet(plots: PlotInStore[]): Promise<string | undefined>;
+  /** Cancel the run across a set (BRW-27). */
+  cancelRun(): void;
 }
 
 /**
@@ -132,6 +136,11 @@ export class PlotBrowserPanel {
     this.post({ kind: "show_plots", browser: view });
   }
 
+  /** How far a run across a set has got (BRW-27). */
+  running(progress: SetRunProgress): void {
+    this.post({ kind: "show_plots", set_run: progress });
+  }
+
   /** Say what became of what the analyst asked, leaving what is shown. */
   say(message: string): void {
     this.post({ kind: "show_plots", message });
@@ -162,6 +171,11 @@ export class PlotBrowserPanel {
       sketch: async (plot) => this.post({ kind: "show_plots", sketch: await this.actions.sketch(plot) }),
       renameTag: async (tag, to) => this.say(await this.actions.renameTag(tag, to)),
       focus: () => this.toggleFocus(),
+      runOnSet: async (plots) => {
+        const said = await this.actions.runOnSet(plots);
+        if (said) this.say(said);
+      },
+      cancelRun: () => this.actions.cancelRun(),
     },
     checkMessage,
     (panel) => this.log(`webview_message_refused panel=${panel}`),

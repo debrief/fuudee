@@ -73,7 +73,7 @@ import { fillCatalogues } from "./cataloguelist.js";
 import { bearingsEvents, browserEvents, coverageEvents, receiveAnnotation, receiveBrowser, receiveBearings, receiveCoverage, receiveForm, receiveMap, receiveResults, receiveTime, receiveTimeline, receiveTote, timeEvents, timelineEvents, toteEvents } from "../webview/dispatch.js";
 import { checkMessage } from "./messagecheck.js";
 import { undoRedo } from "../src/views/historyrows.js";
-import type { BrowserState, ListedStep, PlotInStore, TagsReply } from "@debrief/schemas";
+import type { BrowserState, CrossPlotResult, CrossPlotRun, ListedStep, PlotInStore, TagsReply } from "@debrief/schemas";
 import { ToolsModel, type ToolsRow, type Unavailable } from "../webview/panels/tools.js";
 import { HistoryModel, NEEDS_SERVICE } from "../webview/panels/history.js";
 import { fillTools } from "./toolslist.js";
@@ -90,7 +90,8 @@ import { registerArrayOffset } from "../webview/panels/flows/arrayoffset.js";
 import { registerTime } from "../webview/panels/flows/time.js";
 import { PlotBrowserControl } from "../webview/browsercontrol.js";
 import { sketchOf } from "../webview/browserlogic.js";
-import { browserView, DEMO_NOTE, favouritePlot, registerBrowser, renameTag, tagPlots, type BrowserHost, type Favourite } from "../webview/panels/flows/browser.js";
+import { browserView, DEMO_NOTE, favouritePlot, registerBrowser, renameTag, tagPlots, type Favourite } from "../webview/panels/flows/browser.js";
+import { cancelSetRun, runOnSet, type CrossPlotHost } from "../webview/panels/flows/crossplot.js";
 import { collate as collateFlow, registerCollation, sayReviewFlags, type CollationHost } from "../webview/panels/flows/collation.js";
 import { importPlot, registerImportPlot, type ImportHost, type ImportOptions, type ImportReport } from "../webview/panels/flows/importplot.js";
 import { importNarrative, registerNarrativeImport, type NarrativeHost, type RememberedAnswers } from "../webview/panels/flows/narrative.js";
@@ -398,6 +399,8 @@ let offered: string[] = [];
 /** Why Python, and with it the tools and history, could not start. */
 let pythonProblem: string | undefined;
 let formTool: ToolDeclaration | undefined;
+/** The form is open for a set of plots (BRW-26): what the tool acts on, and where its values go. */
+let formSet: { actingOn: string; resolve: (values: ParameterValue[] | undefined) => void } | undefined;
 let colleagueDuringNextRun = false;
 
 /** The plot's features, without its whole-plot feature (the plot's own details and view). */
@@ -644,6 +647,13 @@ const fromForm = receiveForm(
     cancel: () => closeForm(),
     run: (toolName, parameters) => {
       if (!formTool || toolName !== formTool.name) return;
+      if (formSet) {
+        // For a set of plots: the values go back to the run, which goes on from the browser (BRW-26).
+        const set = formSet;
+        formSet = undefined;
+        set.resolve(parameters);
+        return closeForm();
+      }
       post(form, { kind: "form_busy", message: "Running…" });
       void runTool(formTool, parameters)
         .catch((error: Error) => `${formTool?.title ?? "The tool"} could not run here: ${error.message}`)
@@ -662,6 +672,8 @@ const fromResults = receiveResults(
       ready.add("results");
       pendingResults?.();
     },
+    // A row of a cross-plot result opens its plot (CAP-30).
+    open: (plot) => void openPlot(plot.item),
   },
   checkMessage,
   refused,
@@ -708,6 +720,8 @@ function closeSide(): void {
     showPlot();
   }
   if (fixesShown) showFixesOnMap(undefined); // what the panel had ringed or previewed on the map goes with it
+  formSet?.resolve(undefined);
+  formSet = undefined;
   formTool = undefined;
   form = undefined;
   results = undefined;
@@ -720,7 +734,9 @@ function closeSide(): void {
   $("side-frame").hidden = true;
 }
 
-function openForm(tool: ToolDeclaration): void {
+function openForm(tool: ToolDeclaration, set?: typeof formSet): void {
+  formSet?.resolve(undefined);
+  formSet = set;
   if (!form) {
     const shown = frame("form");
     showSide("Tool", shown);
@@ -730,6 +746,7 @@ function openForm(tool: ToolDeclaration): void {
   sendForm();
 }
 function sendForm(): void {
+  if (formTool && formSet) return post(form, { kind: "show_form", tool: formTool, selected_names: [formSet.actingOn] });
   if (!formTool || !opened) return;
   const range = time?.range;
   const current = time?.current;
@@ -751,6 +768,14 @@ function showResults(tool: ToolDeclaration, result: ToolResult): void {
   showSide("Results", shown);
   results = shown;
   pendingResults = () => post(results, { kind: "show_results", tool, result_title: tool.title, result });
+}
+
+/** A tool's results gathered across a set of plots, in the side panel (CAP-26, CAP-30). */
+function showCrossPlot(result: CrossPlotResult): void {
+  const shown = frame("results");
+  showSide("Results", shown);
+  results = shown;
+  pendingResults = () => post(results, { kind: "show_cross_plot", cross_plot: result });
 }
 
 // --- The shared flows' host (PAR-09): the playground's dialog, toasts, files and Python ----------
@@ -3286,7 +3311,7 @@ const coverageTimes: number[] = [];
 let browserFavourites: Favourite[] = [];
 /** The analyst's view of the browser (filters, sort): kept while the tab is open. */
 let browserState: BrowserState = {};
-const browserHost: BrowserHost = {
+const browserHost: CrossPlotHost = {
   ...flowHost,
   catalogues: () => ({
     catalogues: catalogue ? [{ store: "play", id: catalogue.id, title: catalogue.title, location: "In your browser", readOnly: false, plots: catalogue.plots }] : [],
@@ -3316,6 +3341,22 @@ const browserHost: BrowserHost = {
     showPanel("panel-browser");
   },
   browserNote: () => DEMO_NOTE,
+  // Running a tool across a set of plots, in Python as the service would (BRW-26, BRW-27).
+  tools: () => tools,
+  toolsForSet: (kinds) => pythonJson<string[]>("offered", JSON.stringify(kinds), true),
+  askParameters: (tool, actingOn) => new Promise((resolve) => openForm(tool, { actingOn, resolve })),
+  runOnPlot: async (tool, plot, trackNames, parameters) => {
+    const reply = await pythonJson<{ run?: CrossPlotRun; error?: string }>("run_on_plot", JSON.stringify({ ...plot, tool, track_names: trackNames, parameters }));
+    if (!reply.run) throw new Error(reply.error);
+    return reply.run;
+  },
+  gatherRuns: async (tool, trackNames, parameters, runs, started) => {
+    const reply = await pythonJson<{ result?: CrossPlotResult; error?: string }>("gather_runs", JSON.stringify({ tool, track_names: trackNames, parameters, runs, started }));
+    if (!reply.result) throw new Error(reply.error);
+    return reply.result;
+  },
+  setRunProgress: (progress) => browserControl.running(progress),
+  showCrossPlot: (result) => showCrossPlot(result),
 };
 // The browser's messages, checked and handled by the shared receiver (webview/dispatch.ts, PAR-13).
 const sayBrowsed = (said: string | undefined) => void (said && browserControl.say(said));
@@ -3330,6 +3371,8 @@ const fromBrowser = receiveBrowser(
     renameTag: (tag, to) => void renameTag(browserHost, tag, to).then(sayBrowsed),
     // Focus is VS Code's (BRW-37): the playground's browser offers no Focus button.
     focus: () => undefined,
+    runOnSet: (plots) => void runOnSet(browserHost, plots).then(sayBrowsed),
+    cancelRun: () => cancelSetRun(browserHost),
   },
   checkMessage,
   refused,

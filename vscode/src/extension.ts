@@ -24,7 +24,8 @@ import { AnnotationPanel } from "./panels/annotation.js";
 import { FormPanel } from "./panels/form.js";
 import { MapPanel } from "./panels/map.js";
 import { OPEN_AT_START, PlotBrowserPanel } from "./panels/browser.js";
-import { browserView, favouritePlot, registerBrowser, renameTag, tagPlots, type BrowserHost } from "../webview/panels/flows/browser.js";
+import { browserView, favouritePlot, registerBrowser, renameTag, tagPlots } from "../webview/panels/flows/browser.js";
+import { cancelSetRun, runOnSet, type CrossPlotHost } from "../webview/panels/flows/crossplot.js";
 import { sketchOf } from "../webview/browserlogic.js";
 import { ResultsPanel } from "./panels/results.js";
 import { TIME_VIEW, TimeView } from "./panels/timeview.js";
@@ -503,7 +504,8 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
     registerView(BEARINGS_VIEW, bearingsHost),
     vscode.window.registerWebviewPanelSerializer(BEARINGS_WINDOW, bearingsHost),
   );
-  const results = new ResultsPanel(context.extensionUri);
+  // A row of a cross-plot result opens its plot (CAP-30), as the Plot browser does.
+  const results = new ResultsPanel(context.extensionUri, (plot) => vscode.commands.executeCommand("debrief.openPlot", plot.store, plot.item));
 
   // --- The tool service -----------------------------------------------------------
   let service: ToolService | undefined;
@@ -2234,7 +2236,19 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
     }
   };
   const openNow = () => (session.current ? { store: session.current.store.id, item: session.current.item.id } : undefined);
-  const browserHost: BrowserHost = {
+  // A tool's form for a set of plots (BRW-26): its values go back to the run, which goes on from the browser.
+  let setParameters: ((values: ParameterValue[] | undefined) => void) | undefined;
+  const setForm = new FormPanel(
+    context.extensionUri,
+    async (_tool, values) => {
+      const resolve = setParameters;
+      setParameters = undefined;
+      resolve?.(values);
+      return undefined;
+    },
+    log,
+  );
+  const browserHost: CrossPlotHost = {
     ...flowHost,
     catalogues: () => catalogues.read(),
     favourites: readFavourites,
@@ -2245,6 +2259,23 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
       if (browser.isOpen) browser.update(browserView(catalogues.read(), readFavourites(), openNow()));
     },
     showBrowser: (filters) => browser.reveal(filters),
+    // Running a tool across a set of plots (BRW-26, BRW-27; flows/crossplot.ts).
+    tools: () => listing?.tools ?? [],
+    toolsForSet: (kinds) => service!.toolsForSelection(kinds, true),
+    askParameters: (tool, actingOn) =>
+      new Promise((resolve) => {
+        setParameters?.(undefined);
+        setParameters = resolve;
+        setForm.show(tool, [actingOn]);
+      }),
+    runOnPlot: (tool, plot, trackNames, parameters) => service!.runOnPlot({ ...plot, tool, track_names: trackNames, parameters }),
+    gatherRuns: (tool, trackNames, parameters, runs, started) => service!.gatherRuns({ tool, track_names: trackNames, parameters, runs, agent, started }),
+    setRunProgress: (progress) => browser.running(progress),
+    showCrossPlot: (result) => {
+      // Focus hid the rest of the window: leave it, so the result can be seen (BRW-38).
+      if (browser.focused) void browser.toggleFocus().then(() => results.showCrossPlot(result));
+      else results.showCrossPlot(result);
+    },
   };
   const browser = new PlotBrowserPanel(
     context.extensionUri,
@@ -2254,6 +2285,8 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
       tags: (plots, add, remove) => tagPlots(browserHost, plots, add, remove),
       renameTag: (tag, to) => renameTag(browserHost, tag, to),
       favourite: (plot, on) => favouritePlot(browserHost, plot, on),
+      runOnSet: (plots) => runOnSet(browserHost, plots),
+      cancelRun: () => cancelSetRun(browserHost),
       wanted: () => void browserHost.refreshBrowser(),
       // Read straight from the plot file, unchecked: a sketch needs only the tracks' positions (BRW-07).
       sketch: async (plot) => {

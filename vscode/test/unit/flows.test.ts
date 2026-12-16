@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import type { DebriefFeatureCollection, ToolDeclaration, ToolResult } from "@debrief/schemas";
-import { Refusal, type Done, type FlowHost, type ManyQuestion, type OpenSpec, type PickedFile, type PlotRef, type Question, type RememberQuestion, type SaveSpec, type SaveTarget, type Severity, type TextQuestion } from "../../webview/panels/flows/host.js";
+import { Refusal, type Choice, type Done, type FlowHost, type ManyQuestion, type OpenSpec, type PickedFile, type PlotRef, type Question, type RememberQuestion, type SaveSpec, type SaveTarget, type Severity, type TextQuestion } from "../../webview/panels/flows/host.js";
 import { COMBINE, NO_SERVICE, OPEN_NEW, runTool, SAVE_ANYWAY, SAVE_NEW, type ToolCall, type ToolRunHost } from "../../webview/panels/flows/runtool.js";
 import { move, NOTHING_TO_REDO, NOTHING_TO_UNDO, type MoveHost } from "../../webview/panels/flows/move.js";
 import { NOT_OFFERED, operationContext, operationsFor, runOperation, type OperationHost, type OperationState } from "../../webview/panels/flows/operation.js";
@@ -24,9 +24,10 @@ import { describeTimes } from "../../src/format.js";
 import type { SensorPreview } from "../../src/sensorimport.js";
 import { PRESETS } from "../../webview/exportlogic.js";
 import { READ_ONLY } from "../../src/figures.js";
-import type { TagsReply } from "@debrief/schemas";
+import type { CrossPlotResult, CrossPlotRun, SetRunProgress, TagsReply } from "@debrief/schemas";
 import type { CatalogueEntry } from "../../webview/panels/catalogues.js";
 import { browserView, favouritePlot, registerBrowser, renameTag, tagPlots, type BrowserHost, type Favourite } from "../../webview/panels/flows/browser.js";
+import { cancelSetRun, describeSetRun, runOnSet, sharedTracks, type CrossPlotHost } from "../../webview/panels/flows/crossplot.js";
 
 // --- A recording fake host --------------------------------------------------------------------------
 
@@ -989,5 +990,127 @@ describe("the Plot browser (shared flows)", () => {
     (commands.get("debrief.browsePlots") as () => void)();
     (commands.get("debrief.browseCatalogue") as (target: unknown) => void)({ kind: "catalogue", catalogue: READ.catalogues[0] });
     expect(r.opened).toEqual([["browser", undefined], ["browser", { stores: ["trial"] }]]);
+  });
+});
+
+// --- Running a tool across a set of plots ----------------------------------------------------------
+
+const SET_READ = {
+  catalogues: [
+    {
+      store: "trial",
+      id: "trial-k",
+      title: "Trial K",
+      location: "/data/trial",
+      readOnly: false,
+      plots: [
+        { id: "run-1", title: "Run 1", tracks: [], platforms: ["NELSON", "BLUE", "RED"] },
+        { id: "run-2", title: "Run 2", tracks: [], platforms: ["blue", "Nelson"] },
+        { id: "run-3", title: "Run 3", tracks: [], platforms: ["NELSON", "BLUE"] },
+      ],
+    },
+  ],
+};
+const SUMMARY = { name: "core.track_summary", title: "Track summary", explanation: "Each track's figures.", applies_to: ["track"], parameters: [], outputs: ["non_spatial"] } as unknown as ToolDeclaration;
+const RINGS = { name: "core.range_rings", title: "Range rings", explanation: "", applies_to: ["track"], parameters: [{ name: "rings" }], outputs: ["new_features"] } as unknown as ToolDeclaration;
+const SET = [
+  { store: "trial", item: "run-1" },
+  { store: "trial", item: "run-2" },
+  { store: "trial", item: "run-3" },
+];
+
+function setHost(r: Recorder, outcomes: Record<string, CrossPlotRun["outcome"]> = {}): CrossPlotHost & { progress: SetRunProgress[]; shown?: CrossPlotResult } {
+  const host: CrossPlotHost & { progress: SetRunProgress[]; shown?: CrossPlotResult } = {
+    ...browserHost(r),
+    catalogues: () => SET_READ,
+    progress: [],
+    tools: () => [SUMMARY, RINGS],
+    toolsForSet: async (kinds) => (r.said.push({ call: ["toolsForSet", kinds] }), ["core.track_summary"]),
+    askParameters: async (tool, actingOn) => (r.said.push({ call: ["askParameters", tool.name, actingOn] }), []),
+    runOnPlot: async (tool, plot, names, parameters) => {
+      r.said.push({ call: ["runOnPlot", tool, plot.item, names, parameters] });
+      if (plot.item === "run-1" && outcomes.cancelAfterFirst) cancelSetRun(host);
+      const outcome = outcomes[plot.item] ?? "contributed";
+      return { ...plot, title: plot.item, outcome };
+    },
+    gatherRuns: async (tool, names, _parameters, runs, started) => {
+      r.said.push({ call: ["gatherRuns", tool, names, runs.map((x) => [x.item, x.outcome])] });
+      expect(started).toMatch(/^\d{4}-\d\d-\d\dT[\d:]+\.\d{3}Z$/);
+      return { tool, tool_title: "Track summary", tool_version: "1.0.0", track_names: names, parameters: [], agent: { kind: "person", name: "analyst" }, started, ended: started, tables: [], plots: runs } as CrossPlotResult;
+    },
+    setRunProgress: (progress) => void host.progress.push(progress),
+    showCrossPlot: (result) => void (host.shown = result),
+  };
+  return host;
+}
+
+describe("running a tool across a set of plots (shared flow, BRW-26, BRW-27)", () => {
+  it("offers the track names every plot holds, ignoring case, as the first plot spells them", () => {
+    expect(sharedTracks(setHost(new Recorder()), SET)).toEqual(["BLUE", "NELSON"]);
+    expect(sharedTracks(setHost(new Recorder()), [SET[0]])).toEqual(["BLUE", "NELSON", "RED"]);
+  });
+
+  it("asks the tracks, then the tool, others shown with why not; runs each plot, showing progress, and shows the gathered result", async () => {
+    const r = new Recorder();
+    r.answers = [["NELSON", "BLUE"], "core.track_summary"];
+    const host = setHost(r, { "run-2": "skipped" });
+    expect(await runOnSet(host, SET)).toBe("Track summary ran on 2 of 3 plots, 1 skipped.");
+    const [tracks, tool] = r.asked as [ManyQuestion, Question];
+    expect(tracks.choices.map((c) => c.label)).toEqual(["BLUE", "NELSON"]);
+    expect(tracks.sequence).toEqual({ name: "Run a tool on 3 plots", step: 1, of: 2 });
+    expect((tool.choices as Choice[]).map((c) => [c.label, c.description])).toEqual([
+      ["Track summary", undefined],
+      ["Range rings", "Changes the plot, so it runs on one plot at a time"],
+    ]);
+    expect(r.calls.map((c) => c[0])).toEqual(["toolsForSet", "runOnPlot", "runOnPlot", "runOnPlot", "gatherRuns"]);
+    expect(r.calls[0]).toEqual(["toolsForSet", ["track", "track"]]);
+    expect(r.calls[1]).toEqual(["runOnPlot", "core.track_summary", "run-1", ["NELSON", "BLUE"], []]);
+    expect(host.progress.map((p) => [p.done, p.of, !!p.finished])).toEqual([
+      [0, 3, false],
+      [1, 3, false],
+      [2, 3, false],
+      [3, 3, true],
+    ]);
+    expect(host.shown?.plots.map((p) => p.outcome)).toEqual(["contributed", "skipped", "contributed"]);
+  });
+
+  it("lists the plots not reached when cancelled, and still gathers those run (CAP-27)", async () => {
+    const r = new Recorder();
+    r.answers = [["NELSON"], "core.track_summary"];
+    const host = setHost(r, { cancelAfterFirst: "contributed" });
+    expect(await runOnSet(host, SET)).toBe("Track summary ran on 1 of 3 plots, 2 not reached.");
+    const gathered = r.calls.at(-1)!;
+    expect(gathered[3]).toEqual([
+      ["run-1", "contributed"],
+      ["run-2", "not_reached"],
+      ["run-3", "not_reached"],
+    ]);
+  });
+
+  it("refuses a tool that changes plots, and stops when the analyst cancels a question", async () => {
+    const r = new Recorder();
+    r.answers = [["NELSON"], "core.range_rings"];
+    expect(await runOnSet(setHost(r), SET)).toBe("Range rings cannot be run on this set: changes the plot, so it runs on one plot at a time.");
+    r.answers = [undefined];
+    expect(await runOnSet(setHost(r), SET)).toBeUndefined();
+    expect(r.calls.filter((c) => c[0] === "runOnPlot")).toEqual([]);
+  });
+
+  it("asks nothing without the service, or when the plots share no track", async () => {
+    const r = new Recorder();
+    r.ready = false;
+    expect(await runOnSet(setHost(r), SET)).toMatch(/tool service/);
+    r.ready = true;
+    const host = { ...setHost(r), catalogues: () => ({ catalogues: [{ ...SET_READ.catalogues[0], plots: [{ id: "run-1", title: "Run 1", tracks: [], platforms: ["RED"] }, { id: "run-2", title: "Run 2", tracks: [], platforms: ["BLUE"] }] }] }) };
+    expect(await runOnSet(host, SET.slice(0, 2))).toBe("These 2 plots share no track name, so no tool can be run on the same tracks in each.");
+    expect(r.asked).toEqual([]);
+  });
+
+  it("says what became of the set in a line", () => {
+    const plots = [
+      { store: "s", item: "a", outcome: "contributed" },
+      { store: "s", item: "b", outcome: "failed" },
+    ] as CrossPlotRun[];
+    expect(describeSetRun({ tool_title: "Track summary", plots } as CrossPlotResult)).toBe("Track summary ran on 1 of 2 plots, 1 failed.");
   });
 });

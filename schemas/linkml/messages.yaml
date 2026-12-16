@@ -18,6 +18,7 @@ imports:
   - figures
   - tma
   - browser
+  - crossplot
 
 description: >-
   Every message the VS Code extension host and its webviews (map, time
@@ -119,6 +120,9 @@ enums:
       sketch_asked: {}
       tag_rename_asked: {}
       focus_asked: {}
+      set_run_asked: {}
+      set_run_cancelled: {}
+      show_cross_plot: {}
 
 slots:
   # The members webview messages carry; each kind's class names its own.
@@ -131,13 +135,21 @@ slots:
     range: BrowserState
     inlined: true
   plots:
-    description: Plots, each by its store and item (tags_asked).
+    description: Plots, each by its store and item (tags_asked, set_run_asked).
     range: PlotInStore
     multivalued: true
     inlined_as_list: true
   plot_in_store:
     description: One plot, by its store and item.
     range: PlotInStore
+    inlined: true
+  set_run:
+    description: How far a run of a tool across a set of plots has got (BRW-27).
+    range: SetRunProgress
+    inlined: true
+  cross_plot:
+    description: A tool's results gathered from a set of plots, with every plot and what became of it (CAP-27, CAP-30).
+    range: CrossPlotResult
     inlined: true
   sketch:
     description: A plot's tracks, simplified, for the Plot browser's map (BRW-07).
@@ -928,8 +940,8 @@ classes:
 
   ShowPlotsMessage:
     is_a: WebviewMessageBase
-    description: "Host to Plot browser: every plot of the analyst's catalogues as one set (browser), and the view the analyst left it in (browser_state), the first time; or, with message alone, what became of what the analyst asked (tags left out, and why), leaving what is shown (BRW-02, BRW-21); or, with sketch alone, the tracks of the plot it asked for (BRW-07); browser_focus, whether Focus is on (VS Code, BRW-37)."
-    slots: [browser, browser_state, message, sketch, browser_focus]
+    description: "Host to Plot browser: every plot of the analyst's catalogues as one set (browser), and the view the analyst left it in (browser_state), the first time; or, with message alone, what became of what the analyst asked (tags left out, and why), leaving what is shown (BRW-02, BRW-21); or, with sketch alone, the tracks of the plot it asked for (BRW-07); browser_focus, whether Focus is on (VS Code, BRW-37); set_run, how far a run across a set of plots has got (BRW-27)."
+    slots: [browser, browser_state, message, sketch, browser_focus, set_run]
     slot_usage:
       kind: {equals_string: show_plots}
 
@@ -943,7 +955,7 @@ classes:
 
   PlotOpenAskedMessage:
     is_a: WebviewMessageBase
-    description: "Plot browser to host: open this plot (plot_in_store) in the plot editor, beside the browser (BRW-09, BRW-36)."
+    description: "Plot browser or results to host: open this plot (plot_in_store) in the plot editor, beside the browser (BRW-09, BRW-36), or from a row of a cross-plot result (CAP-30)."
     slots: [plot_in_store]
     slot_usage:
       kind: {equals_string: plot_open_asked}
@@ -981,6 +993,28 @@ classes:
     slot_usage:
       kind: {equals_string: tag_rename_asked}
       tag_name: {required: true}
+
+  SetRunAskedMessage:
+    is_a: WebviewMessageBase
+    description: "Plot browser to host: run a tool across these plots (plots), the analyst choosing the tracks and the tool next (BRW-26). The host answers with show_plots carrying set_run as each plot is done, and the result in the results panel (BRW-27)."
+    slots: [plots]
+    slot_usage:
+      kind: {equals_string: set_run_asked}
+      plots: {required: true}
+
+  SetRunCancelledMessage:
+    is_a: WebviewMessageBase
+    description: "Plot browser to host: cancel the run across a set of plots; the plots not yet run are listed as not reached (BRW-27, CAP-27)."
+    slot_usage:
+      kind: {equals_string: set_run_cancelled}
+
+  ShowCrossPlotMessage:
+    is_a: WebviewMessageBase
+    description: "Host to results: a tool's results gathered from a set of plots (cross_plot), each row naming its plot, which the analyst can open (CAP-30)."
+    slots: [cross_plot]
+    slot_usage:
+      kind: {equals_string: show_cross_plot}
+      cross_plot: {required: true}
 
   FocusAskedMessage:
     is_a: WebviewMessageBase

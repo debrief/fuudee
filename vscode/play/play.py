@@ -65,7 +65,7 @@ from debrief_stac import tags as plot_tags
 from debrief_stac.catalogue import review_flags
 from debrief_stac.fixes import describe_largest
 from debrief_stac.tote import tote as tote_at
-from debrief_tools import Registry
+from debrief_tools import Registry, across
 from debrief_tools.entries import history_steps, offered_tools, unavailable_tools
 from debrief_tools.entries import move as steps_move
 from debrief_tools.run import ToolRunConflict, ToolRunError, ToolRunNewerSchema, run_tool
@@ -114,10 +114,16 @@ def tools() -> str:
     )
 
 
-def offered(kinds_json: str) -> str:
-    """The tools offered for a selection of these kinds: debrief/tools_for_selection's (PAR-15)."""
+def offered(kinds_json: str, set_of_plots: bool = False) -> str:
+    """The tools offered for a selection of these kinds: debrief/tools_for_selection's (PAR-15);
+    with set_of_plots, only those that can run across a set of plots (CAP-26)."""
     kinds = json.loads(kinds_json)
-    return json.dumps(offered_tools({n: t.declaration for n, t in registry.tools.items()}, kinds))
+    declarations = {
+        n: t.declaration
+        for n, t in registry.tools.items()
+        if not set_of_plots or across.runs_on_sets(t.declaration)
+    }
+    return json.dumps(offered_tools(declarations, kinds))
 
 
 def open_plot(item: str) -> str:
@@ -878,6 +884,44 @@ def rename_tag(request_json: str) -> str:
     return _change_tags(
         holding, lambda held: plot_tags.rename(held, request["tag"], request.get("to"))
     )
+
+
+def run_on_plot(request_json: str) -> str:
+    """A tool run read-only on one plot of a set, on the tracks named, as debrief/run_on_plot
+    runs it (CAP-26): what became of the plot, and its result if it ran. Nothing is written."""
+    request = json.loads(request_json)
+    supplied = {p["name"]: p["value"] for p in request.get("parameters", [])}
+    try:
+        run = across.run_on_plot(
+            registry,
+            _cat(),
+            request["store"],
+            request["item"],
+            request["tool"],
+            request["track_names"],
+            supplied,
+        )
+    except ToolRunError as error:
+        return json.dumps({"error": str(error)})
+    return json.dumps({"run": run.model_dump(mode="json", exclude_none=True)})
+
+
+def gather_runs(request_json: str) -> str:
+    """A set's runs gathered into one result, a Plot column first, every plot listed, as
+    debrief/gather_runs gathers them (CAP-27, CAP-30)."""
+    request = json.loads(request_json)
+    tool = registry.tools.get(request["tool"])
+    if tool is None:
+        return json.dumps({"error": f"There is no tool called {request['tool']}."})
+    result = across.gather(
+        tool.declaration,
+        [models.CrossPlotRun.model_validate(r) for r in request["runs"]],
+        request["track_names"],
+        [models.ParameterValue.model_validate(p) for p in request.get("parameters", [])],
+        YOU,
+        request["started"],
+    )
+    return json.dumps({"result": result.model_dump(mode="json", exclude_none=True)})
 
 
 def _change_tags(plots: list[dict[str, str]], change: Any) -> str:

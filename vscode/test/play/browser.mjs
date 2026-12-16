@@ -4,9 +4,12 @@
 // favourite by its star, then opened from the browser (BRW-09); its map outlines the plots,
 // sketches the tracks of the one under the pointer and, switched on, filters to its view. A set
 // is chosen with Ctrl-click and Select all, saved as a tag (BRW-25, BRW-28), and that tag renamed
-// across the catalogue (BRW-22).
+// across the catalogue (BRW-22). A tool is run on the set, on a track named once for every plot
+// (BRW-26, BRW-27), its gathered result opening in the results panel, a row's plot opened from it
+// (CAP-30).
 import assert from "node:assert/strict";
 import { showPanel } from "./dock.mjs";
+import { choose, form } from "./questions.mjs";
 
 export async function playBrowser(page, shot) {
   const browser = page.locator("#browser");
@@ -90,6 +93,28 @@ export async function playBrowser(page, shot) {
   await browser.locator(".brw-rename-do").click();
   await browser.locator('.brw-filters [data-tag="Gathered"]').waitFor({ timeout: 60000 });
   assert.equal(await browser.locator('.brw-filters [data-tag="Exercise set"]').count(), 0);
+
+  // A tool run on the set (BRW-26, BRW-27): a track named once for every plot, then the tool, the
+  // ones that change a plot shown with why not; each plot run, the result gathered with a Plot column.
+  await row("Serial 1").locator(".brw-c-title").click();
+  await row("Serial 2").locator(".brw-c-title").click({ modifiers: ["Control"] });
+  await page.mouse.move(0, 0);
+  await browser.locator(".brw-details .brw-run-set").click();
+  const tracks = form(page, "Run a tool on 2 plots (1 of 2): Tracks");
+  await tracks.waitFor({ timeout: 60000 });
+  await tracks.getByRole("checkbox").first().check();
+  await tracks.getByRole("button", { name: "OK" }).click();
+  await choose(page, "Track summary");
+  await page.locator(".frame-results").waitFor({ timeout: 60000 });
+  const results = page.frameLocator(".frame-results");
+  await results.locator("th", { hasText: /^Plot$/ }).first().waitFor({ timeout: 60000 });
+  assert.match(await results.locator(".summary").innerText(), /^Track summary ran on \d of 2 plots/);
+  assert.match(await browser.locator(".brw-status").innerText(), /^Track summary ran on \d of 2 plots/);
+  assert.ok(await browser.locator(".brw-run").isHidden(), "the run's progress goes when it finishes");
+  await shot("browser-05-run-on-set");
+  // A row's plot opened from the result (CAP-30).
+  await results.locator("td a.plot-link", { hasText: "Serial 1" }).first().click();
+  await page.waitForFunction(() => document.querySelector("#plots")?.value === "serial-1", undefined, { timeout: 60000 });
 }
 
 export const plays = [{ name: "browser", start: "arranged", cost: 40, play: ({ page, shot }) => playBrowser(page, shot) }];

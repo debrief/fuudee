@@ -1,6 +1,6 @@
 # Plot browser
 
-How an analyst finds plots across their catalogues, tags them, marks favourites and opens one: one list of every plot, filtered and sorted, with each plot's period as a bar on one time axis. The requirements are in `docs/plot-browser-srd.md` (BRW-01 to BRW-42); the design is `docs/notes/plot-browser.md`. This page covers the list, the map, the filters, the details, tagging, favourites, sets of plots and Focus. Running a tool on a set waits for cross-plot analysis (CAP-26).
+How an analyst finds plots across their catalogues, tags them, marks favourites and opens one: one list of every plot, filtered and sorted, with each plot's period as a bar on one time axis. The requirements are in `docs/plot-browser-srd.md` (BRW-01 to BRW-42); the design is `docs/notes/plot-browser.md`. This page covers the list, the map, the filters, the details, tagging, favourites, sets of plots, running a tool on a set and Focus. How a run across plots works is in `docs/notes/cross-plot-runs.md`.
 
 ## Requirements cited
 
@@ -15,6 +15,8 @@ How an analyst finds plots across their catalogues, tags them, marks favourites 
 | BRW-17 to BRW-21, BRW-41, BRW-42 | Tags in the plot's STAC item, not a revision, ignoring case; a read-only catalogue's plots left out, saying why. |
 | BRW-22 | A tag renamed or removed across every writable catalogue, first saying how many plots it changes. |
 | BRW-25, BRW-28 | Plots selected by hand or all those shown; a set saved as a tag. |
+| BRW-26, BRW-27, BRW-38 | A tool run on a set: only tools that fit every plot offered, the others with why; progress and Cancel; the result in the results panel, Focus left so it can be seen. |
+| CAP-26, CAP-27, CAP-30 | One gathered result, every plot listed with what became of it, each row opening its plot. |
 | BRW-37 | Focus in VS Code: the browser takes the window, and gives it back. |
 | BRW-23, BRW-24 | Favourites in the analyst's own settings; those whose plot is gone counted. |
 | BRW-32 | In the web demo, tags and favourites last only for the tab, and the browser says so. |
@@ -33,8 +35,9 @@ How an analyst finds plots across their catalogues, tags them, marks favourites 
 9. **Opening.** Double-click, Enter or **Open plot**. In VS Code the plot opens in the plot editor beside the browser; the browser stays open and marks the plot *Open*.
 10. **Sets.** Click selects a plot; Ctrl-click (Cmd-click on macOS) adds one or takes it away; Shift-click selects every plot from the last one chosen. From the keyboard, Shift with the arrow keys extends the selection, Ctrl+A selects every plot shown and Escape keeps only the current one. **Select all N**, beside the count, takes every plot the filters match. With more than one selected, the details are the set's: how many, the tags its plots hold (*Odd, 3 of 6*), each removable from all of them, and **Save set as tag**, which gives every plot of the set the tag typed, so the set is gathered again by choosing that tag. Plots in read-only catalogues are left out, said before and after.
 11. **Renaming a tag.** ✎ beside a tag in the filter panel opens a field with its name. **Rename on N plots** and **Remove from N plots** say how many plots change, and how many in read-only catalogues keep the tag; Enter renames, Escape leaves it. Renamed to a tag a plot holds already, the two become one. A filter on the old name follows it to the new one. It is one change to each plot's item, not a step in any plot's history.
-12. **Focus** (VS Code). The browser's editor group is maximised and the Side Bar and Panel hidden; **Leave focus** shows Debrief's Side Bar and the Panel again. No setting is changed and the Activity Bar stays. VS Code does not tell Debrief whether the Side Bar or Panel was showing before, so leaving Focus shows both.
-13. **What is kept.** Filters (the map's area among them), sort, and the filter panel's and map's folding are kept for the workspace in VS Code and while the tab is open in the playground; never in a catalogue.
+12. **Running a tool on a set.** **Run tool on set…** in the set's details asks two things. First the tracks, by name, from those every plot of the set holds (ignoring case): the tool works on the tracks of those names in each plot. Then the tool: those that fit the tracks come first, and the rest are listed with why not (*Changes the plot, so it runs on one plot at a time*). A tool with parameters opens its form, saying what it acts on. Each plot is then run as it is now, one after another, and nothing is written to any of them. The toolbar shows *Track summary: 12 of 40 plots…* with **Cancel**; the plot running finishes, and the rest are listed as not reached. The results panel shows one table for each table the tool gives, a **Plot** column first, each plot's title a link that opens it, then every plot of the set with what became of it (ran, skipped, failed, not reached) and why. A plot missing one of the tracks is skipped. A plot whose table does not match the others is failed. A gathered result is always a table, even from a tool that draws a graph. In VS Code, a run started under Focus leaves Focus so the result can be seen. Saving the result into a catalogue comes later (CAP-26).
+13. **Focus** (VS Code). The browser's editor group is maximised and the Side Bar and Panel hidden; **Leave focus** shows Debrief's Side Bar and the Panel again. No setting is changed and the Activity Bar stays. VS Code does not tell Debrief whether the Side Bar or Panel was showing before, so leaving Focus shows both.
+14. **What is kept.** Filters (the map's area among them), sort, and the filter panel's and map's folding are kept for the workspace in VS Code and while the tab is open in the playground; never in a catalogue.
 
 ```mermaid
 sequenceDiagram
@@ -57,8 +60,19 @@ sequenceDiagram
   H->>S: debrief/rename_tag (every writable catalogue)
   S-->>H: changed, left out with why
   H-->>B: show_plots (the plots, what to say)
+  A->>B: Run tool on set…
+  B->>H: set_run_asked (plots)
+  H->>A: the tracks, then the tool (and its form)
+  loop each plot, until Cancel (set_run_cancelled)
+    H->>S: debrief/run_on_plot (read-only)
+    S-->>H: contributed, skipped or failed, with why
+    H-->>B: show_plots (set_run: 12 of 40 plots)
+  end
+  H->>S: debrief/gather_runs
+  S-->>H: one table, a Plot column first; every plot listed
+  H->>H: results panel (show_cross_plot); a row opens its plot
 ```
 
 ## Reference implementation
 
-`vscode/webview/browsercontrol.ts` (the component), `vscode/webview/browsermap.ts` (the map), `vscode/webview/browserlogic.ts` (filtering, sorting, the axis, the area, thinning a sketch), `vscode/webview/panels/flows/browser.ts` (commands, tagging and favourites, for both hosts), `vscode/src/panels/browser.ts` (the VS Code tab), and `debrief/set_tags` and `debrief/rename_tag` in `debrief-tools`.
+`vscode/webview/browsercontrol.ts` (the component), `vscode/webview/browsermap.ts` (the map), `vscode/webview/browserlogic.ts` (filtering, sorting, the axis, the area, thinning a sketch), `vscode/webview/panels/flows/browser.ts` (commands, tagging and favourites, for both hosts), `vscode/webview/panels/flows/crossplot.ts` (running a tool on a set, for both hosts), `vscode/webview/results.tsx` (the gathered result), `vscode/src/panels/browser.ts` (the VS Code tab), and `debrief/set_tags`, `debrief/rename_tag`, `debrief/run_on_plot` and `debrief/gather_runs` in `debrief-tools`.

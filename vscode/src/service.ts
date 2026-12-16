@@ -330,8 +330,9 @@ export class ToolService {
     };
   }
 
-  async toolsForSelection(kinds: string[]): Promise<string[]> {
-    return (await this.call("debrief/tools_for_selection", { kinds })).tools;
+  /** The tools on offer for a selection of these kinds; with setOfPlots, only those that can run across a set of plots. */
+  async toolsForSelection(kinds: string[], setOfPlots = false): Promise<string[]> {
+    return (await this.call("debrief/tools_for_selection", { kinds, ...(setOfPlots && { set_of_plots: true }) })).tools;
   }
 
   async callTool(
