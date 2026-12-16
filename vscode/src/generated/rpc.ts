@@ -66,6 +66,8 @@ import type {
   ResolveAmbiguityParams,
   ReviewFlagsReply,
   RunOnPlotParams,
+  SaveResultParams,
+  SaveResultReply,
   SensorImportReply,
   SensorPreview,
   SensorsParams,
@@ -109,6 +111,7 @@ export interface RpcMethods {
   "debrief/tools_for_selection": { params: ToolsForSelectionParams; reply: ToolsForSelectionReply };
   "debrief/run_on_plot": { params: RunOnPlotParams; reply: CrossPlotRun };
   "debrief/gather_runs": { params: GatherRunsParams; reply: CrossPlotResult };
+  "debrief/save_result": { params: SaveResultParams; reply: SaveResultReply };
   "debrief/stores": { params: NoParams; reply: StoresReply };
   "debrief/create_catalogue": { params: CreateCatalogueParams; reply: CreateCatalogueReply };
   "debrief/set_tags": { params: SetTagsParams; reply: TagsReply };

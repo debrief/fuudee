@@ -81,6 +81,7 @@
 .brw-sub { font-size: 11px; color: var(--vscode-descriptionForeground); overflow: hidden; text-overflow: ellipsis; }
 .brw-selected .brw-sub, .brw-selected .brw-quiet { color: inherit; opacity: .85; }
 .brw-open-mark { font-weight: normal; font-size: 11px; padding: 0 4px; border: 1px solid currentColor; border-radius: 2px; }
+.brw-result-mark { font-weight: normal; font-size: 11px; padding: 0 4px; border: 1px dashed currentColor; border-radius: 2px; }
 .brw-c-fav { padding: 0; text-align: center; text-overflow: clip; }
 .brw-star { background: transparent !important; border: none !important; padding: 0 !important; font-size: 15px; color: var(--vscode-foreground) !important; }
 .brw-star[aria-pressed="true"] { color: var(--vscode-charts-yellow, var(--vscode-foreground)) !important; }

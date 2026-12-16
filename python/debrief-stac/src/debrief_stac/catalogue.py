@@ -38,6 +38,7 @@ from debrief_schemas import (
     SCHEMA_VERSION,
     DebriefFeatureCollection,
     DocumentKind,
+    DocumentValidationError,
     dump_document,
     load_document,
     models,
@@ -78,6 +79,7 @@ STAC_VERSION = "1.1.0"
 CATALOGUE_FILE = "catalog.json"
 PLOT_ASSET = "plot"
 PLOT_FILE = "plot.geojson"
+RESULT_ASSET = "result"
 # Retired (decision 12 Oct): colours and hiding are content now. A plot that
 # still has one is migrated on opening (see migrate_presentation).
 LEGACY_PRESENTATION_FILE = "presentation.json"
@@ -271,8 +273,10 @@ class Catalogue:
     def _item_path(item_id: str) -> str:
         return f"{item_id}/{item_id}.json"
 
-    def item_ids(self) -> list[str]:
-        """Items found by walking the catalogue, never from its child links (SUB-23)."""
+    def item_ids(self, kinds: Iterable[str] = ("plot", "result")) -> list[str]:
+        """Items found by walking the catalogue, never from its child links (SUB-23): every
+        item, or only those of these kinds (an item naming no kind is a plot, CAP-26)."""
+        wanted = set(kinds)
         found = []
         for folder in self.store.subfolders(""):
             path = self._item_path(folder)
@@ -280,9 +284,17 @@ class Catalogue:
                 continue
             raw = json.loads(self.store.read_text(path))
             parents = [link for link in raw.get("links", []) if link.get("rel") == "parent"]
-            if any(link.get("href") == f"../{CATALOGUE_FILE}" for link in parents):
+            if not any(link.get("href") == f"../{CATALOGUE_FILE}" for link in parents):
+                continue
+            properties = raw.get("properties")
+            kind = properties.get("debrief:item_kind") if isinstance(properties, dict) else None
+            if (kind or "plot") in wanted:
                 found.append(folder)
         return found
+
+    def plot_ids(self) -> list[str]:
+        """The plots, found by walking the catalogue: every item but saved results (CAP-26)."""
+        return self.item_ids(("plot",))
 
     def read_item(self, item_id: str) -> models.StacItem:
         _check_item_id(item_id)
@@ -291,7 +303,8 @@ class Catalogue:
         return load_document(DocumentKind.STAC_ITEM, self.store.read_text(self._item_path(item_id)))
 
     def summaries(self) -> Iterator[ItemSummary]:
-        for item_id in self.item_ids():
+        """Each plot's title and extent."""
+        for item_id in self.plot_ids():
             item = self.read_item(item_id)
             props = item.properties
             start = props.start_datetime or props.datetime
@@ -399,6 +412,97 @@ class Catalogue:
         )
         self._save_catalogue()
         return self.read_item(item_id)
+
+    def save_result(
+        self,
+        result: models.CrossPlotResult,
+        title: str,
+        parents: list[models.ItemRef],
+        extent: Extent,
+        *,
+        allow_newer_schema: bool = False,
+    ) -> models.StacItem:
+        """A tool's results gathered across a set of plots, saved as a catalogue item of its
+        own (CAP-26): its result asset, and its parents, each plot it came from at the
+        revision it ran at, authoritative (SUB-23). Linked to the parents in this catalogue
+        as a hint only; a plot's results are found by walking the catalogues."""
+        if not parents:
+            raise CatalogueError("A result is saved only with the plots it came from.")
+        self._check_schema(allow_newer_schema)
+        taken = set(self.item_ids())
+        stem = re.sub(r"[^a-z0-9]+", "-", title.casefold()).strip("-")[:48] or "result"
+        item_id, n = stem, 2
+        while item_id in taken or self.store.exists(item_id):
+            item_id, n = f"{stem}-{n}", n + 1
+        _check_item_id(item_id)
+        result_file = f"{item_id}.result.json"
+        here = set(self.item_ids(("plot",)))
+        item = models.StacItem(
+            type="Feature",
+            stac_version=STAC_VERSION,
+            id=item_id,
+            properties=models.StacItemProperties(
+                title=title,
+                debrief_schema_version=SCHEMA_VERSION,
+                created=format_utc(int(clock.time() * 1000)),
+                debrief_item_kind="result",
+                debrief_parents=parents,
+            ),
+            links=[
+                models.StacLink(rel="parent", href=f"../{CATALOGUE_FILE}", type="application/json"),
+                models.StacLink(rel="root", href=f"../{CATALOGUE_FILE}", type="application/json"),
+                *(
+                    models.StacLink(
+                        rel="derived_from",
+                        href=f"../{self._item_path(p.item)}",
+                        type="application/json",
+                        title=p.title,
+                    )
+                    for p in parents
+                    if p.catalogue == self.id and p.item in here
+                ),
+            ],
+            assets={
+                RESULT_ASSET: models.StacAsset(
+                    key=RESULT_ASSET,
+                    href=f"./{result_file}",
+                    type="application/json",
+                    roles=["data"],
+                    debrief_asset_kind="result",
+                )
+            },
+        )
+        self._apply_extent(item, extent)
+        saved = models.SavedResult(schema_version=SCHEMA_VERSION, result=result)
+        try:  # both checked before either is written
+            result_text = dump_document(DocumentKind.SAVED_RESULT, saved)
+            item_text = dump_document(DocumentKind.STAC_ITEM, item)
+        except DocumentValidationError as error:
+            raise CatalogueError(f"The result cannot be saved: {error}") from None
+        self.store.write_text_atomic(f"{item_id}/{result_file}", result_text)
+        try:  # exclusive, so two saves cannot take the same id
+            self.store.write_text_exclusive(self._item_path(item_id), item_text)
+        except FileExistsError:
+            raise CatalogueError(f"{item_id!r} already exists in catalogue {self.id!r}") from None
+        self.model.links.append(
+            models.StacLink(
+                rel="child",
+                href=f"./{self._item_path(item_id)}",
+                type="application/json",
+                title=title,
+            )
+        )
+        self._save_catalogue()
+        return self.read_item(item_id)
+
+    def read_result(self, item_id: str) -> models.CrossPlotResult:
+        """A saved result's gathered tables and plots (CAP-26)."""
+        item = self.read_item(item_id)
+        asset = item.assets.get(RESULT_ASSET) if isinstance(item.assets, dict) else None
+        if str(item.properties.debrief_item_kind) != "result" or asset is None:
+            raise CatalogueError(f"{item_id!r} in catalogue {self.id!r} is not a saved result")
+        path = f"{item_id}/{PurePosixPath(asset.href).name}"
+        return load_document(DocumentKind.SAVED_RESULT, self.store.read_text(path)).result
 
     def plot_path(self, item_id: str) -> str:
         return self._asset_path(self.read_item(item_id), PLOT_ASSET)

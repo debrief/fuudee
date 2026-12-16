@@ -6,6 +6,7 @@
  * A tool run across a set of plots (CAP-26) shows its gathered tables, each row's
  * Plot a link that opens that plot (CAP-30), then every plot of the set and what
  * became of it: contributed, skipped, failed or not reached, and why (CAP-27).
+ * **Save to catalogue…** saves it as a catalogue item of its own (CAP-26).
  */
 import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
@@ -95,13 +96,34 @@ const openPlot = (plot: PlotInStore) => host.postMessage({ kind: "plot_open_aske
 const OUTCOMES: Record<CrossPlotRun["outcome"], string> = { contributed: "Ran", skipped: "Skipped", failed: "Failed", not_reached: "Not reached" };
 
 /** A tool's results gathered across a set of plots (CAP-26, CAP-27, CAP-30). */
-function CrossPlot(props: { result: CrossPlotResult; copied?: number; onCopied: (index: number | undefined) => void }) {
-  const { result } = props;
+function CrossPlot(props: { result: CrossPlotResult; saved?: PlotInStore; message?: string; copied?: number; onCopied: (index: number | undefined) => void }) {
+  const { result, saved } = props;
+  // Each showing of the result is drawn afresh (its key), so Saving… ends with the host's answer.
+  const [saving, setSaving] = useState(false);
   return (
     <main>
-      <p className="summary">
-        {describeSetRun(result)} Tracks: {result.track_names.join(", ")}.
-      </p>
+      <div className="heading">
+        <p className="summary">
+          {describeSetRun(result)} Tracks: {result.track_names.join(", ")}.
+        </p>
+        {!saved && (
+          <Action
+            primary
+            disabled={saving}
+            onClick={() => {
+              setSaving(true);
+              host.postMessage({ kind: "result_save_asked" });
+            }}
+          >
+            {saving ? "Saving…" : "Save to catalogue…"}
+          </Action>
+        )}
+      </div>
+      {props.message && (
+        <p className="said" role="status">
+          {props.message}
+        </p>
+      )}
       {result.tables.map((t, index) => (
         <Table key={index} table={t.table} plots={t.plots} copied={props.copied === index} onCopied={(ok) => props.onCopied(ok ? index : undefined)} />
       ))}
@@ -130,13 +152,17 @@ function CrossPlot(props: { result: CrossPlotResult; copied?: number; onCopied: 
           </tbody>
         </table>
       </section>
-      <p className="note">These figures are not saved; copy them if you need them later.</p>
+      <p className="note">
+        {saved
+          ? "A saved result: each plot is named at the revision it ran at, and the plots themselves are unchanged."
+          : "These figures are not saved yet: save them to the catalogue, or copy them, if you need them later."}
+      </p>
     </main>
   );
 }
 
 function Results() {
-  const [state, setState] = useState<{ tool: ToolDeclaration; result: ToolResult } | { crossPlot: CrossPlotResult }>();
+  const [state, setState] = useState<{ tool: ToolDeclaration; result: ToolResult } | { crossPlot: CrossPlotResult; saved?: PlotInStore; message?: string; shown: number }>();
   const [copied, setCopied] = useState<number>();
   useEffect(() => {
     onMessage((message) => {
@@ -144,14 +170,14 @@ function Results() {
         setState({ tool: message.tool, result: message.result });
         setCopied(undefined);
       } else if (message.kind === "show_cross_plot") {
-        setState({ crossPlot: message.cross_plot });
+        setState({ crossPlot: message.cross_plot, saved: message.plot_in_store ?? undefined, message: message.message ?? undefined, shown: Date.now() + Math.random() });
         setCopied(undefined);
       }
     });
     host.postMessage({ kind: "ready" });
   }, []);
   if (!state) return null;
-  if ("crossPlot" in state) return <CrossPlot result={state.crossPlot} copied={copied} onCopied={setCopied} />;
+  if ("crossPlot" in state) return <CrossPlot key={state.shown} result={state.crossPlot} saved={state.saved} message={state.message} copied={copied} onCopied={setCopied} />;
   const saved = describeChanges(state.result);
   return (
     <main>

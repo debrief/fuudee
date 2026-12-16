@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import type { ParameterDeclaration, ToolDeclaration } from "@debrief/schemas";
 import { describeStep, needs } from "../../src/wording.js";
 import { checkMessage } from "../../src/messages.js";
-import { changedSince, historyIn, historyOnDisk, openPlot, plotFile, readCatalogue } from "../../src/catalogue.js";
+import { changedSince, historyIn, historyOnDisk, openPlot, plotFile, readCatalogue, readSavedResult } from "../../src/catalogue.js";
 import { densify } from "@debrief/kernel";
 import { initial } from "../../webview/formdraft.js";
 import { count, describeTimes } from "../../src/format.js";
@@ -117,6 +117,19 @@ describe("reading a catalogue Python wrote", () => {
     expect(opened.plot.features.at(-1)?.properties.kind).toBe("plot");
     expect(timeWindowOf(opened.plot)).toEqual({ start: opened.item.properties.start_datetime, end: opened.item.properties.end_datetime });
     expect(opened.files).toEqual([expect.objectContaining({ kind: "source", title: "demo.rep" })]);
+  });
+  it("reads a saved cross-plot result: listed as a result, its tables from its result asset (CAP-26)", () => {
+    const fixtures = path.join(repo, "schemas/fixtures");
+    const saved = mkdtempSync(path.join(tmpdir(), "debrief-result-"));
+    const id = "track-summary-trial-k";
+    mkdirSync(path.join(saved, id));
+    copyFileSync(path.join(fixtures, "stac_item/valid/result-item.json"), path.join(saved, id, `${id}.json`));
+    copyFileSync(path.join(fixtures, "saved_result/valid/track-summary.json"), path.join(saved, id, `${id}.result.json`));
+    const where = { ...store, location: saved };
+    const item = JSON.parse(readFileSync(path.join(saved, id, `${id}.json`), "utf8"));
+    expect(summariseItem(item).result).toEqual({ parents: item.properties["debrief:parents"].length });
+    expect(readSavedResult(where, id).tool).toBe("core.track_summary");
+    expect(() => readSavedResult(store, "serial-1")).toThrow("serial-1 is not a saved result");
   });
   it("reports a missing catalogue instead of failing", () =>
     expect(readCatalogue({ ...store, location: path.join(work, "nowhere") }).problem).toMatch(/No catalogue found/));

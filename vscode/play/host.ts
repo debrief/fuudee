@@ -91,7 +91,7 @@ import { registerTime } from "../webview/panels/flows/time.js";
 import { PlotBrowserControl } from "../webview/browsercontrol.js";
 import { sketchOf } from "../webview/browserlogic.js";
 import { browserView, DEMO_NOTE, favouritePlot, registerBrowser, renameTag, tagPlots, type Favourite } from "../webview/panels/flows/browser.js";
-import { cancelSetRun, runOnSet, type CrossPlotHost } from "../webview/panels/flows/crossplot.js";
+import { cancelSetRun, isSavedResult, openResult, runOnSet, saveResult as saveResultFlow, type CrossPlotHost } from "../webview/panels/flows/crossplot.js";
 import { collate as collateFlow, registerCollation, sayReviewFlags, type CollationHost } from "../webview/panels/flows/collation.js";
 import { importPlot, registerImportPlot, type ImportHost, type ImportOptions, type ImportReport } from "../webview/panels/flows/importplot.js";
 import { importNarrative, registerNarrativeImport, type NarrativeHost, type RememberedAnswers } from "../webview/panels/flows/narrative.js";
@@ -673,7 +673,9 @@ const fromResults = receiveResults(
       pendingResults?.();
     },
     // A row of a cross-plot result opens its plot (CAP-30).
-    open: (plot) => void openPlot(plot.item),
+    open: (plot) => void openItem(plot.item),
+    // Save to catalogue… goes to the shared flow, as VS Code's does (CAP-26).
+    save: () => void (crossPlotShown && saveResultFlow(browserHost, crossPlotShown)),
   },
   checkMessage,
   refused,
@@ -770,12 +772,22 @@ function showResults(tool: ToolDeclaration, result: ToolResult): void {
   pendingResults = () => post(results, { kind: "show_results", tool, result_title: tool.title, result });
 }
 
-/** A tool's results gathered across a set of plots, in the side panel (CAP-26, CAP-30). */
-function showCrossPlot(result: CrossPlotResult): void {
+/** The cross-plot result the results panel shows, which Save to catalogue… saves. */
+let crossPlotShown: CrossPlotResult | undefined;
+/** A tool's results gathered across a set of plots, in the side panel (CAP-26, CAP-30): where it is saved, if it is, and what to say. */
+function showCrossPlot(result: CrossPlotResult, saved?: PlotInStore, message?: string): void {
   const shown = frame("results");
   showSide("Results", shown);
   results = shown;
-  pendingResults = () => post(results, { kind: "show_cross_plot", cross_plot: result });
+  crossPlotShown = result;
+  pendingResults = () => post(results, { kind: "show_cross_plot", cross_plot: result, ...(saved && { plot_in_store: saved }), ...(message && { message }) });
+}
+/** An item of the catalogue opened: a saved result in the results panel (CAP-26), a plot on the map. */
+async function openItem(item: string): Promise<void> {
+  const plot = { store: "play", item };
+  if (!isSavedResult(browserHost, plot)) return openPlot(item);
+  const problem = await openResult(browserHost, plot);
+  if (problem) toast(problem, "warning");
 }
 
 // --- The shared flows' host (PAR-09): the playground's dialog, toasts, files and Python ----------
@@ -3356,14 +3368,24 @@ const browserHost: CrossPlotHost = {
     return reply.result;
   },
   setRunProgress: (progress) => browserControl.running(progress),
-  showCrossPlot: (result) => showCrossPlot(result),
+  showCrossPlot: (result, saved, message) => showCrossPlot(result, saved, message),
+  saveResult: async (_store, title, result) => {
+    const reply = await pythonJson<{ store?: string; item?: string; title?: string; error?: string }>("save_result", JSON.stringify({ title, result }));
+    if (!reply.item) throw new Error(reply.error);
+    return { store: "play", item: reply.item, title: reply.title ?? title };
+  },
+  readResult: async (plot) => {
+    const reply = await pythonJson<{ result?: CrossPlotResult; error?: string }>("read_result", plot.item);
+    if (!reply.result) throw new Error(reply.error);
+    return reply.result;
+  },
 };
 // The browser's messages, checked and handled by the shared receiver (webview/dispatch.ts, PAR-13).
 const sayBrowsed = (said: string | undefined) => void (said && browserControl.say(said));
 const fromBrowser = receiveBrowser(
   {
     ready: () => undefined,
-    open: (plot) => void openPlot(plot.item),
+    open: (plot) => void openItem(plot.item),
     tags: (plots, add, remove) => void tagPlots(browserHost, plots, add, remove).then(sayBrowsed),
     favourite: (plot, on) => void favouritePlot(browserHost, plot, on).then(sayBrowsed),
     stateChanged: (state) => void (browserState = state),
@@ -3472,7 +3494,7 @@ async function runCatalogueAction(id: string, key?: string): Promise<void> {
   const node = key ? cataloguesModel().nodeOf(key) : undefined;
   switch (id) {
     case "debrief.openPlot":
-      if (node?.kind === "plot") await openPlot(node.plot.id);
+      if (node?.kind === "plot") await openItem(node.plot.id);
       return;
     case "debrief.takeNewData":
     case "debrief.dismissNewData":

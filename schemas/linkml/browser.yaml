@@ -51,6 +51,8 @@ classes:
       tags: {multivalued: true}
       tags_changed: {range: TagsChanged, inlined: true}
       favourite: {range: boolean, description: "One of the analyst's favourites (BRW-23)."}
+      result: {range: boolean, description: "A saved cross-plot result, not a plot: opening it shows its tables (CAP-26)."}
+      parents: {range: integer, description: "A saved result's: how many plots it came from (CAP-26)."}
 
   BrowserView:
     description: Every plot the browser shows, and what it says of them.
@@ -111,6 +113,7 @@ classes:
       tags: {multivalued: true, description: "Only plots holding any of these tags, ignoring case."}
       platforms: {multivalued: true, description: "Only plots with any of these platforms (BRW-12)."}
       favourites_only: {range: boolean}
+      kinds: {range: ItemKindEnum, multivalued: true, description: "Only plots, or only saved results (CAP-26)."}
       period: {range: BrowserPeriod, inlined: true}
       area: {range: BrowserArea, inlined: true, description: "Only plots whose outline meets this area: the map's view while Filter to map view is on (BRW-13)."}
       map_filter: {range: boolean, description: "Filter to map view is on: panning and zooming set the area (BRW-13)."}

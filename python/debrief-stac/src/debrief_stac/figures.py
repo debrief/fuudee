@@ -670,7 +670,7 @@ def _search(
     out = []
     for store, store_title, catalogue in catalogues:
         try:
-            item_ids = catalogue.item_ids()
+            item_ids = catalogue.plot_ids()
         except (OSError, ValueError):
             continue
         for item_id in item_ids:

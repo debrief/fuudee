@@ -270,6 +270,27 @@ classes:
       agent: {range: AgentRef, required: true, inlined: true, description: "Who ran it."}
       started: {range: UtcTimestamp, required: true, description: "When the run began."}
 
+  SaveResultParams:
+    description: >-
+      A cross-plot result saved as a catalogue item of its own in the store
+      named, its parents each plot that contributed, at the revision it ran
+      at (CAP-26, SUB-23).
+    attributes:
+      store: {required: true, description: "The store to save it in: a writable one."}
+      title: {description: "Its title; left out, the tool's and how many plots it ran on."}
+      result: {range: CrossPlotResult, required: true, inlined: true}
+      agent: {range: AgentRef, required: true, inlined: true, description: "Who saved it."}
+      allow_newer_schema:
+        description: The analyst agreed to writing a newer schema into the catalogue (SUB-35).
+        range: boolean
+
+  SaveResultReply:
+    description: The saved result's item, and its title.
+    attributes:
+      store: {required: true}
+      item: {required: true}
+      title: {required: true}
+
   # --- Importing ---------------------------------------------------------------------
 
   NarrativeChoices:

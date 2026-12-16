@@ -65,7 +65,7 @@ export const SENT: Record<Component, readonly MessageKind[]> = {
   map: ["ready", "selection_changed", "time_changed", "viewport_changed", "show_hidden", "edit_annotation", "edit_track", "fix_chosen", "resolve_asked", "cut_chosen", "annotation_drawn", "image_rendered", "latest_asked", "tma_preview", "tma_guessed"],
   form: ["ready", "cancel", "run_tool"],
   annotation: ["ready", "cancel", "save_annotation", "delete_annotation"],
-  results: ["ready", "plot_open_asked"],
+  results: ["ready", "plot_open_asked", "result_save_asked"],
   browser: ["ready", "plot_open_asked", "tags_asked", "favourite_asked", "browser_state_changed", "sketch_asked", "tag_rename_asked", "focus_asked", "set_run_asked", "set_run_cancelled"],
 };
 
@@ -351,6 +351,6 @@ export const receiveAnnotation = (h: AnnotationHandlers, check: Check, refused: 
     refused,
   );
 
-/** The results page: ready, and a row of a cross-plot result asking for its plot (CAP-30). */
-export const receiveResults = (h: { ready(): void; open(plot: PlotInStore): unknown }, check: Check, refused: Refused) =>
-  receiver("results", { ready: () => h.ready(), plot_open_asked: (m) => h.open(m.plot_in_store) }, check, refused);
+/** The results page: ready, a row of a cross-plot result asking for its plot (CAP-30), and Save to catalogue (CAP-26). */
+export const receiveResults = (h: { ready(): void; open(plot: PlotInStore): unknown; save(): unknown }, check: Check, refused: Refused) =>
+  receiver("results", { ready: () => h.ready(), plot_open_asked: (m) => h.open(m.plot_in_store), result_save_asked: () => h.save() }, check, refused);

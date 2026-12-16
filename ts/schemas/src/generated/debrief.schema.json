@@ -893,6 +893,13 @@
           "description": "The plot's id.",
           "type": "string"
         },
+        "parents": {
+          "description": "A saved result's: how many plots it came from (CAP-26).",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
         "platforms": {
           "description": "Its tracks' names, and any participants its item lists.",
           "items": {
@@ -900,6 +907,13 @@
           },
           "type": [
             "array",
+            "null"
+          ]
+        },
+        "result": {
+          "description": "A saved cross-plot result, not a plot: opening it shows its tables (CAP-26).",
+          "type": [
+            "boolean",
             "null"
           ]
         },
@@ -989,6 +1003,16 @@
           "description": "The filter panel folded to its strip; open by default (BRW-16).",
           "type": [
             "boolean",
+            "null"
+          ]
+        },
+        "kinds": {
+          "description": "Only plots, or only saved results (CAP-26).",
+          "items": {
+            "$ref": "#/$defs/ItemKindEnum"
+          },
+          "type": [
+            "array",
             "null"
           ]
         },
@@ -7967,6 +7991,21 @@
       "title": "ResultPresentationEnum",
       "type": "string"
     },
+    "ResultSaveAskedMessage": {
+      "additionalProperties": false,
+      "description": "Results to host: save the cross-plot result shown as a catalogue item of its own, its parents the plots that contributed (CAP-26). The host asks which catalogue and the title, then answers with show_cross_plot.",
+      "properties": {
+        "kind": {
+          "const": "result_save_asked",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "ResultSaveAskedMessage",
+      "type": "object"
+    },
     "ReviewClearedMessage": {
       "additionalProperties": false,
       "description": "Coverage to host: the analyst reviewed the plot against the items revised since it drew from them; clear its review flag (CAP-12).",
@@ -8231,6 +8270,66 @@
         "kind"
       ],
       "title": "SaveNarrativeMessage",
+      "type": "object"
+    },
+    "SaveResultParams": {
+      "additionalProperties": false,
+      "description": "A cross-plot result saved as a catalogue item of its own in the store named, its parents each plot that contributed, at the revision it ran at (CAP-26, SUB-23).",
+      "properties": {
+        "agent": {
+          "$ref": "#/$defs/AgentRef",
+          "description": "Who saved it."
+        },
+        "allow_newer_schema": {
+          "description": "The analyst agreed to writing a newer schema into the catalogue (SUB-35).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "result": {
+          "$ref": "#/$defs/CrossPlotResult"
+        },
+        "store": {
+          "description": "The store to save it in: a writable one.",
+          "type": "string"
+        },
+        "title": {
+          "description": "Its title; left out, the tool's and how many plots it ran on.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "store",
+        "result",
+        "agent"
+      ],
+      "title": "SaveResultParams",
+      "type": "object"
+    },
+    "SaveResultReply": {
+      "additionalProperties": false,
+      "description": "The saved result's item, and its title.",
+      "properties": {
+        "item": {
+          "type": "string"
+        },
+        "store": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "store",
+        "item",
+        "title"
+      ],
+      "title": "SaveResultReply",
       "type": "object"
     },
     "SavedResult": {
@@ -10035,7 +10134,7 @@
     },
     "ShowCrossPlotMessage": {
       "additionalProperties": false,
-      "description": "Host to results: a tool's results gathered from a set of plots (cross_plot), each row naming its plot, which the analyst can open (CAP-30).",
+      "description": "Host to results: a tool's results gathered from a set of plots (cross_plot), each row naming its plot, which the analyst can open (CAP-30); plot_in_store, where it is saved, if it is (CAP-26); message, what became of saving it.",
       "properties": {
         "cross_plot": {
           "$ref": "#/$defs/CrossPlotResult",
@@ -10044,6 +10143,23 @@
         "kind": {
           "const": "show_cross_plot",
           "type": "string"
+        },
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "plot_in_store": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlotInStore"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "One plot, by its store and item."
         }
       },
       "required": [
@@ -15676,6 +15792,9 @@
         },
         {
           "$ref": "#/$defs/ShowCrossPlotMessage"
+        },
+        {
+          "$ref": "#/$defs/ResultSaveAskedMessage"
         }
       ],
       "title": "WebviewMessage"
@@ -15777,7 +15896,8 @@
         "focus_asked",
         "set_run_asked",
         "set_run_cancelled",
-        "show_cross_plot"
+        "show_cross_plot",
+        "result_save_asked"
       ],
       "title": "WebviewMessageKindEnum",
       "type": "string"

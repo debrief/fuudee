@@ -12,7 +12,7 @@ import { defaultPivotIndex, describeDistance, describeSpeed, describeTurn, FIX_P
 import { legExtent, reckoningOf, type Anchor } from "@debrief/kernel";
 import { MODE_LABELS, REMEMBERED_IN_VSCODE, type PlottingMode } from "./importmode.js";
 import { addStore, DEFAULT_TMA_ERROR_CUT_OFF, favourites, loadConfig, narrativeAnswers, removeStore, sameLocation, tmaErrorCutOff, trackImportMode, updateConfig, withNarrativeAnswers, withTmaErrorCutOff, withFavourite, withTrackImportMode, type TrackImportMode } from "@debrief/config";
-import { changedSince, historyOnDisk, knownStores, openPlot, plotFile, type OpenedPlot } from "./catalogue.js";
+import { changedSince, historyOnDisk, knownStores, openPlot, plotFile, readSavedResult, type OpenedPlot } from "./catalogue.js";
 import { existsSync, statSync, unwatchFile, watchFile } from "node:fs";
 import { mkdir, readFile, realpath, rename, rm, stat, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -25,7 +25,7 @@ import { FormPanel } from "./panels/form.js";
 import { MapPanel } from "./panels/map.js";
 import { OPEN_AT_START, PlotBrowserPanel } from "./panels/browser.js";
 import { browserView, favouritePlot, registerBrowser, renameTag, tagPlots } from "../webview/panels/flows/browser.js";
-import { cancelSetRun, runOnSet, type CrossPlotHost } from "../webview/panels/flows/crossplot.js";
+import { cancelSetRun, isSavedResult, openResult, runOnSet, saveResult as saveResultFlow, type CrossPlotHost } from "../webview/panels/flows/crossplot.js";
 import { sketchOf } from "../webview/browserlogic.js";
 import { ResultsPanel } from "./panels/results.js";
 import { TIME_VIEW, TimeView } from "./panels/timeview.js";
@@ -505,7 +505,12 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
     vscode.window.registerWebviewPanelSerializer(BEARINGS_WINDOW, bearingsHost),
   );
   // A row of a cross-plot result opens its plot (CAP-30), as the Plot browser does.
-  const results = new ResultsPanel(context.extensionUri, (plot) => vscode.commands.executeCommand("debrief.openPlot", plot.store, plot.item));
+  // Save to catalogue… goes to the shared flow, through the browser's host (flows/crossplot.ts).
+  const results = new ResultsPanel(
+    context.extensionUri,
+    (plot) => vscode.commands.executeCommand("debrief.openPlot", plot.store, plot.item),
+    (result) => saveResultFlow(browserHost, result),
+  );
 
   // --- The tool service -----------------------------------------------------------
   let service: ToolService | undefined;
@@ -1491,6 +1496,12 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
   command("debrief.openPlot", async (storeId: string, itemId: string) => {
     const store = storeById(storeId);
     if (!store) return;
+    // A saved result opens in the results panel, not the plot editor (CAP-26).
+    if (isSavedResult(browserHost, { store: storeId, item: itemId })) {
+      const problem = await openResult(browserHost, { store: storeId, item: itemId });
+      if (problem) void vscode.window.showErrorMessage(problem);
+      return;
+    }
     try {
       await serially(() => loadPlot(store, itemId));
       map.reveal();
@@ -2271,10 +2282,17 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
     runOnPlot: (tool, plot, trackNames, parameters) => service!.runOnPlot({ ...plot, tool, track_names: trackNames, parameters }),
     gatherRuns: (tool, trackNames, parameters, runs, started) => service!.gatherRuns({ tool, track_names: trackNames, parameters, runs, agent, started }),
     setRunProgress: (progress) => browser.running(progress),
-    showCrossPlot: (result) => {
+    showCrossPlot: (result, saved, message) => {
       // Focus hid the rest of the window: leave it, so the result can be seen (BRW-38).
-      if (browser.focused) void browser.toggleFocus().then(() => results.showCrossPlot(result));
-      else results.showCrossPlot(result);
+      if (browser.focused) void browser.toggleFocus().then(() => results.showCrossPlot(result, saved, message));
+      else results.showCrossPlot(result, saved, message);
+    },
+    saveResult: (store, title, result) => service!.saveResult({ store, title, result, agent }),
+    // Read from the catalogue's folder, checked against the schema (CAP-26).
+    readResult: async (plot) => {
+      const store = storeById(plot.store);
+      if (!store) throw new Error("its catalogue is no longer in your settings");
+      return readSavedResult(store, plot.item);
     },
   };
   const browser = new PlotBrowserPanel(

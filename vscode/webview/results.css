@@ -17,3 +17,5 @@ th { white-space: normal; }
 .summary { margin: 0 0 16px; }
 .plot-link { color: var(--vscode-textLink-foreground); }
 .plot-link:hover { color: var(--vscode-textLink-activeForeground); }
+.heading .summary { margin: 0; }
+.said { margin: 0 0 16px; }

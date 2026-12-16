@@ -37,6 +37,8 @@ export interface PlotSummary {
   /** Its tags (BRW-17), and who last changed them and when (BRW-42). */
   tags?: readonly string[];
   tagsChanged?: TagsChanged;
+  /** A saved cross-plot result, not a plot, and how many plots it came from (CAP-26). */
+  result?: { parents: number };
 }
 
 /** A plot as its STAC item says it, for both hosts' readers: the item's own fields, named as the panels use them. */
@@ -52,6 +54,7 @@ export function summariseItem(item: StacItem): PlotSummary {
     platforms: [...new Set([...(p["debrief:coverage"] ?? []).map((t) => t.name), ...(p["debrief:participants"] ?? [])])],
     tags: p["debrief:tags"] ?? [],
     tagsChanged: p["debrief:tags_changed"] ?? undefined,
+    ...(p["debrief:item_kind"] === "result" && { result: { parents: p["debrief:parents"]?.length ?? 0 } }),
   };
 }
 
@@ -190,6 +193,11 @@ export class CataloguesModel {
       }
       case "plot": {
         const { catalogue, plot } = node;
+        if (plot.result) {
+          // A saved cross-plot result (CAP-26): no tracks, no collation marks; opening it shows its tables.
+          const detail = ["Result", `from ${count(plot.result.parents, "plot")}`, describePeriod(plot.start, plot.end)].filter(Boolean).join(" · ");
+          return { ...base, label: plot.title, detail, tooltip: `${plot.title}\nA saved result, ${detail}`, aria: `${plot.title}, ${detail}`, icon: "table", branch: false, menu: "result", actions: [], run: { action: OPEN_PLOT, args: [catalogue.store, plot.id] } };
+        }
         const open = this.isOpen(node);
         const id = itemKey(catalogue.id, plot.id);
         const listed = marks.coverage?.items.find((i) => itemKey(i.catalogue, i.item) === id);

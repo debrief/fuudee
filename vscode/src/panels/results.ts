@@ -10,9 +10,9 @@ import { WebviewHost } from "./webviewhost.js";
 
 export class ResultsPanel {
   private readonly host: WebviewHost<vscode.WebviewPanel>;
-  private pending?: { tool: ToolDeclaration; result: ToolResult } | { crossPlot: CrossPlotResult };
+  private pending?: { tool: ToolDeclaration; result: ToolResult } | { crossPlot: CrossPlotResult; saved?: PlotInStore; message?: string };
 
-  constructor(extension: vscode.Uri, open: (plot: PlotInStore) => unknown) {
+  constructor(extension: vscode.Uri, open: (plot: PlotInStore) => unknown, save: (result: CrossPlotResult) => unknown) {
     // The shared receiver (webview/dispatch.ts, PAR-13): a message Debrief's page never sends is ignored.
     const receive = receiveResults(
       {
@@ -21,6 +21,7 @@ export class ResultsPanel {
           this.send();
         },
         open,
+        save: () => (this.pending && "crossPlot" in this.pending ? save(this.pending.crossPlot) : undefined),
       },
       checkMessage,
       () => undefined,
@@ -33,9 +34,9 @@ export class ResultsPanel {
     this.reveal(`Results: ${tool.title}`);
   }
 
-  /** A tool's results gathered across a set of plots (CAP-26). */
-  showCrossPlot(result: CrossPlotResult): void {
-    this.pending = { crossPlot: result };
+  /** A tool's results gathered across a set of plots (CAP-26): where it is saved, if it is, and what to say. */
+  showCrossPlot(result: CrossPlotResult, saved?: PlotInStore, message?: string): void {
+    this.pending = { crossPlot: result, ...(saved && { saved }), ...(message && { message }) };
     this.reveal(`Results: ${result.tool_title}, ${result.plots.length} plots`);
   }
 
@@ -56,7 +57,8 @@ export class ResultsPanel {
   private send(): void {
     if (!this.pending) return;
     if ("crossPlot" in this.pending) {
-      this.host.post({ kind: "show_cross_plot", cross_plot: this.pending.crossPlot });
+      const { crossPlot, saved, message } = this.pending;
+      this.host.post({ kind: "show_cross_plot", cross_plot: crossPlot, ...(saved && { plot_in_store: saved }), ...(message && { message }) });
       return;
     }
     this.host.post({
