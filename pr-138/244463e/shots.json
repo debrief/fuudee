@@ -1,0 +1,35 @@
+{
+ "shots": [
+  {
+   "source": "blog/posts/2026-12-15-plot-browser.md",
+   "url": "blog/2026/12/15/plot-browser/",
+   "title": "The Plot browser: every plot in one list, tagged your way",
+   "file": "blog-posts-2026-12-15-plot-browser.png"
+  },
+  {
+   "source": "guides/interaction-models/browser-layout.md",
+   "url": "guides/interaction-models/browser-layout/",
+   "title": "Browser layout",
+   "file": "guides-interaction-models-browser-layout.png"
+  },
+  {
+   "source": "guides/interaction-models/index.md",
+   "url": "guides/interaction-models/",
+   "title": "Interaction models",
+   "file": "guides-interaction-models-index.png"
+  },
+  {
+   "source": "guides/interaction-models/plot-browser.md",
+   "url": "guides/interaction-models/plot-browser/",
+   "title": "Plot browser",
+   "file": "guides-interaction-models-plot-browser.png"
+  },
+  {
+   "source": "guides/interaction-models/walkthroughs.md",
+   "url": "guides/interaction-models/walkthroughs/",
+   "title": "Walkthroughs",
+   "file": "guides-interaction-models-walkthroughs.png"
+  }
+ ],
+ "more": 0
+}
