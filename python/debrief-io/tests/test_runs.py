@@ -45,9 +45,8 @@ def test_run_files_are_the_folders_rep_files_by_name(runs) -> None:
 def test_each_run_is_a_plot_titled_by_its_title_line(runs) -> None:
     catalogue, folder = runs
     seen = []
-    report = import_runs(
-        catalogue, folder, modes="dr", progress=lambda n, of, name: seen.append((n, of, name))
-    )
+    (folder / "run-02.rep").write_text(";;MODE: DR\n" + run_rep(2))
+    report = import_runs(catalogue, folder, progress=lambda n, of, name: seen.append((n, of, name)))
     assert report.imported == [
         ("run-01.rep", "run-01"),
         ("run-02.rep", "run-02"),
@@ -55,8 +54,16 @@ def test_each_run_is_a_plot_titled_by_its_title_line(runs) -> None:
     ]
     assert seen == [(1, 3, "run-01.rep"), (2, 3, "run-02.rep"), (3, 3, "run-03.rep")]
     assert catalogue.read_item("run-02").properties.title == "Run 02, target at 2 kn"
-    track = next(f for f in catalogue.read_plot("run-02").features if f.properties.kind == "track")
-    assert track.properties.plotting_mode == "dr"
+
+    def mode(item: str) -> str | None:
+        plot = catalogue.read_plot(item)
+        return next(
+            f for f in plot.features if f.properties.kind == "track"
+        ).properties.plotting_mode
+
+    # Each run as its ;;MODE: line says; without one, over the ground (no mode recorded).
+    assert mode("run-02") == "dr"
+    assert mode("run-01") in (None, "otg")
     assert report.summary() == "Imported 3 runs."
 
 
@@ -130,6 +137,8 @@ def test_runs_summary_counts() -> None:
 def test_command_line(runs, capsys) -> None:
     catalogue, folder = runs
     assert main(["import-runs", str(folder), "--catalogue", str(folder.parent / "cat")]) == 0
+    track = next(f for f in catalogue.read_plot("run-01").features if f.properties.kind == "track")
+    assert track.properties.plotting_mode in (None, "otg")
     out = capsys.readouterr().out
     assert "Importing 2 of 3: run-02.rep" in out
     assert out.strip().endswith("Imported 3 runs.")

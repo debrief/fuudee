@@ -4055,7 +4055,7 @@ const importHost: ImportHost = {
     const preview = await pythonJson<NarrativePreview & { error?: string }>("narrative_preview", null, file.name, file.data ?? new Uint8Array());
     return preview.error ? undefined : preview;
   },
-  repTracks: (file) => pythonJson<string[]>("rep_tracks", file.name, file.data ?? new Uint8Array()),
+  repTracks: (file) => pythonJson<{ tracks: string[]; mode?: PlottingMode }>("rep_tracks", file.name, file.data ?? new Uint8Array()),
   importMode: async () => (await python("import_mode")) as TrackImportMode,
   setImportMode: async (mode) => {
     await python("set_import_mode", mode);
@@ -4296,7 +4296,7 @@ async function importTourLog(): Promise<void> {
   await importPlot(
     {
       ...importHost,
-      repTracks: async () => tracks,
+      repTracks: async () => ({ tracks }),
       importFile: async (_store, _file, options) => {
         status(`Importing ${log.name}…`, true);
         const report = await pythonJson<ImportReport & { error?: string }>("import_tour_log", options.modes && typeof options.modes === "object" && Object.keys(options.modes).length ? JSON.stringify(options.modes) : null, options.remembered ?? null);

@@ -12086,6 +12086,7 @@ class RepTracksReply(ConfiguredBaseModel):
                        'ImportReply',
                        'RepTracksReply',
                        'SensorPreview']} })
+    mode: Optional[str] = Field(default=None, description="""otg or dr, when the file's ;;MODE: line says how its tracks are plotted: the host does not ask.""", json_schema_extra = { "linkml_meta": {'domain_of': ['RepTracksReply', 'SetArrayOffsetParams']} })
 
 
 class FolderRunsParams(ConfiguredBaseModel):
@@ -15157,7 +15158,7 @@ class SetArrayOffsetParams(PlotChangeParams):
                        'SensorsParams',
                        'SetArrayOffsetParams']} })
     offset: Optional[Length] = Field(default=None, description="""Distance astern; null for at the ship.""", json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeParams', 'NarrativeReply', 'SetArrayOffsetParams']} })
-    mode: Optional[ArrayModeEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['SetArrayOffsetParams']} })
+    mode: Optional[ArrayModeEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['RepTracksReply', 'SetArrayOffsetParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
                        'ImportParams',
                        'AddPlotFileParams',

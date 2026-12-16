@@ -80,7 +80,7 @@ export async function playImports(ctx) {
   // chosen together. Each becomes a plot titled by its ;;TITLE: line; a junk file is listed, not fatal;
   // choosing the same runs again imports none of them.
   const fix = (m, kn) => `951212 05${m}000.000 NELSON @C 50 20 00.00 N 004 0${7 - m} 00.00 W 090.0 ${kn}.0 0\n`;
-  const runFiles = [1, 2].map((n) => ({ name: `run-0${n}.rep`, mimeType: "text/plain", buffer: Buffer.from(`;;TITLE: Trial run ${n}, target at ${n * 4} kn\n${fix(0, n * 4)}${fix(1, n * 4)}`) }));
+  const runFiles = [1, 2].map((n) => ({ name: `run-0${n}.rep`, mimeType: "text/plain", buffer: Buffer.from(`;;TITLE: Trial run ${n}, target at ${n * 4} kn\n${n === 2 ? ";;MODE: DR\n" : ""}${fix(0, n * 4)}${fix(1, n * 4)}`) }));
   const importRunsFrom = async (files) => {
     await showPanel(page, "catalogue");
     await page.locator('#items li[data-key="catalogue:play"] > .row').click({ button: "right" });
@@ -88,14 +88,8 @@ export async function playImports(ctx) {
     await page.locator("#pick-file").setInputFiles(files);
   };
   await importRunsFrom([...runFiles, { name: "run-03.rep", mimeType: "text/plain", buffer: Buffer.from("this is junk\n") }]);
-  // Asked once for every run, unless the reader's remembered choice says.
-  const once = page.locator("dialog#ask");
+  // Nothing asked: each run's ;;MODE: line says how its tracks are plotted, else over the ground.
   const runsSaid = page.locator(".toast", { hasText: /^Imported \d+ runs?\./ });
-  await Promise.race([once.waitFor(), runsSaid.waitFor({ timeout: 60000 })]);
-  if (await once.isVisible()) {
-    assert.equal(await once.locator("#ask-title").innerText(), "How are the tracks in these 3 runs plotted?");
-    await once.locator("#ask-buttons button", { hasText: "Over the ground (OTG)" }).click();
-  }
   await runsSaid.waitFor({ timeout: 60000 });
   assert.match(await runsSaid.innerText(), /^Imported 2 runs\. 1 file could not be imported\./);
   await runsSaid.getByRole("button", { name: "Show what was not imported" }).click();

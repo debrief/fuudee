@@ -266,3 +266,21 @@ def test_first_title_line_names_the_file_and_titles_are_not_comments() -> None:
     assert parsed.other_records == {}
     assert rep_title(text) == "Run 07"
     assert rep_title(";; no title here\n") is None
+
+
+def test_a_plotting_line_before_the_first_position_says_how_tracks_are_plotted() -> None:
+    fix = "951212 050000.000 NELSON @C 50 20 00.00 N 004 07 00.00 W 090.0 12.0 0\n"
+    assert parse_rep(";;MODE: DR\n" + fix).mode == "dr"
+    assert parse_rep(";; mode:  otg \n" + fix).mode == "otg"
+    assert parse_rep(fix).mode is None
+    late = parse_rep(fix + ";;MODE: DR\n")
+    assert late.mode is None
+    assert late.mode_problems == [
+        "Line 2's plotting line comes after the first position, so it was not used."
+    ]
+    odd = parse_rep(";;MODE: sideways\n;;MODE: DR\n;;MODE: OTG\n" + fix)
+    assert odd.mode == "dr" and odd.comments == 0
+    assert odd.mode_problems == [
+        "Line 1's plotting line says 'sideways', not OTG or DR, so it was not used.",
+        "Line 3 is a second plotting line, so it was not used.",
+    ]

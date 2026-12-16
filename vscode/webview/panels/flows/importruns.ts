@@ -1,9 +1,9 @@
 /**
  * Importing a folder of simulation runs (EXT-01), written once for both front ends (PAR-09): a
  * simulation of one scenario, its variables permuted, writes a REP file for each run, and each
- * becomes a plot of its own, titled by the file's `;;TITLE:` line or else its name. How the tracks
- * are plotted, over the ground or by dead reckoning, is asked once for every run (or the analyst's
- * remembered choice is used). A run already in the catalogue, the same contents under any name, is
+ * becomes a plot of its own, titled by the file's `;;TITLE:` line or else its name. Nothing is asked:
+ * each file's `;;MODE: DR` or `;;MODE: OTG` line, before its first position, says how its tracks are
+ * plotted, and a file without one is plotted over the ground, as these analysts' runs usually are. A run already in the catalogue, the same contents under any name, is
  * not imported again, so importing the folder again brings in only new runs, and carries on after a
  * stop. The runs are imported one at a time through the same import as a single file, with
  * progress and Stop; a run that cannot be imported is listed and the rest go on. Nothing is dropped
@@ -11,9 +11,9 @@
  * (`python -m debrief_io import-runs`, debrief_io.runs).
  */
 import { count } from "../../../src/format.js";
-import { modeChoices, REMEMBER_LABEL, type PlottingMode } from "../../../src/importmode.js";
+import type { PlottingMode } from "../../../src/importmode.js";
 import type { PickedFile } from "./host.js";
-import { NO_SERVICE, NOTHING_IMPORTED, type ImportHost, type ImportOptions } from "./importplot.js";
+import { NO_SERVICE, type ImportHost, type ImportOptions } from "./importplot.js";
 import type { CataloguesNode } from "../catalogues.js";
 import { registerCommands, type Host } from "./register.js";
 
@@ -46,9 +46,6 @@ export interface RunsHost extends ImportHost {
 export const NO_RUNS = "There are no REP files there to import.";
 export const SHOW_DETAILS = "Show what was not imported";
 export const RUNS_COMMANDS = { importRuns: "debrief.importRuns" } as const;
-
-/** The question asked once for every run's tracks. */
-export const runsQuestion = (runs: number): string => `How are the tracks in ${runs === 1 ? "this run" : `these ${runs} runs`} plotted?`;
 
 /** What an import of runs did, in the words the command line says too (debrief_io.runs.runs_summary). */
 export function runsSummary(imported: number, already: number, failed: number, notReached: number): string {
@@ -100,25 +97,9 @@ export async function importRuns(host: RunsHost, given: RunsGiven = {}): Promise
     return done;
   }
 
-  // How every run's tracks are plotted (CAP-01): asked once, or the analyst's remembered choice.
-  let options: ImportOptions;
-  const remembered = given.mode ? "ask" : await host.importMode();
-  if (given.mode) options = { modes: given.mode };
-  else if (remembered !== "ask") options = { modes: remembered, remembered: host.rememberedNote };
-  else {
-    const answer = await host.askRemembering({
-      title: runsQuestion(todo.length),
-      text: "Every track in every run is plotted the same way: over the ground, as logged, or dead reckoned from course and speed",
-      choices: modeChoices().map((c) => ({ label: c.label, description: c.description, id: c.mode })),
-      remember: REMEMBER_LABEL,
-    });
-    if (!answer) {
-      void host.message("info", NOTHING_IMPORTED);
-      return undefined;
-    }
-    if (answer.remember) await host.setImportMode(answer.choice as PlottingMode);
-    options = { modes: answer.choice };
-  }
+  // How each run's tracks are plotted (CAP-01, CAP-36): nothing is asked. Each file's ;;MODE: line
+  // says, before its first position; without one, over the ground. An agent may say for every run.
+  const options: ImportOptions = given.mode ? { modes: given.mode } : {};
 
   // One run at a time, through the same import as a single file: each whole or not at all.
   const omitted: string[] = [];

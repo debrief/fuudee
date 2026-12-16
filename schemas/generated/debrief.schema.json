@@ -7044,6 +7044,13 @@
       "additionalProperties": false,
       "description": "",
       "properties": {
+        "mode": {
+          "description": "otg or dr, when the file's ;;MODE: line says how its tracks are plotted: the host does not ask.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "tracks": {
           "items": {
             "type": "string"

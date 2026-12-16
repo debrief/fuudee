@@ -2,6 +2,9 @@
 
 python -m debrief_io import-runs FOLDER --catalogue CATALOGUE [--mode otg|dr]
 
+Each run's tracks are plotted as its ;;MODE: line says (before its first position),
+and over the ground without one; --mode overrides every file.
+
 Runs already in the catalogue are skipped, so the same folder can be imported
 again once more runs are in it. Ctrl+C stops after the run being imported is
 taken back; the runs imported before it stay.
@@ -31,8 +34,9 @@ def main(argv: list[str] | None = None) -> int:
     runs.add_argument(
         "--mode",
         choices=("otg", "dr"),
-        default="otg",
-        help="plot every track over the ground (otg, the default) or by dead reckoning (dr)",
+        default=None,
+        help="plot every track over the ground (otg) or by dead reckoning (dr), whatever "
+        "the files say; without it, each file's ;;MODE: line says, else over the ground",
     )
     args = parser.parse_args(argv)
     if not args.folder.is_dir():

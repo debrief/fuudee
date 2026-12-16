@@ -1,11 +1,11 @@
 /**
  * Importing a folder of simulation runs (EXT-01, webview/panels/flows/importruns.ts), run against a
- * recording fake host as the other shared flows are (flows.test.ts): asked once how every run's
- * tracks are plotted, runs already in the catalogue left alone, one at a time with progress and
+ * recording fake host as the other shared flows are (flows.test.ts): nothing asked (each file's
+ * ;;MODE: line says how its tracks are plotted, else over the ground), runs already in the catalogue left alone, one at a time with progress and
  * Stop, a run that fails listed while the rest go on, and the same summary as the command line's.
  */
 import { describe, expect, it } from "vitest";
-import { importRuns, NO_RUNS, runsQuestion, runsSummary, SHOW_DETAILS, type RunFile, type RunsHost } from "../../webview/panels/flows/importruns.js";
+import { importRuns, NO_RUNS, runsSummary, SHOW_DETAILS, type RunFile, type RunsHost } from "../../webview/panels/flows/importruns.js";
 import type { RememberQuestion, Severity } from "../../webview/panels/flows/host.js";
 
 interface Options {
@@ -49,7 +49,7 @@ function host(options: Options = {}) {
     reloadPlot: async () => undefined,
     chooseCatalogue: async (_purpose, given) => given ?? "trial",
     previewDocument: async () => undefined,
-    repTracks: async () => [],
+    repTracks: async () => ({ tracks: [] }),
     importMode: async () => mode,
     setImportMode: async (m) => void (log.remembered.push(m), (mode = m)),
     rememberedNote: "To change it, see Settings.",
@@ -75,41 +75,20 @@ function host(options: Options = {}) {
 }
 
 describe("import a folder of runs (shared flow)", () => {
-  it("asks once how every run's tracks are plotted, leaves runs already there, and imports the rest one at a time", async () => {
-    const { runs, log } = host();
-    log.answers = [{ choice: "dr", remember: false }];
+  it("asks nothing, leaves runs already there, and imports the rest one at a time, each as its file says", async () => {
+    const { runs, log } = host({ mode: "dr" });
     const done = await importRuns(runs);
-    expect(log.asked).toEqual([
-      {
-        title: "How are the tracks in these 3 runs plotted?",
-        text: "Every track in every run is plotted the same way: over the ground, as logged, or dead reckoned from course and speed",
-        choices: [
-          { label: "Over the ground (OTG)", description: "each fix where it was logged", id: "otg" },
-          { label: "Dead reckoning (DR)", description: "from the first fix, by each fix's course and speed", id: "dr" },
-        ],
-        remember: "Use this choice for future track imports",
-      },
-    ]);
+    // Not even the analyst's remembered choice: each file's ;;MODE: line says, else over the ground.
+    expect(log.asked).toEqual([]);
     expect(log.imported).toEqual([
-      ["run-01.rep", { modes: "dr" }],
-      ["run-03.rep", { modes: "dr" }],
-      ["run-04.rep", { modes: "dr" }],
+      ["run-01.rep", {}],
+      ["run-03.rep", {}],
+      ["run-04.rep", {}],
     ]);
     expect(log.progress).toEqual(["Importing 3 runs", "1 of 3: run-01.rep", "2 of 3: run-03.rep", "3 of 3: run-04.rep"]);
     expect(log.refreshed).toBe(1);
     expect(log.messages).toEqual([["info", "Imported 3 runs. 1 run was already in the catalogue.", []]]);
     expect(done).toMatchObject({ imported: [{ name: "run-01.rep", item: "run-01" }, { name: "run-03.rep", item: "run-03" }, { name: "run-04.rep", item: "run-04" }], already: [{ name: "run-02.rep", item: "run-02" }], failed: [], notReached: [] });
-  });
-
-  it("uses a remembered choice without asking, and saying so; a choice to remember is remembered", async () => {
-    const remembered = host({ mode: "otg" });
-    await importRuns(remembered.runs);
-    expect(remembered.log.asked).toEqual([]);
-    expect(remembered.log.imported[0]).toEqual(["run-01.rep", { modes: "otg", remembered: "To change it, see Settings." }]);
-    const choosing = host();
-    choosing.log.answers = [{ choice: "dr", remember: true }];
-    await importRuns(choosing.runs);
-    expect(choosing.log.remembered).toEqual(["dr"]);
   });
 
   it("lists a run that cannot be imported and goes on; what was not imported is shown when asked", async () => {
@@ -142,24 +121,15 @@ describe("import a folder of runs (shared flow)", () => {
     expect(none.log.messages).toEqual([["warning", NO_RUNS, []]]);
   });
 
-  it("imports nothing when the question is put away", async () => {
-    const { runs, log } = host();
-    log.answers = [undefined];
-    expect(await importRuns(runs)).toBeUndefined();
-    expect(log.imported).toEqual([]);
-    expect(log.messages).toEqual([["info", "Nothing was imported.", []]]);
-  });
-
-  it("asks nothing of an agent that gives the folder and the mode, and says the summary without buttons", async () => {
+  it("takes an agent's mode for every run, whatever the files say, and says the summary without buttons", async () => {
     const { runs, log } = host();
     await importRuns(runs, { store: "trial", folder: "/sims/trial", mode: "dr", quiet: true });
-    expect(log.asked).toEqual([]);
+    expect(log.imported[0]).toEqual(["run-01.rep", { modes: "dr" }]);
     expect(log.messages).toEqual([["info", "Imported 3 runs. 1 run was already in the catalogue.", []]]);
   });
 
   it("says its summary in the command line's words (debrief_io.runs.runs_summary)", () => {
     expect(runsSummary(0, 3, 0, 0)).toBe("Imported 0 runs. 3 runs were already in the catalogue.");
     expect(runsSummary(1, 1, 1, 1)).toBe("Imported 1 run. 1 run was already in the catalogue. 1 file could not be imported. Stopped before 1 run.");
-    expect(runsQuestion(1)).toBe("How are the tracks in this run plotted?");
   });
 });

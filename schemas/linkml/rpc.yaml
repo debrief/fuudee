@@ -248,6 +248,7 @@ classes:
   RepTracksReply:
     attributes:
       tracks: {multivalued: true, required: true}
+      mode: {description: "otg or dr, when the file's ;;MODE: line says how its tracks are plotted: the host does not ask."}
 
   FolderRunsParams:
     attributes:

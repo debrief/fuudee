@@ -4194,6 +4194,10 @@ export interface RepTracksParams {
  * via the `definition` "RepTracksReply".
  */
 export interface RepTracksReply {
+  /**
+   * otg or dr, when the file's ;;MODE: line says how its tracks are plotted: the host does not ask.
+   */
+  mode?: string | null;
   tracks: string[];
 }
 /**

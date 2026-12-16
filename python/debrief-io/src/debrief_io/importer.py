@@ -92,10 +92,17 @@ def mode_notes(chosen: dict[str, str], remembered: str | None) -> list[str]:
 def rep_track_names(path: Path) -> list[str]:
     """The tracks a REP file holds that would be imported (two fixes or more), in the
     order they first appear: so the host can ask how each is plotted before importing."""
+    return rep_tracks_and_mode(path)[0]
+
+
+def rep_tracks_and_mode(path: Path) -> tuple[list[str], str | None]:
+    """The tracks a REP file would import, and how its ';;MODE:' line says they are
+    plotted (otg or dr), if it says: a host asks only when the file does not."""
+    parsed = parse_rep(_rep_text(Path(path).read_bytes()))
     counts: dict[str, int] = {}
-    for fix in parse_rep(_rep_text(Path(path).read_bytes())).fixes:
+    for fix in parsed.fixes:
         counts[fix.track] = counts.get(fix.track, 0) + 1
-    return [name for name, n in counts.items() if n >= 2]
+    return [name for name, n in counts.items() if n >= 2], parsed.mode
 
 
 def _rep_text(raw: bytes) -> str:
@@ -189,12 +196,17 @@ def build_plot(
     The clock times the provenance record. A builder that must produce the
     same plot every run, such as the sample data, passes a fixed clock. modes
     says how each track is plotted (otg or dr: one for all, or by track name);
+    without it, the file's own ';;MODE:' line says, and without that, over the ground;
     remembered, when the host used the analyst's remembered choice, says how to
     change it, and the notes say so.
     """
     started = format_utc(clock())
     parsed = parse_rep(text)
     report = ImportReport(item_id="")
+    # The file's own plotting line, unless the host said (CAP-01, CAP-36).
+    from_file = modes is None and parsed.mode is not None
+    if from_file:
+        modes = parsed.mode
 
     by_track: dict[str, list[RepFix]] = defaultdict(list)
     for fix in parsed.fixes:
@@ -258,6 +270,12 @@ def build_plot(
             f"{parsed.titles[0]!r}, names the plot."
         )
     report.notes = mode_notes(chosen, remembered) + report.notes
+    if from_file and chosen:
+        report.notes.append(
+            f"The file's plotting line (;;MODE: {parsed.mode.upper()}) says how its tracks "
+            "are plotted."
+        )
+    report.notes += parsed.mode_problems
 
     record = models.ProvRecord(
         id=f"import-{started}",

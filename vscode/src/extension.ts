@@ -2302,7 +2302,10 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
       )?.id;
     },
     previewDocument: (file) => service!.previewNarrative(file.path!),
-    repTracks: async (file) => (await service!.repTracks(file.path!)).tracks,
+    repTracks: async (file) => {
+      const { tracks, mode } = await service!.repTracks(file.path!);
+      return { tracks, ...(mode && { mode: mode as PlottingMode }) };
+    },
     importMode: async () => rememberedMode(),
     setImportMode: (mode) => rememberMode(mode),
     rememberedNote: REMEMBERED_IN_VSCODE,

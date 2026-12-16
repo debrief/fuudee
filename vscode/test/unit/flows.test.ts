@@ -506,13 +506,13 @@ describe("collation (shared flows)", () => {
 // --- Import (CAP-01, EXT-14) -----------------------------------------------------------------------
 
 const REP: PickedFile = { name: "demo.rep" };
-function importHost(r: Recorder, options: { mode?: "ask" | "otg" | "dr"; omitted?: string[]; tracks?: string[]; preview?: Partial<NarrativePreview>; refuse?: Refusal } = {}): ImportHost {
+function importHost(r: Recorder, options: { mode?: "ask" | "otg" | "dr"; fileMode?: "otg" | "dr"; omitted?: string[]; tracks?: string[]; preview?: Partial<NarrativePreview>; refuse?: Refusal } = {}): ImportHost {
   let mode = options.mode ?? "ask";
   return {
     ...r.base(),
     chooseCatalogue: async (_purpose, given) => given ?? "s",
     previewDocument: async () => options.preview as NarrativePreview | undefined,
-    repTracks: async () => options.tracks ?? ["NELSON", "BLUE"],
+    repTracks: async () => ({ tracks: options.tracks ?? ["NELSON", "BLUE"], ...(options.fileMode && { mode: options.fileMode }) }),
     importMode: async () => mode,
     setImportMode: async (m) => void (r.said.push({ call: ["setImportMode", m] }), (mode = m)),
     rememberedNote: "To change it, see Settings.",
@@ -877,5 +877,19 @@ describe("finding an image's source (shared flow)", () => {
     await findImageSource(findHost(r, [source(3), source(4)]));
     expect(r.asked[1]).toMatchObject({ kind: "pick", title: "Find source of image: which export" });
     expect(r.opened[0]).toEqual(["revision", 4]);
+  });
+});
+
+describe("import of a REP file that says how its tracks are plotted (;;MODE:)", () => {
+  it("asks nothing, whatever the remembered choice, leaves it to the importer and says so", async () => {
+    const r = new Recorder();
+    r.files = [REP];
+    r.buttons = [undefined];
+    const host = importHost(r, { fileMode: "dr", mode: "otg" });
+    host.importFile = async (store, file, opts, allow) => (r.said.push({ call: ["importFile", store, file.name, opts, allow] }), { item: "demo", tracks: ["NELSON"], fixes: 2, omitted: [], notes: ["Track 'NELSON' plotted by dead reckoning (DR).", "The file's plotting line (;;MODE: DR) says how its tracks are plotted."] });
+    await importPlot(host);
+    expect(r.asked).toEqual([]);
+    expect(r.calls).toEqual([["importFile", "s", "demo.rep", {}, false]]);
+    expect(r.messages[0][1]).toBe("Imported 1 track, 2 fixes. The file's plotting line (;;MODE: DR) says how its tracks are plotted.");
   });
 });
