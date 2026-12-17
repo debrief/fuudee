@@ -1517,3 +1517,28 @@ def test_a_word_document_imports_as_a_plot_and_is_not_asked_about_modes(client, 
         client, "debrief/import", {"store": "exercise", "path": str(broken), "agent": AGENT}
     ).json()["error"]
     assert refused["code"] == -32602 and refused["message"].startswith("broken.pdf")
+
+
+def test_folder_runs_lists_rep_files_and_those_already_imported(client, tmp_path) -> None:
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    fix = "951212 05{m}000.000 NELSON @C 50 20 00.00 N 004 0{d} 00.00 W 090.0 {kn}.0 0\n"
+    for n in (1, 2):
+        lines = [fix.format(m=m, d=7 - m, kn=n) for m in (0, 1)]
+        (runs / f"run-{n}.rep").write_text(f";;TITLE: Run {n}\n" + "".join(lines))
+    (runs / "notes.txt").write_text("not a run")
+    params = {"store": "exercise", "folder": str(runs)}
+    listed = rpc(client, "debrief/folder_runs", params).json()["result"]
+    assert listed == {
+        "runs": [{"path": str(runs / "run-1.rep")}, {"path": str(runs / "run-2.rep")}]
+    }
+    imported = rpc(
+        client,
+        "debrief/import",
+        {"store": "exercise", "path": str(runs / "run-1.rep"), "agent": AGENT},
+    ).json()["result"]
+    listed = rpc(client, "debrief/folder_runs", params).json()["result"]["runs"]
+    assert listed[0] == {"path": str(runs / "run-1.rep"), "item": imported["item"]}
+    assert "item" not in listed[1]
+    bad = rpc(client, "debrief/folder_runs", {**params, "folder": str(runs / "nowhere")}).json()
+    assert bad["error"]["code"] == -32602 and "is not a folder" in bad["error"]["message"]

@@ -71,6 +71,7 @@ import { collate as collateFlow, registerCollation, sayReviewFlags, type Collati
 import type { CataloguesNode } from "../webview/panels/catalogues.js";
 import { registerTime } from "../webview/panels/flows/time.js";
 import { addPlotFile as addPlotFileFlow, registerImportPlot, type ImportHost } from "../webview/panels/flows/importplot.js";
+import { registerImportRuns } from "../webview/panels/flows/importruns.js";
 import { registerNarrativeImport } from "../webview/panels/flows/narrative.js";
 import { registerSensorImport } from "../webview/panels/flows/sensor.js";
 import { exportImage as exportFlow, registerExport, type ExportHost } from "../webview/panels/flows/exportimage.js";
@@ -2396,7 +2397,10 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
       )?.id;
     },
     previewDocument: (file) => service!.previewNarrative(file.path!),
-    repTracks: async (file) => (await service!.repTracks(file.path!)).tracks,
+    repTracks: async (file) => {
+      const { tracks, mode } = await service!.repTracks(file.path!);
+      return { tracks, ...(mode && { mode: mode as PlottingMode }) };
+    },
     importMode: async () => rememberedMode(),
     setImportMode: (mode) => rememberMode(mode),
     rememberedNote: REMEMBERED_IN_VSCODE,
@@ -2415,6 +2419,30 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
   // are plotted: the shared registration (webview/panels/flows/importplot.ts). Given { store, path,
   // modes, track_name } (agents and tests), it asks only what it must.
   registerImportPlot(host, { ...importHost, fileAt });
+  // Import a folder of simulation runs, one plot per REP file (EXT-01): the shared flow
+  // (webview/panels/flows/importruns.ts). The tool service lists the folder's runs and those
+  // already in the catalogue; each is imported as a single file is, inside a progress
+  // notification whose Cancel stops before the next run.
+  registerImportRuns(host, {
+    ...importHost,
+    pickRuns: async (store, folder) => {
+      const chosen =
+        folder ??
+        (await vscode.window.showOpenDialog({ canSelectFiles: false, canSelectFolders: true, canSelectMany: false, title: "Import a folder of runs", openLabel: "Import runs" }))?.[0]?.fsPath;
+      if (!chosen) return undefined;
+      const { runs } = await service!.folderRuns(store, chosen);
+      return { from: chosen, runs: runs.map((r) => ({ file: fileAt(r.path), ...(r.item && { item: r.item }) })) };
+    },
+    progress: (title, work) =>
+      Promise.resolve(
+        vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title, cancellable: true }, (progress, token) =>
+          work(
+            (text) => progress.report({ message: text }),
+            () => token.isCancellationRequested,
+          ),
+        ),
+      ),
+  });
 
   /**
    * Add a plot file received from a colleague (VS Code only, §5: the playground adds one through
