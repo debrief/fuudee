@@ -241,6 +241,8 @@ def test_the_command_line_runs_a_tagged_set_unattended_several_at_once(
         config=str(config_file),
         agent="tester",
         library=[],
+        save_to=None,
+        title=None,
     )
     err = io.StringIO()
     assert unattended.main(args, err=err) == 1  # run-3 has no BLUE: not every plot contributed
@@ -273,7 +275,48 @@ def test_the_command_line_refuses_what_no_plot_could_run(config_file: Path) -> N
         config=str(config_file),
         agent=None,
         library=[],
+        save_to=None,
+        title=None,
     )
     err = io.StringIO()
     assert unattended.main(args, err=err) == 2
     assert "cannot run on a set" in err.getvalue()
+
+
+def test_the_command_line_saves_the_result_as_an_item_when_asked(config_file: Path) -> None:
+    """CAP-26, CAP-31: --save-to saves through the same path as the results panel."""
+    import argparse
+    import io
+
+    from debrief_config import load_config
+    from debrief_tools import unattended
+
+    store = load_config(config_file).stores[0]
+    args = argparse.Namespace(
+        tool="core.cpa",
+        track=["NELSON", "BLUE"],
+        tag=None,
+        store=[store.id],
+        plot=[],
+        param=[],
+        jobs=1,
+        timeout=60.0,
+        out=None,
+        config=str(config_file),
+        agent="tester",
+        library=[],
+        save_to=store.id,
+        title="CPA by speed",
+    )
+    out, err = io.StringIO(), io.StringIO()
+    assert unattended.main(args, out=out, err=err) == 1  # run-3 has no BLUE
+    assert out.getvalue() == ""  # saved, so not printed as well
+    assert "Saved as 'CPA by speed' (cpa-by-speed) in Trial K." in err.getvalue()
+    trial = Catalogue.open(Path(store.location))
+    item = trial.read_item("cpa-by-speed")
+    assert str(item.properties.debrief_item_kind) == "result"
+    assert [p.item for p in item.properties.debrief_parents] == ["run-1", "run-2"]
+
+    args.save_to = "nowhere"
+    assert unattended.main(args, out=out, err=err) == 2
+    assert "There is no writable store 'nowhere'" in err.getvalue()

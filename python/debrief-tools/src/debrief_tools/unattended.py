@@ -218,7 +218,21 @@ def main(args: Any, out: TextIO = sys.stdout, err: TextIO = sys.stderr) -> int:
     text = result.model_dump_json(exclude_none=True, indent=2)
     if args.out:
         Path(args.out).write_text(text + "\n", encoding="utf-8")
-    else:
+    elif not args.save_to:
         print(text, file=out)
     say(across.describe(result))
+    if args.save_to:
+        try:
+            target = next((s for s in config.stores if s.id == args.save_to), None)
+            if target is None or target.read_only:
+                raise CatalogueError(
+                    f"There is no writable store {args.save_to!r} in your Debrief configuration."
+                )
+            item, title = across.save(
+                result, config.stores, Catalogue.open(Path(target.location)), args.title
+            )
+        except (CatalogueError, OSError, ValueError) as error:
+            say(f"The result was not saved: {error}")
+            return 2
+        say(f"Saved as {title!r} ({item.id}) in {target.title}.")
     return 0 if all(str(p.outcome) == "contributed" for p in result.plots) else 1
