@@ -36,15 +36,32 @@ COPY --from=extension /debrief.vsix /opt/review/debrief.vsix
 COPY deploy/review/settings.json /opt/review/seed/user-data/User/settings.json
 COPY deploy/review/start.sh /opt/review/start.sh
 # Beside it, the barrier trial's runs and an empty catalogue for them, so a reviewer can try
-# Import a folder of runs (CAP-35).
+# Import a folder of runs (CAP-35). And the same runs already imported, with CPA and First
+# detection run across them and saved as results (CAP-39 to CAP-42), so a reviewer sees a
+# study without running it.
 RUN /opt/debrief/bin/python -m debrief_sample build /opt/review/seed/workspace/exercise \
  && /opt/debrief/bin/python -m debrief_sample runs /opt/review/seed/workspace/barrier-trial-runs \
  && /opt/debrief/bin/python -c "from pathlib import Path; from debrief_stac import Catalogue; \
 Catalogue.create(Path('/opt/review/seed/workspace/barrier-trial'), 'barrier-trial', 'Barrier trial', \
-'The barrier trial: one plot a run.')" \
+'The barrier trial: one plot a run.'); \
+Catalogue.create(Path('/opt/review/seed/workspace/barrier-trial-analysed'), 'barrier-trial-analysed', \
+'Barrier trial, analysed', 'The barrier trial imported, with CPA and First detection across its runs.')" \
+ && /opt/debrief/bin/python -m debrief_io import-runs /opt/review/seed/workspace/barrier-trial-runs \
+    --catalogue /opt/review/seed/workspace/barrier-trial-analysed \
  && /opt/debrief/bin/python -c "from pathlib import Path; from debrief_config import add_store, update_config; \
-update_config(lambda c: add_store(add_store(c, title='Sample exercise', location='/tmp/debrief-review/workspace/exercise')[0], \
-title='Barrier trial', location='/tmp/debrief-review/workspace/barrier-trial')[0], Path('/opt/review/seed/config.json'))" \
+update_config(lambda c: add_store(c, title='Barrier trial, analysed', \
+location='/opt/review/seed/workspace/barrier-trial-analysed')[0], Path('/tmp/build-config.json'))" \
+ && for tool in core.cpa core.first_detection; do \
+      /opt/debrief/bin/python -m debrief_tools run-across --tool "$tool" --track "BLUE ONE" --track "RED ONE" \
+        --store barrier-trial-analysed --save-to barrier-trial-analysed --agent "Debrief sample" \
+        --config /tmp/build-config.json || exit 1; \
+    done \
+ && rm /tmp/build-config.json \
+ && /opt/debrief/bin/python -c "from pathlib import Path; from debrief_config import add_store, update_config; \
+update_config(lambda c: add_store(add_store(add_store(c, title='Sample exercise', location='/tmp/debrief-review/workspace/exercise')[0], \
+title='Barrier trial', location='/tmp/debrief-review/workspace/barrier-trial')[0], \
+title='Barrier trial, analysed', location='/tmp/debrief-review/workspace/barrier-trial-analysed')[0], \
+Path('/opt/review/seed/config.json'))" \
  && code-server --extensions-dir /opt/review/seed/extensions --install-extension /opt/review/debrief.vsix \
  && chmod -R a+rX /opt/review /opt/debrief /opt/python
 

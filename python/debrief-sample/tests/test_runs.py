@@ -1,14 +1,17 @@
-"""The barrier trial: 24 simulated runs, imported as a folder (CAP-34 to CAP-38)."""
+"""The barrier trial: 24 simulated runs, imported as a folder (CAP-34 to CAP-39), with
+BLUE ONE's sonar cuts for First detection (CAP-42)."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from debrief_io import parse_fix
+from debrief_io import parse_fix, parse_rep
 from debrief_io.rep import rep_title
 from debrief_io.runs import import_runs
+from debrief_kernel.geodesy import TrackPath, range_bearing
+from debrief_kernel.time import parse_utc
 from debrief_sample.__main__ import main
-from debrief_sample.runs import RUN_MINUTES, RUNS, run_text, write_runs
+from debrief_sample.runs import DETECTION_RANGE_NMI, RUN_MINUTES, RUNS, run_text, write_runs
 from debrief_stac import Catalogue
 
 
@@ -49,3 +52,44 @@ def test_the_folder_imports_as_24_titled_plots_and_again_as_none(tmp_path: Path)
     assert import_runs(catalogue, tmp_path / "runs").summary() == (
         "Imported 0 runs. 24 runs were already in the catalogue."
     )
+
+
+def test_a_run_gives_its_variables_as_values() -> None:
+    """CAP-39: the title's words as ;;VAR: lines, numbers where they are numbers."""
+    parsed = parse_rep(run_text(RUNS[6]))
+    assert parsed.variables == [("RED course", 200.0), ("RED speed", 8.0), ("BLUE patrol", "box")]
+    assert not parsed.variable_problems
+
+
+def test_blue_ones_sonar_cuts_are_on_red_one_within_its_range(tmp_path: Path) -> None:
+    """BLUE ONE's bow sonar holds RED ONE only within the detection range for RED ONE's
+    speed, so First detection gives a row for every run, further off when RED is faster."""
+    text = run_text(RUNS[6])
+    parsed = parse_rep(text)
+    assert parsed.sensor_cuts and not parsed.errors
+    assert {c.track for c in parsed.sensor_cuts} == {"BLUE ONE"}
+    assert {c.sensor for c in parsed.sensor_cuts} == {"Bow sonar"}
+    catalogue = Catalogue.create(tmp_path / "trial", "trial", "Barrier trial", "Runs.")
+    write_runs(tmp_path / "runs")
+    import_runs(catalogue, tmp_path / "runs")
+    ranges: dict[float, list[float]] = {4.0: [], 8.0: []}
+    for run in RUNS:
+        plot = catalogue.read_plot(run.file_name.removesuffix(".rep"))
+        tracks = {
+            f.properties.name: TrackPath.from_feature(f)
+            for f in plot.features
+            if str(f.properties.kind) == "track"
+        }
+        cuts = sorted(
+            parse_utc(f.properties.time)
+            for f in plot.features
+            if str(f.properties.kind) == "sensor_cut"
+        )
+        assert cuts, run.title
+        first = cuts[0]
+        reach, _ = range_bearing(
+            tracks["BLUE ONE"].position_at(first), tracks["RED ONE"].position_at(first)
+        )
+        assert reach.value <= DETECTION_RANGE_NMI[run.red_speed_kn] * 1852.0 + 1.0
+        ranges[run.red_speed_kn].append(reach.value)
+    assert min(ranges[8.0]) > 0 and sum(ranges[8.0]) > 1.3 * sum(ranges[4.0])
