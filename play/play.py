@@ -931,6 +931,31 @@ def gather_runs(request_json: str) -> str:
     return json.dumps({"result": result.model_dump(mode="json", exclude_none=True)})
 
 
+def save_result(request_json: str) -> str:
+    """A gathered result saved as a catalogue item of its own, as debrief/save_result saves
+    it (CAP-26): its parents the plots that contributed, at the revisions they ran at."""
+    request = json.loads(request_json)
+    result = models.CrossPlotResult.model_validate(request["result"])
+    parents, extent = across.parents_of(result, {"play": _cat()})
+    if not parents:
+        return json.dumps({"error": "No plot contributed to this result, so it is not saved."})
+    title = (request.get("title") or "").strip() or across.default_title(result)
+    try:
+        item = _cat().save_result(result, title, parents, extent)
+    except CatalogueError as error:
+        return json.dumps({"error": str(error)})
+    return json.dumps({"store": "play", "item": item.id, "title": title})
+
+
+def read_result(item: str) -> str:
+    """A saved result's tables and plots (CAP-26)."""
+    try:
+        result = _cat().read_result(item)
+    except (CatalogueError, OSError, ValueError) as error:
+        return json.dumps({"error": str(error)})
+    return json.dumps({"result": result.model_dump(mode="json", exclude_none=True)})
+
+
 def _change_tags(plots: list[dict[str, str]], change: Any) -> str:
     """Each plot's tags changed in its item, not a revision (BRW-18): the plots that
     changed, and those left out with why (BRW-21)."""
