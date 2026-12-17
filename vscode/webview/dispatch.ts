@@ -65,8 +65,8 @@ export const SENT: Record<Component, readonly MessageKind[]> = {
   map: ["ready", "selection_changed", "time_changed", "viewport_changed", "show_hidden", "edit_annotation", "edit_track", "fix_chosen", "resolve_asked", "cut_chosen", "annotation_drawn", "image_rendered", "latest_asked", "tma_preview", "tma_guessed"],
   form: ["ready", "cancel", "run_tool"],
   annotation: ["ready", "cancel", "save_annotation", "delete_annotation"],
-  results: ["ready"],
-  browser: ["ready", "plot_open_asked", "tags_asked", "favourite_asked", "browser_state_changed", "sketch_asked", "tag_rename_asked", "focus_asked"],
+  results: ["ready", "plot_open_asked"],
+  browser: ["ready", "plot_open_asked", "tags_asked", "favourite_asked", "browser_state_changed", "sketch_asked", "tag_rename_asked", "focus_asked", "set_run_asked", "set_run_cancelled"],
 };
 
 /** A component's receiver: each message checked, one its page never sends refused, the rest handled. Resolves when the handler has. */
@@ -122,6 +122,9 @@ export interface BrowserHandlers {
   sketch(plot: PlotInStore): unknown;
   renameTag(tag: string, to: string | undefined): unknown;
   focus(): unknown;
+  /** Run a tool across these plots (BRW-26): the shared flow (panels/flows/crossplot.ts). */
+  runOnSet(plots: PlotInStore[]): unknown;
+  cancelRun(): unknown;
 }
 /** The Plot browser's callbacks as messages (docs/plot-browser-srd.md). */
 export const browserEvents = (send: Send): PlotBrowserHost => ({
@@ -132,6 +135,8 @@ export const browserEvents = (send: Send): PlotBrowserHost => ({
   sketch: (plot) => send({ kind: "sketch_asked", plot_in_store: plot }),
   renameTag: (tag, to) => send({ kind: "tag_rename_asked", tag_name: tag, ...(to !== undefined && { tag_renamed_to: to }) }),
   focus: () => send({ kind: "focus_asked" }),
+  runOnSet: (plots) => send({ kind: "set_run_asked", plots }),
+  cancelRun: () => send({ kind: "set_run_cancelled" }),
 });
 export const receiveBrowser = (h: BrowserHandlers, check: Check, refused: Refused) =>
   receiver(
@@ -145,6 +150,8 @@ export const receiveBrowser = (h: BrowserHandlers, check: Check, refused: Refuse
       sketch_asked: (m) => h.sketch(m.plot_in_store),
       tag_rename_asked: (m) => h.renameTag(m.tag_name, m.tag_renamed_to ?? undefined),
       focus_asked: () => h.focus(),
+      set_run_asked: (m) => h.runOnSet(m.plots),
+      set_run_cancelled: () => h.cancelRun(),
     },
     check,
     refused,
@@ -344,4 +351,6 @@ export const receiveAnnotation = (h: AnnotationHandlers, check: Check, refused: 
     refused,
   );
 
-export const receiveResults = (h: { ready(): void }, check: Check, refused: Refused) => receiver("results", { ready: () => h.ready() }, check, refused);
+/** The results page: ready, and a row of a cross-plot result asking for its plot (CAP-30). */
+export const receiveResults = (h: { ready(): void; open(plot: PlotInStore): unknown }, check: Check, refused: Refused) =>
+  receiver("results", { ready: () => h.ready(), plot_open_asked: (m) => h.open(m.plot_in_store) }, check, refused);

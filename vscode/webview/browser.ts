@@ -23,6 +23,7 @@ onMessage((message) => {
     pageShown(message.browser.plots.length > 0);
   }
   if (message.sketch) control.sketched(message.sketch);
+  if (message.set_run) control.running(message.set_run);
   if (message.browser_focus !== undefined && message.browser_focus !== null) control.focused(message.browser_focus);
   if (message.message !== undefined && message.message !== null) control.say(message.message);
 });

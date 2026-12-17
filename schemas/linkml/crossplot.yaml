@@ -94,3 +94,13 @@ classes:
         multivalued: true
         inlined_as_list: true
         required: true
+
+  SetRunProgress:
+    description: "How far a cross-plot run has got, as the Plot browser shows it: the tool, how many plots of how many are done, and whether the run has finished (BRW-27)."
+    attributes:
+      tool_title: {required: true}
+      done: {range: integer, required: true}
+      of: {range: integer, required: true}
+      finished:
+        range: boolean
+        description: The run has finished, gathered or cancelled; the browser stops showing it.

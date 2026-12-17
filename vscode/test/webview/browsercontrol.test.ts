@@ -24,7 +24,7 @@ const view = fixture.browser!;
 beforeEach(() => {
   element = document.createElement("div");
   document.body.append(element);
-  host = { open: vi.fn(), tags: vi.fn(), favourite: vi.fn(), stateChanged: vi.fn(), sketch: vi.fn(), renameTag: vi.fn(), focus: vi.fn() };
+  host = { open: vi.fn(), tags: vi.fn(), favourite: vi.fn(), stateChanged: vi.fn(), sketch: vi.fn(), renameTag: vi.fn(), focus: vi.fn(), runOnSet: vi.fn(), cancelRun: vi.fn() };
   control = new PlotBrowserControl(element, host);
 });
 
@@ -292,6 +292,22 @@ describe("the Plot browser's sets (BRW-25, BRW-28)", () => {
     expect(q(".brw-status").textContent).toBe("Tagging 6 plots Monte Carlo A…");
     q("[data-untag='Odd']").click();
     expect(host.tags).toHaveBeenLastCalledWith(all6, [], ["Odd"]);
+  });
+
+  it("runs a tool on the set, showing how far it has got with Cancel until it finishes (BRW-26, BRW-27)", () => {
+    control.show(mixed());
+    control.selectAll();
+    q(".brw-details .brw-run-set").click();
+    const all6 = control.selectedPlots.map((p) => ({ store: p.store, item: p.item }));
+    expect(host.runOnSet).toHaveBeenLastCalledWith(all6);
+    expect(control.runShowing).toBeUndefined();
+    control.running({ tool_title: "Track summary", done: 2, of: 6 });
+    expect(control.runShowing).toBe("Track summary: 2 of 6 plots…");
+    q(".brw-run-cancel").click();
+    expect(host.cancelRun).toHaveBeenCalledOnce();
+    expect(control.runShowing).toBe("Cancelling…");
+    control.running({ tool_title: "Track summary", done: 3, of: 6, finished: true });
+    expect(control.runShowing).toBeUndefined();
   });
 
   it("keeps the selection the host still shows when the plots come again", () => {

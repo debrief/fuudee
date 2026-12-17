@@ -149,3 +149,39 @@ def test_the_playground_reads_a_plots_features_for_the_browsers_sketch(plot, mon
     tracks = [f for f in features if f["properties"].get("kind") == "track"]
     assert tracks and all(f["geometry"]["coordinates"] for f in tracks)
     assert "error" in json.loads(play.plot_features("gone"))
+
+
+def test_the_playground_runs_a_tool_across_plots_as_the_service_does(plot, monkeypatch):
+    """CAP-26, CAP-27, CAP-30: one plot run read-only through across.run_on_plot, then gathered."""
+    play = _play()
+    catalogue, item = plot
+    monkeypatch.setattr(play, "catalogue", catalogue)
+    assert json.loads(play.offered(json.dumps(["track", "track"]), True)) == ["core.track_summary"]
+    steps = len(catalogue.history(item).steps())
+    request = {"store": "play", "item": item, "tool": "core.track_summary", "parameters": []}
+    ran = json.loads(play.run_on_plot(json.dumps({**request, "track_names": ["nelson", "BLUE"]})))
+    assert ran["run"]["outcome"] == "contributed"
+    assert ran["run"]["content_hash"]
+    missing = json.loads(play.run_on_plot(json.dumps({**request, "track_names": ["GONE"]})))
+    assert missing["run"]["outcome"] == "skipped"
+    refused = json.loads(
+        play.run_on_plot(
+            json.dumps({**request, "tool": "core.range_rings", "track_names": ["NELSON"]})
+        )
+    )
+    assert "error" in refused
+    assert len(catalogue.history(item).steps()) == steps  # nothing written
+    gathered = json.loads(
+        play.gather_runs(
+            json.dumps(
+                {
+                    "tool": "core.track_summary",
+                    "track_names": ["NELSON", "BLUE"],
+                    "runs": [ran["run"], missing["run"]],
+                    "started": "2026-12-16T08:00:00.000Z",
+                }
+            )
+        )
+    )["result"]
+    assert [p["outcome"] for p in gathered["plots"]] == ["contributed", "skipped"]
+    assert gathered["tables"][0]["table"]["columns"][0]["name"] == "Plot"
