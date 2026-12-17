@@ -23,6 +23,8 @@ The product owner chose closest point of approach and first detection as the fir
 
 `debrief/run_on_plot` reads the plot's item and returns its variables with the run (`CrossPlotRun.variables`). `across.gather` then puts a column for each variable after the Plot column of every table, in the order the variables are first met among the contributing plots. A variable every contributing plot holds as a number is a column of numbers, ready to chart; otherwise a column of text, a plot without it given an empty string. The run list in the result keeps each plot's variables, so a saved result still says which run was which (CAP-27).
 
+A variable named like one of the tool's own columns (*Range*, say) gives two columns of that name; renaming one is left until it happens.
+
 Gathering, not the tool, adds them: a tool sees one plot and knows nothing of a study. Any tool that runs on a set gains the columns with no change.
 
 ## CPA (CAP-41)
