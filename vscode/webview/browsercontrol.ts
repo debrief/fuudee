@@ -489,7 +489,8 @@ export class PlotBrowserControl {
     if (!key || kept || this.state.map_folded) return;
     this.sketchTimer = setTimeout(() => {
       const plot = this.find(key);
-      if (plot && key === this.sketchWanted && !this.sketches.has(key)) this.host.sketch({ store: plot.store, item: plot.item });
+      // A saved result has no tracks to sketch (CAP-26).
+      if (plot && !plot.result && key === this.sketchWanted && !this.sketches.has(key)) this.host.sketch({ store: plot.store, item: plot.item });
     }, SKETCH_DELAY);
   }
 
@@ -529,8 +530,18 @@ export class PlotBrowserControl {
     this.filters.innerHTML = `${fold}
 <h3>Catalogues</h3><ul>${catalogues || `<li class="brw-quiet">None</li>`}</ul>
 <h3>Tags</h3><ul>${tagList || `<li class="brw-quiet">No plot is tagged yet</li>`}</ul>
-<h3>Favourites</h3><ul><li><label><input type="checkbox" data-favourites${this.state.favourites_only ? " checked" : ""}> Favourites only</label></li></ul>`;
+<h3>Favourites</h3><ul><li><label><input type="checkbox" data-favourites${this.state.favourites_only ? " checked" : ""}> Favourites only</label></li></ul>${this.kindFilter()}`;
     this.drawRenameButtons();
+  }
+
+  /** Plots or saved results (CAP-26): offered once a catalogue holds a result. */
+  private kindFilter(): string {
+    const results = this.view.plots.filter((p) => p.result).length;
+    if (!results) return "";
+    const kinds = new Set(this.state.kinds ?? []);
+    const box = (kind: "plot" | "result", label: string, n: number) =>
+      `<li><label><input type="checkbox" data-kind="${kind}"${kinds.has(kind) ? " checked" : ""}> <span class="brw-facet">${label}</span> <span class="brw-quiet">${n}</span></label></li>`;
+    return `<h3>Kind</h3><ul>${box("plot", "Plots", this.view.plots.length - results)}${box("result", "Saved results", results)}</ul>`;
   }
 
   private filterChanged(input: HTMLInputElement): void {
@@ -543,6 +554,11 @@ export class PlotBrowserControl {
       this.change({ ...this.state, tags: input.checked ? [...tags, tag] : tags });
     } else if ("favourites" in input.dataset) {
       this.change({ ...this.state, favourites_only: input.checked });
+    } else if (input.dataset.kind === "plot" || input.dataset.kind === "result") {
+      const kind: "plot" | "result" = input.dataset.kind;
+      const kinds = (this.state.kinds ?? []).filter((k) => k !== kind);
+      const next = input.checked ? [...kinds, kind] : kinds;
+      this.change({ ...this.state, kinds: next.length ? next : undefined });
     }
   }
 
@@ -603,7 +619,7 @@ export class PlotBrowserControl {
     const classes = ["brw-row", picked ? "brw-selected" : "", key === this.selected ? "brw-current" : "", isOpen ? "brw-open" : "", key === this.hovered ? "brw-hovered" : ""].filter(Boolean).join(" ");
     return `<div role="row" id="brw-row-${row}" class="${classes}" data-plot="${escape(key)}" aria-selected="${picked}" style="top:${row * ROW_HEIGHT}px">
 <div role="gridcell" class="brw-cell brw-c-fav"><button type="button" class="brw-star" data-favourite aria-pressed="${!!plot.favourite}" aria-label="${plot.favourite ? "Favourite: press to remove" : "Not a favourite: press to add"}" title="${plot.favourite ? "Remove from favourites" : "Add to favourites"}">${plot.favourite ? "★" : "☆"}</button></div>
-<div role="gridcell" class="brw-cell brw-c-title" title="${escape(`${plot.title}\n${catalogue?.title ?? plot.store} · ${period}`)}"><span class="brw-title">${isOpen ? `<span class="brw-open-mark"><span aria-hidden="true">◉</span> Open</span> ` : ""}${escape(plot.title)}</span><span class="brw-sub">${escape(catalogue?.title ?? plot.store)} · ${escape(period)}</span></div>
+<div role="gridcell" class="brw-cell brw-c-title" title="${escape(`${plot.title}\n${catalogue?.title ?? plot.store} · ${period}`)}"><span class="brw-title">${isOpen ? `<span class="brw-open-mark"><span aria-hidden="true">◉</span> Open</span> ` : ""}${plot.result ? `<span class="brw-result-mark"><span aria-hidden="true">▦</span> Result</span> ` : ""}${escape(plot.title)}</span><span class="brw-sub">${escape(catalogue?.title ?? plot.store)} · ${escape(period)}</span></div>
 <div role="gridcell" class="brw-cell brw-c-cat" title="${escape(catalogue?.title ?? plot.store)}">${escape(catalogue?.title ?? plot.store)}</div>
 <div role="gridcell" class="brw-cell brw-c-plat" title="${escape(platforms)}">${escape(platforms) || `<span class="brw-quiet">None</span>`}</div>
 <div role="gridcell" class="brw-cell brw-c-tags" title="${escape(tags.join(", "))}">${tags.length ? `<span class="brw-tag">${escape(tags[0])}</span>${tags.length > 1 ? ` <span class="brw-quiet">+${tags.length - 1}</span>` : ""}` : ""}</div>
@@ -743,11 +759,11 @@ export class PlotBrowserControl {
 <dl>
 <dt>Catalogue</dt><dd>${escape(catalogue?.title ?? plot.store)}${catalogue?.read_only ? ", read-only" : ""}</dd>
 <dt>Period</dt><dd>${escape(describePlotPeriod(plot))}</dd>
-<dt>Platforms</dt><dd>${escape((plot.platforms ?? []).join(", ")) || `<span class="brw-quiet">None</span>`}</dd>
+${plot.result ? `<dt>Saved result</dt><dd>Gathered from ${plural(plot.parents ?? 0, "plot")}</dd>` : `<dt>Platforms</dt><dd>${escape((plot.platforms ?? []).join(", ")) || `<span class="brw-quiet">None</span>`}</dd>`}
 <dt>Tags</dt><dd><ul class="brw-tags">${tagItems || `<li class="brw-quiet">None</li>`}</ul>${adder}${changed ? `<p class="brw-quiet">${escape(changed)}</p>` : ""}</dd>
 </dl>
 <div class="brw-actions">
-<button type="button" class="brw-open-plot">${isOpen ? "Show plot" : "Open plot"}</button>
+<button type="button" class="brw-open-plot">${plot.result ? "Open result" : isOpen ? "Show plot" : "Open plot"}</button>
 <button type="button" class="brw-fav-toggle" aria-pressed="${!!plot.favourite}">${plot.favourite ? "★ Favourite" : "☆ Add to favourites"}</button>
 </div>`;
     if (this.adding) {

@@ -167,6 +167,49 @@ def test_gathering_needs_an_agent_and_runs(client: TestClient) -> None:
     assert no_runs["error"]["message"] == "gather_runs needs runs, one for each plot of the set"
 
 
+def test_a_gathered_result_is_saved_as_an_item_whose_parents_are_the_plots_that_ran(
+    client: TestClient, tmp_path: Path
+) -> None:
+    """CAP-26, CAP-27, SUB-23: its own item, never a plot, its parents at their revisions."""
+    runs = run_set(client, "core.track_summary", ["NELSON", "BLUE"], ["run-1", "run-3"])
+    gathered = rpc(
+        client,
+        "debrief/gather_runs",
+        {
+            "tool": "core.track_summary",
+            "track_names": ["NELSON", "BLUE"],
+            "runs": runs,
+            "started": STARTED,
+            "agent": AGENT,
+        },
+    )["result"]
+    store = runs[0]["store"]
+    saved = rpc(client, "debrief/save_result", {"store": store, "result": gathered, "agent": AGENT})
+    assert saved["result"] == {
+        "store": store,
+        "item": "track-summary-1-of-2-plots",
+        "title": "Track summary, 1 of 2 plots",
+    }
+    trial = Catalogue.open(tmp_path / "trial")
+    item = trial.read_item("track-summary-1-of-2-plots")
+    [parent] = item.properties.debrief_parents
+    assert (parent.catalogue, parent.item) == ("trial", "run-1")
+    assert parent.revision == runs[0]["content_hash"]
+    assert item.bbox == trial.read_item("run-1").bbox
+    assert trial.read_result(item.id).model_dump(mode="json", exclude_none=True) == gathered
+    assert "track-summary-1-of-2-plots" not in trial.plot_ids()
+    # Never opened as a plot.
+    opened = rpc(client, "debrief/open", {"store": store, "item": item.id})
+    assert "There is no plot" in opened["error"]["message"]
+    # A result no plot contributed to is not saved.
+    nothing = {**gathered, "plots": [{**runs[1], "result": None}]}
+    nothing["plots"][0].pop("result")
+    refused = rpc(
+        client, "debrief/save_result", {"store": store, "result": nothing, "agent": AGENT}
+    )
+    assert refused["error"]["message"] == "No plot contributed to this result, so it is not saved."
+
+
 def test_the_command_line_runs_a_tagged_set_unattended_several_at_once(
     config_file: Path, tmp_path: Path
 ) -> None:

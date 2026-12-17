@@ -24,8 +24,17 @@ How a tool runs across a set of plots and its results are gathered into one (CAP
 
 `python -m debrief_tools run-across` chooses the plots by tag (across every configured catalogue), by store or one by one, runs them in a pool of spawned worker processes (`--jobs`, one plot each at a time, `--timeout` each), says progress on stderr and writes the `CrossPlotResult` as JSON. Ctrl+C marks the rest not reached and still writes the result. It exits 0 when every plot contributed, 1 when some did not, 2 when the request is refused.
 
+## Saving a result (CAP-26, SUB-23)
+
+Decision, product owner, 16 Dec 2026: a saved result is listed in the Catalogues tree and the Plot browser, marked as a result and filterable.
+
+- **Its own item.** `debrief/save_result` (`Catalogue.save_result`) writes a STAC item with `debrief:item_kind: result`, a `result` asset holding a `saved_result` file (the `CrossPlotResult`), and `debrief:parents`: each plot that contributed, by its catalogue's id, item, title and the content hash it ran at. Parents are authoritative; `derived_from` links are written only for parents in the same catalogue, as a hint. Its extent is the union of its parents'. Its id is a slug of its title, made unique; the item is written exclusively, so two saves cannot take one id. Both files are checked before either is written.
+- **Where.** The analyst picks the catalogue (the writable one holding most of its plots offered first), then the title (by default *Track summary, 12 of 40 plots*). Saving writes no plot, so it is in `leaves_plot`.
+- **Kept apart from plots.** `Catalogue.item_ids()` lists every item; `plot_ids()` lists plots only, and every reader of plots (summaries, collation, figures, the command line's selection, the service's history methods) uses it. A result can be tagged like a plot (BRW-18).
+- **Listed.** The tree shows a result with a table icon, *Result · from N plots · period*, no tracks or collation marks. The Plot browser marks its row *▦ Result*, says *Gathered from N plots* in its details, asks no sketch, and offers a **Kind** filter (Plots, Saved results) only when a catalogue holds results. Opening a result (`debrief.openPlot`, the browser's Open result) shows it in the results panel; it is not run on as part of a set.
+
 ## Not here
 
-- Saving the gathered result as its own catalogue item linked to each plot as a parent (CAP-26, SUB-23): PR 8.
-- The Plot browser's Run tool on set, progress, Cancel and the results drill-down: PR 7.
+- Asking to save into a catalogue written by a newer Debrief (SUB-35): the refusal is shown as the reason the result was not saved.
+- Finding a plot's results from the plot (walking the catalogues for items naming it as a parent).
 - Parallel runs from the service: the service has one worker; the browser runs plots one after another.

@@ -22,9 +22,10 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-from debrief_kernel.time import format_utc
+from debrief_kernel.time import format_utc, parse_utc
 from debrief_schemas import models
 from debrief_stac import Catalogue, CatalogueError, HistoryError
+from debrief_stac.catalogue import Extent
 from debrief_tools.declare import Tool
 from debrief_tools.parameters import ParameterError, bind
 from debrief_tools.registry import Registry
@@ -266,3 +267,58 @@ def describe(result: models.CrossPlotResult) -> str:
         if counts.get(outcome):
             said.append(f"{counts[outcome]} {words}")
     return ", ".join(said) + "."
+
+
+def default_title(result: models.CrossPlotResult) -> str:
+    """A saved result's title when the analyst gives none: the tool, and how many plots."""
+    ran = sum(1 for run in result.plots if str(run.outcome) == "contributed")
+    return f"{result.tool_title}, {ran} of {len(result.plots)} plots"
+
+
+def parents_of(
+    result: models.CrossPlotResult, catalogues: dict[str, Catalogue]
+) -> tuple[list[models.ItemRef], Extent]:
+    """Each plot that contributed, by its catalogue's own id and the content hash it ran at
+    (CAP-27, SUB-23), and the extent they cover together, for the result's item. A plot in
+    a store not given is named by its store id."""
+    parents: list[models.ItemRef] = []
+    boxes: list[tuple[float, float, float, float]] = []
+    starts: list[int] = []
+    ends: list[int] = []
+    for run in result.plots:
+        if str(run.outcome) != "contributed" or not run.content_hash:
+            continue
+        catalogue = catalogues.get(run.store)
+        parents.append(
+            models.ItemRef(
+                catalogue=catalogue.id if catalogue else run.store,
+                item=run.item,
+                title=run.title,
+                revision=run.content_hash,
+            )
+        )
+        if catalogue is None:
+            continue
+        try:
+            item = catalogue.read_item(run.item)
+        except (CatalogueError, OSError, ValueError):
+            continue
+        props = item.properties
+        if item.bbox:
+            boxes.append(tuple(item.bbox))
+        start = props.start_datetime or props.datetime
+        end = props.end_datetime or props.datetime
+        if start and end:
+            starts.append(parse_utc(start))
+            ends.append(parse_utc(end))
+    bbox = (
+        (
+            min(b[0] for b in boxes),
+            min(b[1] for b in boxes),
+            max(b[2] for b in boxes),
+            max(b[3] for b in boxes),
+        )
+        if boxes
+        else None
+    )
+    return parents, Extent(bbox, min(starts) if starts else None, max(ends) if ends else None)

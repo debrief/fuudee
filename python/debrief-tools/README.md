@@ -40,6 +40,7 @@ It prints `{"port": N, "tools": M}` once it is listening. The VS Code extension:
 | `debrief/tools_for_selection` |  |  | `debrief.tools_for_selection` | The tools on offer for a selection, by its feature kinds (TL-08). |
 | `debrief/run_on_plot` |  |  | `debrief.run_on_plot` | Runs a tool read-only on one plot of a set, on the tracks named; writes nothing. |
 | `debrief/gather_runs` |  | yes | `debrief.gather_runs` | Gathers each plot's run of a set into one result, a Plot column first, with every plot and what became of it. |
+| `debrief/save_result` |  | yes | `debrief.save_result` | Saves a cross-plot result as a catalogue item of its own, its parents each plot that contributed. |
 | `debrief/stores` |  |  | `debrief.stores` | The stores in the analyst's configuration. |
 | `debrief/create_catalogue` |  |  | `debrief.create_catalogue` | Creates an empty catalogue in a folder and adds it to the configuration. |
 | `debrief/set_tags` |  | yes | `debrief.set_tags` | Adds tags to plots and removes them, ignoring case; not a step in any plot's history. |
@@ -107,7 +108,7 @@ It prints `{"port": N, "tools": M}` once it is listening. The VS Code extension:
 More on some of them:
 
 - `debrief/tools_for_selection` (`{"kinds": ["track", "track"]}`), which returns the names of the tools on offer; with `"set_of_plots": true`, only those that can run across a set of plots;
-- cross-plot runs (CAP-26, [design note](../../docs/notes/cross-plot-runs.md)): `debrief/run_on_plot` (`{"store", "item", "tool", "track_names", "parameters"}`) runs a tool read-only on one plot, on the tracks named, and says whether it `contributed` (with its `content_hash` and `result`) or was `skipped` or `failed`, and why; `debrief/gather_runs` (`{"tool", "track_names", "parameters", "runs", "agent", "started"}`) gathers the runs into one result, a Plot column first, listing every plot;
+- cross-plot runs (CAP-26, [design note](../../docs/notes/cross-plot-runs.md)): `debrief/run_on_plot` (`{"store", "item", "tool", "track_names", "parameters"}`) runs a tool read-only on one plot, on the tracks named, and says whether it `contributed` (with its `content_hash` and `result`) or was `skipped` or `failed`, and why; `debrief/gather_runs` (`{"tool", "track_names", "parameters", "runs", "agent", "started"}`) gathers the runs into one result, a Plot column first, listing every plot; `debrief/save_result` (`{"store", "title"?, "result", "agent"}`) saves it as a catalogue item of its own, its parents the plots that contributed;
 - `debrief/stores`, `debrief/create_catalogue` and `debrief/import` (`{"store", "path", "agent"}`: a REP file, a legacy `.dpf` plot, or a Word (`.docx`, `.doc`) or PDF narrative, a plot of its entries, or of an ASW document's track named `track_name`; returns the new item and what was not imported, `omitted`). `debrief/import_rep` is the same method under its old name;
 - `debrief/add_plot_file` (`{"store", "path", "agent"}`): adds a Debrief plot file received from a colleague, with its whole history, after checking the history's checksums; returns the new `item`, its `title` and how many `steps` came with it;
 - a plot's history (SUB-21), each taking `{"store", "item"}`:

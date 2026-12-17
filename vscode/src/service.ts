@@ -427,6 +427,11 @@ export class ToolService {
     return this.call("debrief/gather_runs", params);
   }
 
+  /** Save a gathered result as a catalogue item of its own, its parents the plots that contributed (CAP-26). */
+  async saveResult(params: RpcParams<"debrief/save_result">): Promise<RpcReply<"debrief/save_result">> {
+    return this.call("debrief/save_result", params);
+  }
+
   /**
    * Colour tracks, or hide or show features: a recorded, undoable step like any
    * change (SUB-22, decision 12 Oct). Fails with CONFLICT if the plot changed since base.

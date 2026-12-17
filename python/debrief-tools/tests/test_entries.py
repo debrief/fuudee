@@ -185,3 +185,21 @@ def test_the_playground_runs_a_tool_across_plots_as_the_service_does(plot, monke
     )["result"]
     assert [p["outcome"] for p in gathered["plots"]] == ["contributed", "skipped"]
     assert gathered["tables"][0]["table"]["columns"][0]["name"] == "Plot"
+    # both runs above are of the one plot, which a saved result may not list twice
+    once = json.loads(
+        play.gather_runs(
+            json.dumps(
+                {
+                    "tool": "core.track_summary",
+                    "track_names": ["NELSON", "BLUE"],
+                    "runs": [ran["run"]],
+                    "started": "2026-12-16T08:00:00.000Z",
+                }
+            )
+        )
+    )["result"]
+    saved = json.loads(play.save_result(json.dumps({"result": once})))
+    assert saved["title"] == "Track summary, 1 of 1 plots"
+    assert json.loads(play.read_result(saved["item"]))["result"]["plots"] == once["plots"]
+    assert "error" in json.loads(play.save_result(json.dumps({"result": gathered})))
+    assert saved["item"] not in catalogue.plot_ids()

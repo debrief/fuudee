@@ -43,6 +43,7 @@ export const LEAVES_PLOT = new Set([
   "debrief/rep_tracks",
   "debrief/review_flags",
   "debrief/run_on_plot",
+  "debrief/save_result",
   "debrief/sensors",
   "debrief/set_tags",
   "debrief/stores",

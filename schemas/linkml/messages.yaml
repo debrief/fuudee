@@ -123,6 +123,7 @@ enums:
       set_run_asked: {}
       set_run_cancelled: {}
       show_cross_plot: {}
+      result_save_asked: {}
 
 slots:
   # The members webview messages carry; each kind's class names its own.
@@ -1002,6 +1003,12 @@ classes:
       kind: {equals_string: set_run_asked}
       plots: {required: true}
 
+  ResultSaveAskedMessage:
+    is_a: WebviewMessageBase
+    description: "Results to host: save the cross-plot result shown as a catalogue item of its own, its parents the plots that contributed (CAP-26). The host asks which catalogue and the title, then answers with show_cross_plot."
+    slot_usage:
+      kind: {equals_string: result_save_asked}
+
   SetRunCancelledMessage:
     is_a: WebviewMessageBase
     description: "Plot browser to host: cancel the run across a set of plots; the plots not yet run are listed as not reached (BRW-27, CAP-27)."
@@ -1010,8 +1017,8 @@ classes:
 
   ShowCrossPlotMessage:
     is_a: WebviewMessageBase
-    description: "Host to results: a tool's results gathered from a set of plots (cross_plot), each row naming its plot, which the analyst can open (CAP-30)."
-    slots: [cross_plot]
+    description: "Host to results: a tool's results gathered from a set of plots (cross_plot), each row naming its plot, which the analyst can open (CAP-30); plot_in_store, where it is saved, if it is (CAP-26); message, what became of saving it."
+    slots: [cross_plot, plot_in_store, message]
     slot_usage:
       kind: {equals_string: show_cross_plot}
       cross_plot: {required: true}

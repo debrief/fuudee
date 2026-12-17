@@ -107,6 +107,36 @@ describe("the Plot browser", () => {
   });
 });
 
+describe("saved results in the Plot browser (CAP-26)", () => {
+  const withResult = (): BrowserView => {
+    const shown = many(3);
+    shown.plots[2] = { ...shown.plots[2], title: "Track summary, 2 of 2 plots", result: true, parents: 2 };
+    return shown;
+  };
+  it("marks a result's row in words, and offers the Kind filter only when there are results", () => {
+    control.show(many(2));
+    expect(q(".brw-filters").textContent).not.toContain("Kind");
+    control.show(withResult(), { sort: "title" });
+    expect(all(".brw-result-mark")).toHaveLength(1);
+    expect(q(".brw-filters").textContent).toContain("Saved results 1");
+    q<HTMLInputElement>("[data-kind='result']").click();
+    expect(control.shownPlots.map((p) => p.item)).toEqual(["run-2"]);
+    expect(host.stateChanged).toHaveBeenLastCalledWith(expect.objectContaining({ kinds: ["result"] }));
+    expect(all(".brw-chip").map((c) => c.textContent?.replace(" ×", ""))).toEqual(["Results only"]);
+    q<HTMLInputElement>("[data-kind='result']").click();
+    expect(control.shownPlots).toHaveLength(3);
+  });
+  it("says what a result was gathered from, opens it with Open result, and asks no sketch of it", () => {
+    control.show(withResult(), { kinds: ["result"] });
+    all(".brw-row")[0].querySelector<HTMLElement>(".brw-c-title")!.click();
+    expect(q(".brw-details").textContent).toContain("Gathered from 2 plots");
+    expect(q(".brw-open-plot").textContent).toBe("Open result");
+    q<HTMLButtonElement>(".brw-open-plot").click();
+    expect(host.open).toHaveBeenCalledWith({ store: "sim", item: "run-2" });
+    expect(host.sketch).not.toHaveBeenCalled();
+  });
+});
+
 describe("the Plot browser's details (BRW-40, BRW-41)", () => {
   beforeEach(() => {
     control.show(view);

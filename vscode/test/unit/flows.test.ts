@@ -24,10 +24,10 @@ import { describeTimes } from "../../src/format.js";
 import type { SensorPreview } from "../../src/sensorimport.js";
 import { PRESETS } from "../../webview/exportlogic.js";
 import { READ_ONLY } from "../../src/figures.js";
-import type { CrossPlotResult, CrossPlotRun, SetRunProgress, TagsReply } from "@debrief/schemas";
+import type { CrossPlotResult, CrossPlotRun, PlotInStore, SetRunProgress, TagsReply } from "@debrief/schemas";
 import type { CatalogueEntry } from "../../webview/panels/catalogues.js";
 import { browserView, favouritePlot, registerBrowser, renameTag, tagPlots, type BrowserHost, type Favourite } from "../../webview/panels/flows/browser.js";
-import { cancelSetRun, describeSetRun, runOnSet, sharedTracks, type CrossPlotHost } from "../../webview/panels/flows/crossplot.js";
+import { cancelSetRun, describeSetRun, isSavedResult, openResult, runOnSet, saveResult, sharedTracks, type CrossPlotHost } from "../../webview/panels/flows/crossplot.js";
 
 // --- A recording fake host --------------------------------------------------------------------------
 
@@ -1019,8 +1019,9 @@ const SET = [
   { store: "trial", item: "run-3" },
 ];
 
-function setHost(r: Recorder, outcomes: Record<string, CrossPlotRun["outcome"]> = {}): CrossPlotHost & { progress: SetRunProgress[]; shown?: CrossPlotResult } {
-  const host: CrossPlotHost & { progress: SetRunProgress[]; shown?: CrossPlotResult } = {
+type SetHost = CrossPlotHost & { progress: SetRunProgress[]; shown?: CrossPlotResult; savedAs?: PlotInStore; said?: string };
+function setHost(r: Recorder, outcomes: Record<string, CrossPlotRun["outcome"]> = {}): SetHost {
+  const host: SetHost = {
     ...browserHost(r),
     catalogues: () => SET_READ,
     progress: [],
@@ -1039,10 +1040,99 @@ function setHost(r: Recorder, outcomes: Record<string, CrossPlotRun["outcome"]> 
       return { tool, tool_title: "Track summary", tool_version: "1.0.0", track_names: names, parameters: [], agent: { kind: "person", name: "analyst" }, started, ended: started, tables: [], plots: runs } as CrossPlotResult;
     },
     setRunProgress: (progress) => void host.progress.push(progress),
-    showCrossPlot: (result) => void (host.shown = result),
+    showCrossPlot: (result, saved, message) => void Object.assign(host, { shown: result, savedAs: saved, said: message }),
+    saveResult: async (store, title, result) => (r.said.push({ call: ["saveResult", store, title, result.plots.length] }), { store, item: "saved-1", title }),
+    readResult: async (plot) => {
+      r.said.push({ call: ["readResult", plot.item] });
+      if (plot.item === "lost") throw new Error("The file is not there.");
+      return GATHERED;
+    },
   };
   return host;
 }
+
+const GATHERED = {
+  tool: "core.track_summary",
+  tool_title: "Track summary",
+  plots: [
+    { store: "trial", item: "run-1", title: "Run 1", outcome: "contributed" },
+    { store: "trial", item: "run-2", title: "Run 2", outcome: "skipped" },
+  ],
+} as CrossPlotResult;
+/** The set's catalogue with a second, writable one holding none of its plots, and a saved result. */
+const TWO_WRITABLE = {
+  catalogues: [
+    { ...SET_READ.catalogues[0], plots: [...SET_READ.catalogues[0].plots, { id: "saved-0", title: "Track summary, 3 of 3 plots", tracks: [], result: { parents: 3 } }] },
+    { store: "other", id: "other", title: "Other", location: "/data/other", readOnly: false, plots: [] },
+    { store: "castle", id: "castle", title: "CASTLE 26", location: "/data/castle", readOnly: true, plots: [] },
+  ],
+};
+
+describe("saving and opening a cross-plot result (shared flow, CAP-26)", () => {
+  it("asks the catalogue, the one holding its plots first, then the title; saves it and says where", async () => {
+    const r = new Recorder();
+    r.answers = ["trial", "Trial K summary "];
+    const host = Object.assign(setHost(r), { catalogues: () => TWO_WRITABLE });
+    await saveResult(host, GATHERED);
+    const [where, title] = r.asked as [Question, TextQuestion];
+    expect((where.choices as Choice[]).map((c) => [c.label, c.description])).toEqual([
+      ["Trial K", "holds 1 of its plots"],
+      ["Other", undefined],
+    ]);
+    expect(where.sequence).toEqual({ name: "Save result", step: 1, of: 2 });
+    expect(title.value).toBe("Track summary, 1 of 2 plots");
+    expect(r.calls).toContainEqual(["saveResult", "trial", "Trial K summary", 2]);
+    expect(host.savedAs).toEqual({ store: "trial", item: "saved-1" });
+    expect(host.said).toBe("Saved in Trial K as Trial K summary.");
+  });
+
+  it("asks no catalogue when only one can be changed, and shows the result again unsaved when cancelled", async () => {
+    const r = new Recorder();
+    r.answers = [undefined];
+    const host = setHost(r);
+    await saveResult(host, GATHERED);
+    expect(r.asked).toHaveLength(1);
+    expect(host.shown).toBe(GATHERED);
+    expect(host.savedAs).toBeUndefined();
+    expect(r.calls.filter((c) => c[0] === "saveResult")).toEqual([]);
+  });
+
+  it("says why it was not saved: no service, no catalogue that can be changed, or the service refused", async () => {
+    const r = new Recorder();
+    r.ready = false;
+    const host = setHost(r);
+    await saveResult(host, GATHERED);
+    expect(host.said).toMatch(/tool service/);
+    r.ready = true;
+    const readOnly = Object.assign(setHost(r), { catalogues: () => ({ catalogues: [TWO_WRITABLE.catalogues[2]] }) });
+    await saveResult(readOnly, GATHERED);
+    expect(readOnly.said).toBe("No catalogue can be changed here, so the result cannot be saved.");
+    r.answers = ["A title"];
+    const refusing = Object.assign(setHost(r), { saveResult: async () => Promise.reject(new Error("No plot contributed to this result, so it is not saved.")) });
+    await saveResult(refusing, GATHERED);
+    expect(refusing.said).toBe("The result was not saved: No plot contributed to this result, so it is not saved.");
+  });
+
+  it("knows a saved result by its catalogue's listing, and opens it in the results panel", async () => {
+    const r = new Recorder();
+    const host = Object.assign(setHost(r), { catalogues: () => TWO_WRITABLE });
+    expect(isSavedResult(host, { store: "trial", item: "saved-0" })).toBe(true);
+    expect(isSavedResult(host, { store: "trial", item: "run-1" })).toBe(false);
+    expect(await openResult(host, { store: "trial", item: "saved-0" })).toBeUndefined();
+    expect(host.shown).toBe(GATHERED);
+    expect(host.savedAs).toEqual({ store: "trial", item: "saved-0" });
+    expect(await openResult(host, { store: "trial", item: "lost" })).toBe("The result could not be read: The file is not there.");
+  });
+
+  it("runs a tool on plots only: saved results chosen with them are not run", async () => {
+    const r = new Recorder();
+    const host = Object.assign(setHost(r), { catalogues: () => TWO_WRITABLE });
+    expect(await runOnSet(host, [{ store: "trial", item: "saved-0" }])).toBe("Saved results are not plots: select plots to run a tool on.");
+    r.answers = [["NELSON"], "core.track_summary"];
+    await runOnSet(host, [SET[0], { store: "trial", item: "saved-0" }]);
+    expect(r.calls.filter((c) => c[0] === "runOnPlot").map((c) => c[2])).toEqual(["run-1"]);
+  });
+});
 
 describe("running a tool across a set of plots (shared flow, BRW-26, BRW-27)", () => {
   it("offers the track names every plot holds, ignoring case, as the first plot spells them", () => {

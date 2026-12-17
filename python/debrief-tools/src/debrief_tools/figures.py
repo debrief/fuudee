@@ -174,7 +174,7 @@ def _plot(service: ToolService, params: dict[str, Any]) -> tuple[models.KnownSto
         raise RpcError(INVALID_PARAMS, "this needs a store and an item")
     store = service.store(params.get("store"), writing=False)
     catalogue = Catalogue.open(Path(store.location))
-    if item not in catalogue.item_ids():
+    if item not in catalogue.plot_ids():
         raise RpcError(INVALID_PARAMS, f"There is no plot {item!r} in {store.title}.")
     return store, catalogue, item
 

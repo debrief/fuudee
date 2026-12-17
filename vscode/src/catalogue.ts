@@ -12,6 +12,7 @@ import { loadConfig, type ConfigError } from "@debrief/config";
 import {
   parseDocument,
   validateDocument,
+  type CrossPlotResult,
   type DebriefFeatureCollection,
   type ImageExport,
   type RevisionShown,
@@ -175,6 +176,14 @@ function assetPath(store: KnownStore, item: StacItem, asset: { href: string }): 
   const file = path.resolve(folder, asset.href);
   if (!file.startsWith(folder + path.sep)) throw new Error(`${item.id} refers to a file outside its folder: ${asset.href}`);
   return file;
+}
+
+/** A saved cross-plot result's tables and plots, from its result asset, checked against the schema (CAP-26). */
+export function readSavedResult(store: KnownStore, itemId: string): CrossPlotResult {
+  const item = parseDocument("stac_item", readFileSync(path.join(store.location, itemId, `${itemId}.json`), "utf8"));
+  const asset = item.properties["debrief:item_kind"] === "result" ? item.assets.result : undefined;
+  if (!asset) throw new Error(`${itemId} is not a saved result`);
+  return parseDocument("saved_result", readFileSync(assetPath(store, item, asset), "utf8")).result;
 }
 
 export function openPlot(store: KnownStore, itemId: string): OpenedPlot {

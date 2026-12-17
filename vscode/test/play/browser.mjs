@@ -112,8 +112,16 @@ export async function playBrowser(page, shot) {
   assert.match(await browser.locator(".brw-status").innerText(), /^Track summary ran on \d of 2 plots/);
   assert.ok(await browser.locator(".brw-run").isHidden(), "the run's progress goes when it finishes");
   await shot("browser-05-run-on-set");
+  // Saved as an item of its own (CAP-26): listed in the browser, marked as a result.
+  await results.getByRole("button", { name: "Save to catalogue…" }).click();
+  const titled = form(page, "Save result");
+  await titled.waitFor({ timeout: 60000 });
+  await titled.getByRole("button", { name: "OK" }).click();
+  await page.frameLocator(".frame-results").locator(".said", { hasText: /^Saved in / }).waitFor({ timeout: 60000 });
+  await browser.locator(".brw-row .brw-result-mark").first().waitFor({ timeout: 60000 });
+  await browser.locator("[data-kind='result']").waitFor();
   // A row's plot opened from the result (CAP-30).
-  await results.locator("td a.plot-link", { hasText: "Serial 1" }).first().click();
+  await page.frameLocator(".frame-results").locator("td a.plot-link", { hasText: "Serial 1" }).first().click();
   await page.waitForFunction(() => document.querySelector("#plots")?.value === "serial-1", undefined, { timeout: 60000 });
 }
 

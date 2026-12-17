@@ -46,6 +46,7 @@ export function matches(plot: BrowserPlot, state: BrowserState): boolean {
     if (!(plot.platforms ?? []).some((p) => wanted.has(platformKey(p)))) return false;
   }
   if (state.favourites_only && !plot.favourite) return false;
+  if (state.kinds?.length && !state.kinds.includes(plot.result ? "result" : "plot")) return false;
   if (state.area && !meets(plot.bbox ?? undefined, state.area)) return false;
   const filter = state.period;
   if (filter && (filter.start || filter.end)) {
@@ -122,6 +123,7 @@ export function chips(state: BrowserState, catalogues: readonly BrowserCatalogue
     out.push({ key: `platform:${platformKey(platform)}`, label: `Platform: ${platform}`, without: { ...state, platforms: state.platforms!.filter((p) => p !== platform) } });
   }
   if (state.favourites_only) out.push({ key: "favourites", label: "Favourites only", without: { ...state, favourites_only: false } });
+  if (state.kinds?.length === 1) out.push({ key: "kinds", label: state.kinds[0] === "result" ? "Results only" : "Plots only", without: { ...state, kinds: undefined } });
   const period = describeFilterPeriod(state.period);
   if (period) out.push({ key: "period", label: `Period: ${period}`, without: { ...state, period: undefined } });
   if (state.area) out.push({ key: "area", label: "In map view", without: { ...state, area: undefined, map_filter: undefined } });

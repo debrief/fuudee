@@ -83,7 +83,7 @@ def chosen_plots(
         store = named if named in locations else titles.get(named.casefold())
         if store is None:
             raise ValueError(f"There is no store {named!r} in your Debrief configuration.")
-        for item in Catalogue.open(Path(locations[store])).item_ids():
+        for item in Catalogue.open(Path(locations[store])).plot_ids():
             add(store, item)
     for pair in plots:
         store, sep, item = pair.partition(":")
@@ -96,7 +96,7 @@ def chosen_plots(
         for store in config.stores:
             try:
                 catalogue = Catalogue.open(Path(store.location))
-                for item in catalogue.item_ids():
+                for item in catalogue.plot_ids():
                     held = catalogue.read_item(item).properties.debrief_tags or []
                     if any(t.casefold() == key for t in held):
                         add(store.id, item)

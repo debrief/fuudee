@@ -192,6 +192,17 @@ class GatherRuns(Params):
     started: Annotated[StrictStr, Refusal("started must be the time the run began")]
 
 
+class SaveResult(Params):
+    store: Annotated[StrictStr, Refusal("save_result needs the store to save in")]
+    title: Annotated[StrictStr | None, Refusal("title must be text")] = None
+    result: Annotated[
+        dict[str, Any],
+        shaped(models.CrossPlotResult),
+        Refusal("save_result needs the result, as gather_runs gave it"),
+    ]
+    allow_newer_schema: StrictBool = False
+
+
 class Import(Params):
     # path, store and agent are read in turn by the handler, the store first.
     modes: Annotated[

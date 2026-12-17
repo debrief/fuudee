@@ -460,9 +460,9 @@ class Catalogues:
         return self.by_id.get(catalogue_id)
 
     def item_ids(self, catalogue: Catalogue) -> list[str]:
-        """Its items, found by walking it once (SUB-23)."""
+        """Its plots, found by walking it once (SUB-23); saved results are not sources."""
         if catalogue.id not in self._ids:
-            self._ids[catalogue.id] = catalogue.item_ids()
+            self._ids[catalogue.id] = catalogue.plot_ids()
         return list(self._ids[catalogue.id])
 
     def info(self, catalogue_id: str, item_id: str) -> ItemInfo | None:

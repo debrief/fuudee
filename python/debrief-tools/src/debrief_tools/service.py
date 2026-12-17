@@ -285,7 +285,7 @@ class ToolService:
         store = self.store(params.get("store"), writing=method.writes)
         try:
             catalogue = Catalogue.open(Path(store.location))
-            if item not in catalogue.item_ids():
+            if item not in catalogue.plot_ids():
                 raise RpcError(INVALID_PARAMS, f"There is no plot {item!r} in {store.title}.")
             history = catalogue.history(item)
             # Opened to show read-only (an earlier revision): an interrupted change is not
@@ -601,6 +601,45 @@ def _gather_runs(
         declaration, runs, asked.track_names, parameters, agent_ref(params), asked.started
     )
     return json.loads(result.model_dump_json(exclude_none=True))
+
+
+@METHODS.register(
+    "debrief/save_result",
+    "Saves a cross-plot result as a catalogue item of its own, its parents each plot that "
+    "contributed.",
+    mp.SaveResult,
+    agent=True,
+    request=models.SaveResultParams,
+    reply=models.SaveResultReply,
+)
+def _save_result(
+    service: ToolService, params: dict[str, Any], asked: mp.SaveResult
+) -> dict[str, Any]:
+    """The gathered result saved in a writable store (CAP-26): an item of its own, its
+    parents the plots that contributed at the revisions they ran at (SUB-23, CAP-27)."""
+    result = models.CrossPlotResult.model_validate(asked.result)
+    target = service.store(asked.store, writing=True)
+    catalogues: dict[str, Catalogue] = {}
+    for known in service.config().stores:
+        if any(run.store == known.id for run in result.plots):
+            try:
+                catalogues[known.id] = Catalogue.open(Path(known.location))
+            except (CatalogueError, OSError, ValueError):
+                continue  # named by its store id, its extent left out
+    parents, extent = across.parents_of(result, catalogues)
+    if not parents:
+        raise RpcError(INVALID_PARAMS, "No plot contributed to this result, so it is not saved.")
+    title = (asked.title or "").strip() or across.default_title(result)
+    try:
+        catalogue = Catalogue.open(Path(target.location))
+        item = catalogue.save_result(
+            result, title, parents, extent, allow_newer_schema=asked.allow_newer_schema
+        )
+    except NewerSchemaError as error:
+        raise RpcError(NEWER_SCHEMA, str(error)) from None
+    except CatalogueError as error:
+        raise RpcError(INVALID_PARAMS, str(error)) from None
+    return {"store": target.id, "item": item.id, "title": title}
 
 
 @METHODS.register(

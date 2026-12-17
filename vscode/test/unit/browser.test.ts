@@ -49,6 +49,17 @@ describe("the Plot browser's filters (BRW-10, BRW-11, BRW-12)", () => {
   });
 });
 
+describe("filtering by kind (CAP-26)", () => {
+  it("keeps plots or saved results, and says which in a chip", () => {
+    const withResult: BrowserView = { ...view, plots: [...view.plots, plot("summary", { result: true, parents: 2 })] };
+    expect(shown(withResult, { kinds: ["result"] }).map((p) => p.item)).toEqual(["summary"]);
+    expect(shown(withResult, { kinds: ["plot"] })).toHaveLength(4);
+    expect(shown(withResult, { kinds: ["plot", "result"] })).toHaveLength(5);
+    expect(chips({ kinds: ["plot"] }, view.catalogues).map((c) => c.label)).toEqual(["Plots only"]);
+    expect(chips({ kinds: ["plot", "result"] }, view.catalogues)).toEqual([]);
+  });
+});
+
 describe("the Plot browser's list (BRW-06)", () => {
   it("is newest first until the analyst sorts, then by the column chosen, either way", () => {
     expect(items({})).toEqual(["run-2", "run-1", "serial-1", "empty"]);

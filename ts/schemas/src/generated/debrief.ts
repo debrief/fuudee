@@ -133,6 +133,13 @@ export type AssetKindEnum = "plot" | "source" | "supporting_file" | "payload" | 
  */
 export type BrowserSortEnum = "title" | "period" | "catalogue" | "platforms" | "tags" | "favourite";
 /**
+ * What a catalogue item is (CAP-26).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "ItemKindEnum".
+ */
+export type ItemKindEnum = "plot" | "result";
+/**
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
  * via the `definition` "CatalogTypeEnum".
  */
@@ -336,13 +343,6 @@ export type TimeStyleEnum = "time" | "date_time" | "dtg";
  */
 export type HostRequestKindEnum = "export_image";
 /**
- * What a catalogue item is (CAP-26).
- *
- * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
- * via the `definition` "ItemKindEnum".
- */
-export type ItemKindEnum = "plot" | "result";
-/**
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
  * via the `definition` "ItemTypeEnum".
  */
@@ -512,7 +512,8 @@ export type WebviewMessage =
   | FocusAskedMessage
   | SetRunAskedMessage
   | SetRunCancelledMessage
-  | ShowCrossPlotMessage;
+  | ShowCrossPlotMessage
+  | ResultSaveAskedMessage;
 /**
  * Every webview message's kind. Each has one class below, which says what the message is for and which members it carries.
  *
@@ -600,7 +601,8 @@ export type WebviewMessageKindEnum =
   | "focus_asked"
   | "set_run_asked"
   | "set_run_cancelled"
-  | "show_cross_plot";
+  | "show_cross_plot"
+  | "result_save_asked";
 
 export interface DebriefSchemaDefinitions {}
 /**
@@ -1138,9 +1140,17 @@ export interface BrowserPlot {
    */
   item: string;
   /**
+   * A saved result's: how many plots it came from (CAP-26).
+   */
+  parents?: number | null;
+  /**
    * Its tracks' names, and any participants its item lists.
    */
   platforms?: string[] | null;
+  /**
+   * A saved cross-plot result, not a plot: opening it shows its tables (CAP-26).
+   */
+  result?: boolean | null;
   start?: string | null;
   /**
    * The store's id in the analyst's configuration.
@@ -1180,6 +1190,10 @@ export interface BrowserState {
    * The filter panel folded to its strip; open by default (BRW-16).
    */
   filters_folded?: boolean | null;
+  /**
+   * Only plots, or only saved results (CAP-26).
+   */
+  kinds?: ItemKindEnum[] | null;
   /**
    * Filter to map view is on: panning and zooming set the area (BRW-13).
    */
@@ -4782,6 +4796,15 @@ export interface ResolveAskedMessage {
   kind: "resolve_asked";
 }
 /**
+ * Results to host: save the cross-plot result shown as a catalogue item of its own, its parents the plots that contributed (CAP-26). The host asks which catalogue and the title, then answers with show_cross_plot.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "ResultSaveAskedMessage".
+ */
+export interface ResultSaveAskedMessage {
+  kind: "result_save_asked";
+}
+/**
  * Coverage to host: the analyst reviewed the plot against the items revised since it drew from them; clear its review flag (CAP-12).
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -4908,6 +4931,42 @@ export interface SaveNarrativeMessage {
    * A narrative entry as the Timeline's form describes it (save_narrative).
    */
   narrative: NarrativeSpec;
+}
+/**
+ * A cross-plot result saved as a catalogue item of its own in the store named, its parents each plot that contributed, at the revision it ran at (CAP-26, SUB-23).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "SaveResultParams".
+ */
+export interface SaveResultParams {
+  /**
+   * Who saved it.
+   */
+  agent: AgentRef;
+  /**
+   * The analyst agreed to writing a newer schema into the catalogue (SUB-35).
+   */
+  allow_newer_schema?: boolean | null;
+  result: CrossPlotResult;
+  /**
+   * The store to save it in: a writable one.
+   */
+  store: string;
+  /**
+   * Its title; left out, the tool's and how many plots it ran on.
+   */
+  title?: string | null;
+}
+/**
+ * The saved result's item, and its title.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "SaveResultReply".
+ */
+export interface SaveResultReply {
+  item: string;
+  store: string;
+  title: string;
 }
 /**
  * A tool's results gathered across a set of plots, saved as a result item's result asset (CAP-26): the result as the results panel showed it, every plot of the set and what became of it among it (CAP-27).
@@ -5554,7 +5613,7 @@ export interface ShowCoverageMessage {
   time?: TimeState | null;
 }
 /**
- * Host to results: a tool's results gathered from a set of plots (cross_plot), each row naming its plot, which the analyst can open (CAP-30).
+ * Host to results: a tool's results gathered from a set of plots (cross_plot), each row naming its plot, which the analyst can open (CAP-30); plot_in_store, where it is saved, if it is (CAP-26); message, what became of saving it.
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
  * via the `definition` "ShowCrossPlotMessage".
@@ -5565,6 +5624,11 @@ export interface ShowCrossPlotMessage {
    */
   cross_plot: CrossPlotResult;
   kind: "show_cross_plot";
+  message?: string | null;
+  /**
+   * One plot, by its store and item.
+   */
+  plot_in_store?: PlotInStore | null;
 }
 /**
  * Host to map: ring these fixes of a track for the analyst to check (feature_id, fix_times), such as jumps found before they are removed, and perhaps draw the track as a change would leave it (preview), with a note (message); with no feature_id, take them away.
