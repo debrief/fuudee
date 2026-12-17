@@ -1,0 +1,17 @@
+{
+ "shots": [
+  {
+   "source": "blog/posts/2026-12-16-save-a-result.md",
+   "url": "blog/2026/12/16/save-a-cross-plot-result/",
+   "title": "Keep a result gathered across plots, and find it beside them",
+   "file": "blog-posts-2026-12-16-save-a-result.png"
+  },
+  {
+   "source": "guides/interaction-models/plot-browser.md",
+   "url": "guides/interaction-models/plot-browser/",
+   "title": "Plot browser",
+   "file": "guides-interaction-models-plot-browser.png"
+  }
+ ],
+ "more": 0
+}
