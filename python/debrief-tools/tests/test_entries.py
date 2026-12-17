@@ -31,14 +31,23 @@ def plot(catalogue):
 def test_offered_tools_are_the_registrys_rule_in_declared_order():
     registry = Registry.discover(["debrief_tools.core"])
     declarations = {n: t.declaration for n, t in registry.tools.items()}
-    # Declared: track_summary, closest_approach, range_rings (one track), add_note (any).
-    assert list(declarations)[:3] == [
+    # Declared: track_summary, closest_approach, cpa, first_detection (two tracks),
+    # range_rings (one track), add_note (any).
+    assert list(declarations)[:5] == [
         "core.track_summary",
         "core.closest_approach",
+        "core.cpa",
+        "core.first_detection",
         "core.range_rings",
     ]
     offered = offered_tools(declarations, ["track", "track"])
-    assert offered == ["core.track_summary", "core.closest_approach", "core.add_note"]
+    assert offered == [
+        "core.track_summary",
+        "core.closest_approach",
+        "core.cpa",
+        "core.first_detection",
+        "core.add_note",
+    ]
     assert offered_tools(declarations, []) == ["core.add_note"]
 
 
@@ -156,7 +165,11 @@ def test_the_playground_runs_a_tool_across_plots_as_the_service_does(plot, monke
     play = _play()
     catalogue, item = plot
     monkeypatch.setattr(play, "catalogue", catalogue)
-    assert json.loads(play.offered(json.dumps(["track", "track"]), True)) == ["core.track_summary"]
+    assert json.loads(play.offered(json.dumps(["track", "track"]), True)) == [
+        "core.track_summary",
+        "core.cpa",
+        "core.first_detection",
+    ]
     steps = len(catalogue.history(item).steps())
     request = {"store": "play", "item": item, "tool": "core.track_summary", "parameters": []}
     ran = json.loads(play.run_on_plot(json.dumps({**request, "track_names": ["nelson", "BLUE"]})))

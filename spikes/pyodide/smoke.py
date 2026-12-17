@@ -51,12 +51,35 @@ def _rounded(value, places: int = 9):
 def run_core_tools(a: TrackPath, b: TrackPath) -> dict:
     """Every core tool, run as the service runs it, on a two-track plot (CON-09)."""
     tracks = [_track("alpha", a), _track("bravo", b)]
+    # alpha's sonar, with one cut half an hour in, for First detection.
+    sonar = models.SensorFeature(
+        type="Feature",
+        id="alpha-sonar",
+        properties=models.SensorProperties(
+            kind="sensor", name="Bow sonar", host_track_id="alpha", colour="#2060c0"
+        ),
+    )
+    cut = models.SensorCutFeature(
+        type="Feature",
+        id="alpha-sonar-1",
+        properties=models.SensorCutProperties(
+            kind="sensor_cut",
+            sensor_id="alpha-sonar",
+            time=format_utc(1_800_000),
+            bearing=models.Angle(value=40.0, unit="deg"),
+        ),
+    )
     plot = models.DebriefFeatureCollection(
-        type="FeatureCollection", schema_version=SCHEMA_VERSION, features=tracks, provenance=[]
+        type="FeatureCollection",
+        schema_version=SCHEMA_VERSION,
+        features=[*tracks, sonar, cut],
+        provenance=[],
     )
     cases = {
         "core.track_summary": (tracks, {}),
         "core.closest_approach": (tracks, {}),
+        "core.cpa": (tracks, {}),
+        "core.first_detection": (tracks, {}),
         "core.range_rings": (tracks[:1], {"rings": 2}),
         "core.add_note": ([], {"text": "Contact gained", "at": "1970-01-01T00:30:00.000Z"}),
     }
