@@ -14,12 +14,12 @@ import io
 import re
 import time
 from collections import defaultdict
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from importlib.metadata import version
 from pathlib import Path
 
-from debrief_io.rep import RepFix, RepNarrative, colour_for, parse_rep
+from debrief_io.rep import RepFix, RepNarrative, colour_for, parse_rep, rep_title
 from debrief_kernel.time import format_utc
 from debrief_schemas import SCHEMA_VERSION, DebriefFeatureCollection, dump_plot, models
 from debrief_stac import Catalogue, narrative, period_view, tracks, with_plot_details
@@ -92,10 +92,17 @@ def mode_notes(chosen: dict[str, str], remembered: str | None) -> list[str]:
 def rep_track_names(path: Path) -> list[str]:
     """The tracks a REP file holds that would be imported (two fixes or more), in the
     order they first appear: so the host can ask how each is plotted before importing."""
+    return rep_tracks_and_mode(path)[0]
+
+
+def rep_tracks_and_mode(path: Path) -> tuple[list[str], str | None]:
+    """The tracks a REP file would import, and how its ';;MODE:' line says they are
+    plotted (otg or dr), if it says: a host asks only when the file does not."""
+    parsed = parse_rep(_rep_text(Path(path).read_bytes()))
     counts: dict[str, int] = {}
-    for fix in parse_rep(_rep_text(Path(path).read_bytes())).fixes:
+    for fix in parsed.fixes:
         counts[fix.track] = counts.get(fix.track, 0) + 1
-    return [name for name, n in counts.items() if n >= 2]
+    return [name for name, n in counts.items() if n >= 2], parsed.mode
 
 
 def _rep_text(raw: bytes) -> str:
@@ -189,12 +196,17 @@ def build_plot(
     The clock times the provenance record. A builder that must produce the
     same plot every run, such as the sample data, passes a fixed clock. modes
     says how each track is plotted (otg or dr: one for all, or by track name);
+    without it, the file's own ';;MODE:' line says, and without that, over the ground;
     remembered, when the host used the analyst's remembered choice, says how to
     change it, and the notes say so.
     """
     started = format_utc(clock())
     parsed = parse_rep(text)
     report = ImportReport(item_id="")
+    # The file's own plotting line, unless the host said (CAP-01, CAP-36).
+    from_file = modes is None and parsed.mode is not None
+    if from_file:
+        modes = parsed.mode
 
     by_track: dict[str, list[RepFix]] = defaultdict(list)
     for fix in parsed.fixes:
@@ -252,7 +264,18 @@ def build_plot(
         )
     for number, problem in parsed.errors:
         report.omitted.append(f"Line {number} could not be read: {problem}.")
+    if len(parsed.titles) > 1:
+        report.notes.append(
+            f"The file has {len(parsed.titles)} title lines; the first, "
+            f"{parsed.titles[0]!r}, names the plot."
+        )
     report.notes = mode_notes(chosen, remembered) + report.notes
+    if from_file and chosen:
+        report.notes.append(
+            f"The file's plotting line (;;MODE: {parsed.mode.upper()}) says how its tracks "
+            "are plotted."
+        )
+    report.notes += parsed.mode_problems
 
     record = models.ProvRecord(
         id=f"import-{started}",
@@ -298,6 +321,22 @@ def _sensor_features(parsed, features: list, report: ImportReport) -> list:
     report.notes += lines.notes + notes
     report.sensor_cuts = sum(len(s.cuts) for s in read)
     return built
+
+
+def item_id_for(name: str) -> str:
+    """An item id from a file's name: its stem, with anything an id cannot hold made '-'."""
+    return re.sub(r"[^A-Za-z0-9._-]+", "-", Path(name).stem).strip("-.") or "plot"
+
+
+def free_item_id(name: str, taken: Iterable[str]) -> str:
+    """An item id from a file's name that no item in the catalogue has: run-07, else
+    run-07-2, run-07-3 and so on."""
+    taken = set(taken)
+    stem = item_id_for(name)
+    item_id, n = stem, 2
+    while item_id in taken:
+        item_id, n = f"{stem}-{n}", n + 1
+    return item_id
 
 
 class NoTracksError(ValueError):
@@ -373,7 +412,7 @@ def import_rep(
     import leaves the catalogue unchanged.
     """
     path = Path(path)
-    item_id = item_id or re.sub(r"[^A-Za-z0-9._-]+", "-", path.stem).strip("-.") or "plot"
+    item_id = item_id or item_id_for(path.name)
     agent = agent or models.AgentRef(kind="person", name="analyst")
     raw = path.read_bytes()
     text = _rep_text(raw)
@@ -382,7 +421,7 @@ def import_rep(
         path,
         raw,
         item_id,
-        title or path.stem,
+        title or rep_title(text) or path.stem,
         "text/plain",
         lambda source: _with_tracks(
             build_plot(text, source, agent, clock=clock, modes=modes, remembered=remembered)
