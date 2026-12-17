@@ -54,7 +54,8 @@ import { openMenu, type MenuItem } from "./menu.js";
 import { formatBearing, formatPosition, parsePosition } from "@debrief/kernel";
 import { defaultPivotIndex, describeDistance, describeSpeed, describeTurn, FIX_PROMPT, FIX_PROMPT_DR, fixIndexAt, fixMeans, fixToEdit, jumpSpeed, legNow, mergedName, mergePlan, periodIndices, readArrayOffset, arrayOffsetTitle, readBearing, readDistance, readSpeed, readTurn } from "../webview/trackedit.js";
 import { reckoningOf } from "@debrief/kernel";
-import { MODE_LABELS, type PlottingMode } from "../src/importmode.js";
+import { MODE_LABELS, REMEMBERED_IN_PLAYGROUND, type PlottingMode } from "../src/importmode.js";
+import type { TrackImportMode } from "@debrief/config";
 import { describeJump, describeMark, describeWindow, DR_TAG, fixRows, isDeadReckoned, jumpsFound, markAt, readThreshold, readWindow, smoothingNote, type Jump } from "../webview/fixes.js";
 import { FIX_COLOURS } from "../webview/palette.js";
 import { ALL_PROBLEM, AT_EVERY_FIX, changesOf, choiceFromValue, choicesFor, describeChanges, describeInterval, FIELD_NAMES, FIELDS, formState, readInterval, type Field, type FieldState } from "@debrief/kernel";
@@ -762,6 +763,10 @@ const flowHost: FlowHost = {
       q.text ? { info: q.text } : undefined,
     );
     return values && q.choices.filter((_, i) => values[`choice-${i}`] === "yes").map(answerOf);
+  },
+  askRemembering: async (q) => {
+    const answer = await askDialog({ title: q.title, text: q.text, choices: q.choices, remember: q.remember });
+    return answer && { choice: answer.answer, remember: answer.remember };
   },
   askText: async (q) => {
     const read = q.validate && ((text: string) => ((problem) => (problem ? { problem } : { means: "" }))(q.validate!(text)));
@@ -3191,9 +3196,10 @@ function ask(question: string, choices: string[]): Promise<string | undefined> {
 /**
  * A question in the dialog (PAR-10): its title, what it asks, each choice a button (in the flow's
  * order, with its description and detail beneath, its default focused, so Enter takes it), then
- * Cancel. However the dialog closes, Escape included, the question is answered: Escape is Cancel.
+ * Cancel; and, where the question has one, a box to tick to remember the choice. However the
+ * dialog closes, Escape included, the question is answered: Escape is Cancel.
  */
-function askDialog(q: { title?: string; text: string; choices: Choices; default?: string }): Promise<{ answer: string } | undefined> {
+function askDialog(q: { title?: string; text: string; choices: Choices; default?: string; remember?: string }): Promise<{ answer: string; remember: boolean } | undefined> {
   return new Promise((resolve) => {
     const dialog = $<HTMLDialogElement>("ask");
     dialog.setAttribute("aria-labelledby", q.title ? "ask-title" : "ask-text");
@@ -3201,6 +3207,10 @@ function askDialog(q: { title?: string; text: string; choices: Choices; default?
     $("ask-title").hidden = !q.title;
     $("ask-text").textContent = q.text;
     $("ask-text").hidden = !q.text;
+    const box = $<HTMLInputElement>("ask-remember-box");
+    box.checked = false;
+    $("ask-remember").hidden = !q.remember;
+    $("ask-remember-text").textContent = q.remember ?? "";
     let chosen: string | undefined;
     const at = Math.max(0, q.choices.findIndex((c) => labelOf(c) === q.default));
     const buttons = [...q.choices, "Cancel"].map((c, i) => {
@@ -3217,7 +3227,7 @@ function askDialog(q: { title?: string; text: string; choices: Choices; default?
       return button;
     });
     $("ask-buttons").replaceChildren(...buttons);
-    dialog.onclose = () => resolve(chosen === undefined ? undefined : { answer: chosen });
+    dialog.onclose = () => resolve(chosen === undefined ? undefined : { answer: chosen, remember: box.checked });
     dialog.showModal();
     if (q.default !== undefined) buttons[at].focus();
   });
@@ -3569,7 +3579,7 @@ $("open-import").hidden = !panels.has("import");
 const SIDE_ORDER = [...SIDE_FIRST, ...panelOrder.map((p) => `panel-${p}`).filter((id) => !SIDE_FIRST.includes(id) && optional(id)?.matches("#side > section.panel"))];
 for (const id of SIDE_ORDER) $("side").append($(id));
 /** History, Try and Import need Python: off until it is ready. */
-const NEEDS_PYTHON = ["export-image", "new-data", "revise", "glitches", "crash", "colleague", "colleague-window", "colleague-during", "file", "narrative-file", "sensor-file"];
+const NEEDS_PYTHON = ["export-image", "new-data", "revise", "ask-again", "glitches", "crash", "colleague", "colleague-window", "colleague-during", "file", "narrative-file", "sensor-file"];
 function needsPython(on: boolean): void {
   for (const id of NEEDS_PYTHON) $<HTMLButtonElement | HTMLInputElement>(id).disabled = !on;
   needsPlot();
@@ -3973,6 +3983,21 @@ $("colleague-during").onclick = (e) => {
   colleagueDuringNextRun = true;
   (e.target as HTMLButtonElement).textContent = "Armed: run a tool to see what happens";
 };
+// How tracks imported are plotted (CAP-01): asked of each track of a REP file, as legacy Debrief
+// asked, unless the reader chose a mode for future imports. That choice is the reader's own
+// setting, kept in the page's settings file (as debrief-config keeps an analyst's), never in the
+// catalogue or a plot; "Ask again" clears it.
+async function showImportMode(): Promise<void> {
+  const mode = (await python("import_mode")) as "ask" | PlottingMode;
+  $("import-mode-text").textContent =
+    mode === "ask"
+      ? "Debrief asks, for each track of a REP file, whether it is plotted over the ground (OTG) or by dead reckoning (DR)."
+      : `Tracks imported are plotted ${mode === "dr" ? "by dead reckoning (DR)" : "over the ground (OTG)"}, as you chose for future imports.`;
+  $("ask-again").hidden = mode === "ask";
+}
+$("ask-again").onclick = async () => {
+  await runCommand("debrief.askTrackImportMode");
+};
 /** A file chosen in the Import menu, as the flows take one: read in the browser, never uploaded. */
 const uploaded = async (input: HTMLInputElement): Promise<PickedFile | undefined> => {
   const file = input.files?.[0];
@@ -4018,7 +4043,7 @@ type PlayImport = ImportReport & { error?: string; plot_file?: boolean; steps?: 
 const importFile = async (file: PickedFile, options: ImportOptions): Promise<PlayImport> => {
   status(`Importing ${file.name}…`, true);
   const modes = options.modes && typeof options.modes === "object" && Object.keys(options.modes).length ? JSON.stringify(options.modes) : typeof options.modes === "string" ? JSON.stringify(options.modes) : null;
-  const report = await pythonJson<PlayImport>("import_file", file.name, file.data ?? new Uint8Array(), modes, null, options.track_name ?? null);
+  const report = await pythonJson<PlayImport>("import_file", file.name, file.data ?? new Uint8Array(), modes, options.remembered ?? null, options.track_name ?? null);
   status("Ready. Everything runs in your browser; nothing is sent anywhere.");
   if (report.error || !report.item) throw new Error(report.error ?? "The file could not be imported.");
   return report;
@@ -4030,6 +4055,13 @@ const importHost: ImportHost = {
     const preview = await pythonJson<NarrativePreview & { error?: string }>("narrative_preview", null, file.name, file.data ?? new Uint8Array());
     return preview.error ? undefined : preview;
   },
+  repTracks: (file) => pythonJson<{ tracks: string[]; mode?: PlottingMode }>("rep_tracks", file.name, file.data ?? new Uint8Array()),
+  importMode: async () => (await python("import_mode")) as TrackImportMode,
+  setImportMode: async (mode) => {
+    await python("set_import_mode", mode);
+    await showImportMode();
+  },
+  rememberedNote: REMEMBERED_IN_PLAYGROUND,
   importFile: (_store, file, options) => importFile(file, options),
   addPlotFile: async (_store, file) => {
     const added = await importFile(file, {});
@@ -4259,13 +4291,15 @@ async function importTourLog(): Promise<void> {
   if (!pythonReady || !opened) return;
   const log = await pythonJson<{ name?: string; tracks?: string[]; error?: string }>("tour_log_tracks");
   if (log.error || !log.tracks) return toast(log.error ?? "The navigation log could not be read.", "warning");
-  // The shared import flow (webview/panels/flows/importplot.ts), as for any REP file.
+  const tracks = log.tracks;
+  // The shared import flow (webview/panels/flows/importplot.ts): how each track is plotted asked as for any REP file.
   await importPlot(
     {
       ...importHost,
+      repTracks: async () => ({ tracks }),
       importFile: async (_store, _file, options) => {
         status(`Importing ${log.name}…`, true);
-        const report = await pythonJson<ImportReport & { error?: string }>("import_tour_log", options.modes && typeof options.modes === "object" && Object.keys(options.modes).length ? JSON.stringify(options.modes) : null, null);
+        const report = await pythonJson<ImportReport & { error?: string }>("import_tour_log", options.modes && typeof options.modes === "object" && Object.keys(options.modes).length ? JSON.stringify(options.modes) : null, options.remembered ?? null);
         status(READY);
         if (report.error || !report.item) throw new Error(report.error ?? "The navigation log could not be imported.");
         return report;
@@ -4337,6 +4371,7 @@ function withoutPython(why: string): void {
     // What was chosen for Bearings while Python started, asked for now.
     void refreshBearings();
     refreshTote();
+    await showImportMode();
     needsPython(true);
     renderCatalogues(); // its title bar and menus, now that the plot can be changed
     outlineBar?.update();

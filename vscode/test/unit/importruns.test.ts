@@ -6,10 +6,11 @@
  */
 import { describe, expect, it } from "vitest";
 import { importRuns, NO_RUNS, runsSummary, SHOW_DETAILS, type RunFile, type RunsHost } from "../../webview/panels/flows/importruns.js";
-import type { Severity } from "../../webview/panels/flows/host.js";
+import type { RememberQuestion, Severity } from "../../webview/panels/flows/host.js";
 
 interface Options {
   runs?: RunFile[];
+  mode?: "ask" | "otg" | "dr";
   /** Runs that fail, by file name, with why. */
   fail?: Record<string, string>;
   omitted?: Record<string, string[]>;
@@ -21,17 +22,21 @@ const RUNS: RunFile[] = [{ file: { name: "run-01.rep" } }, { file: { name: "run-
 
 function host(options: Options = {}) {
   const log = {
-    asked: [] as unknown[],
+    asked: [] as RememberQuestion[],
+    answers: [] as ({ choice: string; remember: boolean } | undefined)[],
     imported: [] as [string, unknown][],
     progress: [] as string[],
     messages: [] as [Severity, string, readonly string[]][],
     buttons: [] as (string | undefined)[],
     shown: [] as [string, readonly string[]][],
+    remembered: [] as string[],
     refreshed: 0,
   };
+  let mode = options.mode ?? "ask";
   const runs: RunsHost = {
-    ask: async (q) => (log.asked.push(q), undefined),
+    ask: async () => undefined,
     askMany: async () => undefined,
+    askRemembering: async (q) => (log.asked.push(q), log.answers.shift()),
     askText: async () => undefined,
     pickFile: async () => undefined,
     chooseSave: async () => undefined,
@@ -44,6 +49,10 @@ function host(options: Options = {}) {
     reloadPlot: async () => undefined,
     chooseCatalogue: async (_purpose, given) => given ?? "trial",
     previewDocument: async () => undefined,
+    repTracks: async () => ({ tracks: [] }),
+    importMode: async () => mode,
+    setImportMode: async (m) => void (log.remembered.push(m), (mode = m)),
+    rememberedNote: "To change it, see Settings.",
     importFile: async (_store, file, opts) => {
       if (options.fail?.[file.name]) throw new Error(options.fail[file.name]);
       log.imported.push([file.name, opts]);
@@ -67,9 +76,9 @@ function host(options: Options = {}) {
 
 describe("import a folder of runs (shared flow)", () => {
   it("asks nothing, leaves runs already there, and imports the rest one at a time, each as its file says", async () => {
-    const { runs, log } = host();
+    const { runs, log } = host({ mode: "dr" });
     const done = await importRuns(runs);
-    // Each file's ;;MODE: line says, else over the ground.
+    // Not even the analyst's remembered choice: each file's ;;MODE: line says, else over the ground.
     expect(log.asked).toEqual([]);
     expect(log.imported).toEqual([
       ["run-01.rep", {}],
@@ -83,7 +92,7 @@ describe("import a folder of runs (shared flow)", () => {
   });
 
   it("lists a run that cannot be imported and goes on; what was not imported is shown when asked", async () => {
-    const { runs, log } = host({ fail: { "run-03.rep": "run-03.rep could not be imported: no tracks could be read from it." }, omitted: { "run-04.rep": ["1 ;CIRCLE: line not imported (not yet supported)."] } });
+    const { runs, log } = host({ mode: "otg", fail: { "run-03.rep": "run-03.rep could not be imported: no tracks could be read from it." }, omitted: { "run-04.rep": ["1 ;CIRCLE: line not imported (not yet supported)."] } });
     log.buttons = [SHOW_DETAILS];
     const done = await importRuns(runs);
     expect(log.imported.map(([name]) => name)).toEqual(["run-01.rep", "run-04.rep"]);
@@ -95,7 +104,7 @@ describe("import a folder of runs (shared flow)", () => {
   });
 
   it("stops before the next run when asked, and lists those not reached", async () => {
-    const { runs, log } = host({ stopAfter: 1 });
+    const { runs, log } = host({ mode: "otg", stopAfter: 1 });
     const done = await importRuns(runs);
     expect(log.imported.map(([name]) => name)).toEqual(["run-01.rep"]);
     expect(done).toMatchObject({ notReached: ["run-03.rep", "run-04.rep"] });

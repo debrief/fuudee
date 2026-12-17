@@ -10,8 +10,8 @@ import type { AmbiguityResolution, AnnotationSpec, ContextTracksEnum, LineString
 import { formatBearing, formatPosition, formatQuantity, formatTime, parsePosition, POSITION_EXAMPLE, UNIT_LABELS } from "@debrief/kernel";
 import { defaultPivotIndex, describeDistance, describeSpeed, describeTurn, FIX_PROMPT, FIX_PROMPT_DR, fixIndexAt, fixMeans, fixToEdit, jumpSpeed, legNow, mergedName, mergePlan, periodIndices, readArrayOffset, arrayOffsetTitle, readBearing, readDistance, readSpeed, readTurn } from "../webview/trackedit.js";
 import { legExtent, reckoningOf, type Anchor } from "@debrief/kernel";
-import { MODE_LABELS, type PlottingMode } from "./importmode.js";
-import { addStore, DEFAULT_TMA_ERROR_CUT_OFF, loadConfig, narrativeAnswers, removeStore, sameLocation, tmaErrorCutOff, updateConfig, withNarrativeAnswers, withTmaErrorCutOff } from "@debrief/config";
+import { MODE_LABELS, REMEMBERED_IN_VSCODE, type PlottingMode } from "./importmode.js";
+import { addStore, DEFAULT_TMA_ERROR_CUT_OFF, loadConfig, narrativeAnswers, removeStore, sameLocation, tmaErrorCutOff, trackImportMode, updateConfig, withNarrativeAnswers, withTmaErrorCutOff, withTrackImportMode, type TrackImportMode } from "@debrief/config";
 import { changedSince, historyOnDisk, knownStores, openPlot, plotFile, type OpenedPlot } from "./catalogue.js";
 import { existsSync, statSync, unwatchFile, watchFile } from "node:fs";
 import { mkdir, realpath, rename, rm, stat, unlink, writeFile } from "node:fs/promises";
@@ -49,7 +49,7 @@ import { featureIdsOf, keysOf, OutlineProvider, type Node as OutlineNode } from 
 import { ToolsProvider } from "./views/tools.js";
 import { colourGiven, hexColour, selectionChildren, selectionColour, selectionVisibility, type Visibility } from "../webview/outlinetoolbar.js";
 import { featureIdsOfPicks, fixKey, outlineChoice, outlineOperations, pickOf, type Operation, type OperationContext, type OperationId, type OutlineFocus, type OutlinePick } from "../webview/outlinemodel.js";
-import { answerOf, choiceOf, labelOf, Refusal, titleOf, type Choice, type FlowHost, type ManyQuestion, type OpenSpec, type Panel, type PickedFile, type PlotRef, type Question, type SaveSpec, type SaveTarget, type Severity, type TextQuestion } from "../webview/panels/flows/host.js";
+import { answerOf, choiceOf, labelOf, Refusal, titleOf, type Choice, type FlowHost, type ManyQuestion, type OpenSpec, type Panel, type PickedFile, type PlotRef, type Question, type RememberQuestion, type SaveSpec, type SaveTarget, type Severity, type TextQuestion } from "../webview/panels/flows/host.js";
 import { confirmNewerSchema as askNewerSchema, runTool as runToolFlow, type Ran } from "../webview/panels/flows/runtool.js";
 import { move as moveFlow, registerHistory, type How } from "../webview/panels/flows/move.js";
 import { registerTrackEdits } from "../webview/panels/flows/tracks.js";
@@ -703,6 +703,38 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
    * choosing a choice answers. So one list, used the same by keyboard, mouse or screen reader (which
    * reads on or off), and one question, not two.
    */
+  function rememberingPick(q: RememberQuestion): Promise<{ choice: string; remember: boolean } | undefined> {
+    const quick = vscode.window.createQuickPick<Picked>();
+    let remember = false;
+    const options = q.choices.map(quickItemOf);
+    const box = (): Picked => ({ label: `${remember ? "$(pass-filled)" : "$(circle-large-outline)"} ${q.remember}`, description: remember ? "on: Debrief will not ask again" : "off: choose it to turn on", toggle: true, alwaysShow: true });
+    const show = (active?: Picked) => {
+      const toggle = box();
+      quick.items = [...options, { label: "", kind: vscode.QuickPickItemKind.Separator }, toggle];
+      quick.activeItems = [active ?? toggle];
+    };
+    quick.title = q.title;
+    quick.placeholder = q.text;
+    quick.ignoreFocusOut = true;
+    show(options[0]);
+    return new Promise((resolve) => {
+      quick.onDidAccept(() => {
+        const item = quick.selectedItems[0] ?? quick.activeItems[0];
+        if (item?.toggle) {
+          remember = !remember;
+          show();
+        } else if (item?.answer !== undefined) {
+          resolve({ choice: item.answer, remember });
+          quick.hide();
+        }
+      });
+      quick.onDidHide(() => {
+        resolve(undefined);
+        quick.dispose();
+      });
+      quick.show();
+    });
+  }
   const filtersOf = (filters: readonly { name: string; extensions: readonly string[] }[]) => Object.fromEntries(filters.map((f) => [f.name, [...f.extensions]]));
   const EXPORT_KEY = "debrief.export";
   const PANELS: Record<Panel, string> = { catalogues: "debrief.catalogues.focus", coverage: `${COVERAGE_VIEW}.focus`, outline: "debrief.outline.focus", timeline: `${TIMELINE_VIEW}.focus` };
@@ -716,6 +748,7 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
     },
     askMany: async (q: ManyQuestion) =>
       (await vscode.window.showQuickPick(q.choices.map((c) => ({ ...quickItemOf(c), picked: q.picked.includes(c.label) })), { canPickMany: true, title: titleOf(q), ...(q.text && { placeHolder: q.text }) }))?.map((p) => p.answer!),
+    askRemembering: rememberingPick,
     askText: (q: TextQuestion) => Promise.resolve(vscode.window.showInputBox({ title: q.title, prompt: q.prompt, ...(q.value !== undefined && { value: q.value }), ...(q.placeholder && { placeHolder: q.placeholder }), ...(q.validate && { validateInput: q.validate }) })),
     pickFile: async (spec: OpenSpec) => {
       const picked = (await vscode.window.showOpenDialog({ title: spec.title, canSelectMany: false, openLabel: spec.openLabel, filters: filtersOf(spec.filters) }))?.[0];
@@ -2224,6 +2257,34 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
   });
   command("debrief.createCatalogue", () => vscode.commands.executeCommand("debrief.addCatalogue"));
 
+  // The remembered choice of how imported tracks are plotted: kept in the analyst's configuration
+  // (debrief-config), shown in Settings as debrief.trackImportMode; never in a catalogue or a plot.
+  const rememberedMode = (): TrackImportMode => {
+    try {
+      return trackImportMode(loadConfig(configFile));
+    } catch {
+      return "ask";
+    }
+  };
+  const rememberMode = async (mode: TrackImportMode) => {
+    updateConfig((c) => withTrackImportMode(c, mode), configFile);
+    const setting = vscode.workspace.getConfiguration("debrief");
+    if (setting.get<string>("trackImportMode") !== mode) await setting.update("trackImportMode", mode, vscode.ConfigurationTarget.Global);
+  };
+  // Settings and the configuration agree: what the configuration holds is shown in Settings, and a change in Settings is kept there.
+  void (async () => {
+    const setting = vscode.workspace.getConfiguration("debrief");
+    const held = rememberedMode();
+    if (setting.get<string>("trackImportMode", "ask") !== held) await setting.update("trackImportMode", held, vscode.ConfigurationTarget.Global);
+  })();
+  context.subscriptions.push(
+    vscode.workspace.onDidChangeConfiguration((event) => {
+      if (!event.affectsConfiguration("debrief.trackImportMode")) return;
+      const mode = vscode.workspace.getConfiguration("debrief").get<TrackImportMode>("trackImportMode", "ask");
+      if (["ask", "otg", "dr"].includes(mode) && mode !== rememberedMode()) updateConfig((c) => withTrackImportMode(c, mode), configFile);
+    }),
+  );
+  command("debrief.trackImportMode", () => rememberedMode());
   /** The import flows' host (webview/panels/flows/importplot.ts): VS Code's catalogues, configuration and tool service. */
   const importHost: ImportHost = {
     ...flowHost,
@@ -2241,6 +2302,13 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
       )?.id;
     },
     previewDocument: (file) => service!.previewNarrative(file.path!),
+    repTracks: async (file) => {
+      const { tracks, mode } = await service!.repTracks(file.path!);
+      return { tracks, ...(mode && { mode: mode as PlottingMode }) };
+    },
+    importMode: async () => rememberedMode(),
+    setImportMode: (mode) => rememberMode(mode),
+    rememberedNote: REMEMBERED_IN_VSCODE,
     importFile: (store, file, options, allow) => service!.importFile(store, file.path!, agent, allow, options).catch(refusing),
     addPlotFile: (store, file, allow) => service!.addPlotFile(store, file.path!, agent, allow).catch(refusing),
     refreshCatalogues: async () => catalogues.refresh(),

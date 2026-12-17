@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import type { DebriefFeatureCollection, ToolDeclaration, ToolResult } from "@debrief/schemas";
-import { Refusal, type Done, type FlowHost, type ManyQuestion, type OpenSpec, type PickedFile, type PlotRef, type Question, type SaveSpec, type SaveTarget, type Severity, type TextQuestion } from "../../webview/panels/flows/host.js";
+import { Refusal, type Done, type FlowHost, type ManyQuestion, type OpenSpec, type PickedFile, type PlotRef, type Question, type RememberQuestion, type SaveSpec, type SaveTarget, type Severity, type TextQuestion } from "../../webview/panels/flows/host.js";
 import { COMBINE, NO_SERVICE, OPEN_NEW, runTool, SAVE_ANYWAY, SAVE_NEW, type ToolCall, type ToolRunHost } from "../../webview/panels/flows/runtool.js";
 import { move, NOTHING_TO_REDO, NOTHING_TO_UNDO, type MoveHost } from "../../webview/panels/flows/move.js";
 import { NOT_OFFERED, operationContext, operationsFor, runOperation, type OperationHost, type OperationState } from "../../webview/panels/flows/operation.js";
@@ -15,7 +15,7 @@ import type { CoverageReport, FigureSource, ReviewFlag } from "@debrief/schemas"
 import { labelOf, titleOf } from "../../webview/panels/flows/host.js";
 import { clearReviewFlag, dismissNewData, linkTrack, OPEN_PLOT as OPEN_PLOT_REASON, sayReviewFlags, SHOW_IN_CATALOGUES, takeNewData, unlinkTrack, type CollationHost, type PlotTarget, type TrackTarget } from "../../webview/panels/flows/collation.js";
 import { CHANGED_ELSEWHERE } from "../../webview/panels/flows/step.js";
-import { addPlotFile, IMPORT_FILES, importPlot, NO_SERVICE as IMPORT_NO_SERVICE, type ImportHost } from "../../webview/panels/flows/importplot.js";
+import { addPlotFile, askAgain, IMPORT_FILES, importPlot, NO_SERVICE as IMPORT_NO_SERVICE, type ImportHost } from "../../webview/panels/flows/importplot.js";
 import { importNarrative, type NarrativeHost, type RememberedAnswers } from "../../webview/panels/flows/narrative.js";
 import { importSensor, READ_AGAIN, type SensorHost } from "../../webview/panels/flows/sensor.js";
 import { BY_FILE, BY_ID, COPY_ID, exportImage, findImageSource, GO_TO_LATEST, type ExportHost, type FindHost } from "../../webview/panels/flows/exportimage.js";
@@ -32,7 +32,7 @@ import { READ_ONLY } from "../../src/figures.js";
  * box to remember, a line of text), "file" (a file to read or where to save one), "message", "call"
  * (the service), "open" (a plot or a panel).
  */
-type Asked = Question | ManyQuestion | TextQuestion;
+type Asked = Question | ManyQuestion | RememberQuestion | TextQuestion;
 type Said =
   | { ask: Asked }
   | { file: ["pick", OpenSpec] | ["save", SaveSpec] | ["write", string, number] }
@@ -78,6 +78,7 @@ class Recorder {
     return {
       ask: async (q) => answer(q),
       askMany: async (q) => answer(q),
+      askRemembering: async (q) => answer(q),
       askText: async (q) => answer(q),
       pickFile: async (spec) => (this.said.push({ file: ["pick", spec] }), this.files.shift() as PickedFile | undefined),
       chooseSave: async (spec) => (this.said.push({ file: ["save", spec] }), this.files.shift() as SaveTarget | undefined),
@@ -505,15 +506,20 @@ describe("collation (shared flows)", () => {
 // --- Import (CAP-01, EXT-14) -----------------------------------------------------------------------
 
 const REP: PickedFile = { name: "demo.rep" };
-function importHost(r: Recorder, options: { omitted?: string[]; notes?: string[]; preview?: Partial<NarrativePreview>; refuse?: Refusal } = {}): ImportHost {
+function importHost(r: Recorder, options: { mode?: "ask" | "otg" | "dr"; fileMode?: "otg" | "dr"; omitted?: string[]; tracks?: string[]; preview?: Partial<NarrativePreview>; refuse?: Refusal } = {}): ImportHost {
+  let mode = options.mode ?? "ask";
   return {
     ...r.base(),
     chooseCatalogue: async (_purpose, given) => given ?? "s",
     previewDocument: async () => options.preview as NarrativePreview | undefined,
+    repTracks: async () => ({ tracks: options.tracks ?? ["NELSON", "BLUE"], ...(options.fileMode && { mode: options.fileMode }) }),
+    importMode: async () => mode,
+    setImportMode: async (m) => void (r.said.push({ call: ["setImportMode", m] }), (mode = m)),
+    rememberedNote: "To change it, see Settings.",
     importFile: async (store, file, opts, allow) => {
       r.said.push({ call: ["importFile", store, file.name, opts, allow] });
       if (options.refuse && !allow) throw options.refuse;
-      return { item: "demo", tracks: ["NELSON", "BLUE"], fixes: 4, omitted: options.omitted ?? [], notes: options.notes ?? [] };
+      return { item: "demo", tracks: ["NELSON", "BLUE"], fixes: 4, omitted: options.omitted ?? [], notes: ["Tracks were plotted by DR as you chose."] };
     },
     addPlotFile: async (store, file) => (r.said.push({ call: ["addPlotFile", store, file.name] }), { item: "sent", title: "Serial 1 (from sent.geojson)", steps: 8 }),
     refreshCatalogues: async () => void r.said.push({ open: ["catalogues"] }),
@@ -523,31 +529,51 @@ function importHost(r: Recorder, options: { omitted?: string[]; notes?: string[]
 }
 
 describe("import (shared flow)", () => {
-  it("asks nothing of a REP file: its ;;MODE: line, or over the ground, is the importer's (CAP-36); the plot offered, not opened", async () => {
+  it("asks how each REP track is plotted, one question each, with the box for future imports; the plot offered, not opened", async () => {
     const r = new Recorder();
     r.files = [REP];
+    r.answers = [{ choice: "dr", remember: false }, { choice: "otg", remember: false }];
     r.buttons = [undefined];
-    expect(await importPlot(importHost(r))).toEqual({ item: "demo", notes: [], omitted: [] });
+    expect(await importPlot(importHost(r))).toEqual({ item: "demo", notes: ["Tracks were plotted by DR as you chose."], omitted: [] });
     expect(r.fileSteps[0]).toEqual(["pick", IMPORT_FILES]);
-    expect(r.asked).toEqual([]);
-    expect(r.calls).toEqual([["importFile", "s", "demo.rep", {}, false]]);
+    expect(r.asked).toEqual([
+      { title: "How is NELSON plotted? (1 of 2)", text: "Over the ground, as logged, or dead reckoned from course and speed", choices: [{ label: "Over the ground (OTG)", description: "each fix where it was logged", id: "otg" }, { label: "Dead reckoning (DR)", description: "from the first fix, by each fix's course and speed", id: "dr" }], remember: "Use this choice for future track imports" },
+      expect.objectContaining({ title: "How is BLUE plotted? (2 of 2)" }),
+    ]);
+    expect(r.calls).toEqual([["importFile", "s", "demo.rep", { modes: { NELSON: "dr", BLUE: "otg" } }, false]]);
     expect(r.messages).toEqual([["info", "Imported 2 tracks, 4 fixes.", ["Open plot"]]]);
     expect(r.opened).toEqual([["catalogues"]]);
   });
 
-  it("says when the file's plotting line chose how its tracks are plotted", async () => {
+  it("remembers a choice for the tracks still to come and for future imports; Ask again forgets it", async () => {
     const r = new Recorder();
     r.files = [REP];
-    r.buttons = [undefined];
-    await importPlot(importHost(r, { notes: ["Track 'NELSON' plotted by dead reckoning (DR).", "The file's plotting line (;;MODE: DR) says how its tracks are plotted."] }));
-    expect(r.asked).toEqual([]);
-    expect(r.messages[0][1]).toBe("Imported 2 tracks, 4 fixes. The file's plotting line (;;MODE: DR) says how its tracks are plotted.");
+    r.answers = [{ choice: "dr", remember: true }];
+    const host = importHost(r);
+    await importPlot(host);
+    expect(r.asked).toHaveLength(1);
+    expect(r.calls).toContainEqual(["setImportMode", "dr"]);
+    expect(r.calls).toContainEqual(["importFile", "s", "demo.rep", { modes: { NELSON: "dr", BLUE: "dr" } }, false]);
+    // Remembered: asked nothing, and the summary says so with how to change it.
+    const again = new Recorder();
+    again.files = [REP];
+    await importPlot(importHost(again, { mode: "dr" }));
+    expect(again.asked).toEqual([]);
+    expect(again.calls[0]).toEqual(["importFile", "s", "demo.rep", { modes: { NELSON: "dr", BLUE: "dr" }, remembered: "To change it, see Settings." }, false]);
+    expect(again.messages[0][1]).toBe("Imported 2 tracks, 4 fixes. Tracks were plotted by DR as you chose.");
+    const forget = new Recorder();
+    await askAgain(importHost(forget, { mode: "dr" }));
+    expect(forget.calls).toEqual([["setImportMode", "ask"]]);
+    expect(forget.messages).toEqual([["info", "Debrief will ask, for each track imported, whether it is plotted over the ground (OTG) or by dead reckoning (DR).", []]]);
   });
 
-  it("passes an agent's modes on, overriding the file's line", async () => {
+  it("imports nothing when a question is put away, and says so", async () => {
     const r = new Recorder();
-    await importPlot(importHost(r), { file: REP, modes: "dr", quiet: true });
-    expect(r.calls).toEqual([["importFile", "s", "demo.rep", { modes: "dr" }, false]]);
+    r.files = [REP];
+    r.answers = [undefined];
+    expect(await importPlot(importHost(r))).toBeUndefined();
+    expect(r.calls).toEqual([]);
+    expect(r.messages).toEqual([["info", "Nothing was imported.", []]]);
   });
 
   it("says what was not imported, shows it when asked, and offers the plot", async () => {
@@ -851,5 +877,19 @@ describe("finding an image's source (shared flow)", () => {
     await findImageSource(findHost(r, [source(3), source(4)]));
     expect(r.asked[1]).toMatchObject({ kind: "pick", title: "Find source of image: which export" });
     expect(r.opened[0]).toEqual(["revision", 4]);
+  });
+});
+
+describe("import of a REP file that says how its tracks are plotted (;;MODE:)", () => {
+  it("asks nothing, whatever the remembered choice, leaves it to the importer and says so", async () => {
+    const r = new Recorder();
+    r.files = [REP];
+    r.buttons = [undefined];
+    const host = importHost(r, { fileMode: "dr", mode: "otg" });
+    host.importFile = async (store, file, opts, allow) => (r.said.push({ call: ["importFile", store, file.name, opts, allow] }), { item: "demo", tracks: ["NELSON"], fixes: 2, omitted: [], notes: ["Track 'NELSON' plotted by dead reckoning (DR).", "The file's plotting line (;;MODE: DR) says how its tracks are plotted."] });
+    await importPlot(host);
+    expect(r.asked).toEqual([]);
+    expect(r.calls).toEqual([["importFile", "s", "demo.rep", {}, false]]);
+    expect(r.messages[0][1]).toBe("Imported 1 track, 2 fixes. The file's plotting line (;;MODE: DR) says how its tracks are plotted.");
   });
 });
