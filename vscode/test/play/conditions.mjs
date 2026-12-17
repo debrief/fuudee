@@ -1,6 +1,7 @@
 // The playground under other conditions (play.mjs plays them), each on pages of its own: context tracks
 // on a dark theme before Python starts; Python's CDN blocked, or its WebAssembly refused by a proxy.
 import assert from "node:assert/strict";
+import { showPanel } from "./dock.mjs";
 
 /** Context tracks on a dark theme: visible, as the map draws them before Python starts. */
 export async function contextOnDark(ctx) {
@@ -37,6 +38,22 @@ export async function cdnBlocked(ctx) {
   await blocked.locator(`#outline li[data-id="track-blue-one"]`).click();
   assert.equal(await blocked.locator("#outline li.selected .name").innerText(), "BLUE ONE");
   await shot("play-10-cdn-blocked", blocked);
+  // The sample still listed, from the site's own files: read-only, found, sketched and opened to look at.
+  await blocked.locator('#items li[data-key="plot:play:serial-3"]').waitFor({ state: "attached", timeout: 30000 }); // its tab may be behind another
+  await showPanel(blocked, "panel-browser");
+  const browserPane = blocked.locator("#browser");
+  await browserPane.locator(".brw-count", { hasText: /^4 plots$/ }).waitFor({ timeout: 30000 });
+  assert.match(await browserPane.locator(".brw-notes").innerText(), /Python isn't running here, so plots can be found and opened to look at/);
+  assert.doesNotMatch(await browserPane.innerText(), /Your Debrief settings/);
+  await browserPane.locator(".brw-search").fill("serial 3");
+  const serial3 = browserPane.locator(".brw-row", { hasText: "Serial 3" });
+  await serial3.hover();
+  await browserPane.locator(".brw-map path.brw-sketch").first().waitFor({ timeout: 30000 });
+  await serial3.locator(".brw-c-title").click();
+  assert.match(await browserPane.locator(".brw-details").innerText(), /read-only/);
+  await browserPane.locator(".brw-open-plot").click();
+  await blocked.waitForFunction(() => document.querySelector("#plots")?.value === "serial-3", undefined, { timeout: 30000 });
+  await shot("play-11-browser-without-python", blocked);
   await context.close();
   // A proxy that lets the CDN through but refuses Python's WebAssembly, as some organisations' do: the file and the answer named.
   const filtering = await browser.newContext({ viewport: { width: 1280, height: 800 } });

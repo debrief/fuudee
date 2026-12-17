@@ -68,7 +68,7 @@ import { OutlineTree } from "./outline.js";
 import { fillOutlineRow } from "./outlinerow.js";
 import { filesOf, isBranch, OutlineModel, selectable, type OutlineNode, type OutlineRow } from "../webview/panels/outline.js";
 import { actionOf, editorMenu, entryOf, inPlayground, rowMenu, titleMenu, type Context } from "../webview/panels/actions.js";
-import { CataloguesModel, summariseItem, type PlotSummary } from "../webview/panels/catalogues.js";
+import { CataloguesModel, summariseItem, type CatalogueEntry, type PlotSummary } from "../webview/panels/catalogues.js";
 import { fillCatalogues } from "./cataloguelist.js";
 import { bearingsEvents, browserEvents, coverageEvents, receiveAnnotation, receiveBrowser, receiveBearings, receiveCoverage, receiveForm, receiveMap, receiveResults, receiveTime, receiveTimeline, receiveTote, timeEvents, timelineEvents, toteEvents } from "../webview/dispatch.js";
 import { checkMessage } from "./messagecheck.js";
@@ -91,6 +91,7 @@ import { registerTime } from "../webview/panels/flows/time.js";
 import { PlotBrowserControl } from "../webview/browsercontrol.js";
 import { sketchOf } from "../webview/browserlogic.js";
 import { browserView, DEMO_NOTE, favouritePlot, registerBrowser, renameTag, tagPlots, type Favourite } from "../webview/panels/flows/browser.js";
+import { fetchJson, readSampleCatalogue, readSamplePlot } from "./samplecatalogue.js";
 import { cancelSetRun, isSavedResult, openResult, runOnSet, saveResult as saveResultFlow, type CrossPlotHost } from "../webview/panels/flows/crossplot.js";
 import { collate as collateFlow, registerCollation, sayReviewFlags, type CollationHost } from "../webview/panels/flows/collation.js";
 import { importPlot, registerImportPlot, type ImportHost, type ImportOptions, type ImportReport } from "../webview/panels/flows/importplot.js";
@@ -786,6 +787,13 @@ function showCrossPlot(result: CrossPlotResult, saved?: PlotInStore, message?: s
 /** An item of the catalogue opened: a saved result in the results panel (CAP-26), a plot on the map. */
 async function openItem(item: string): Promise<void> {
   const plot = { store: "play", item };
+  // Without Python: shown from its files, to look at, as the first plot is shown while Python starts.
+  if (pythonProblem) {
+    await preview(item, true);
+    if (opened?.item.id !== item) return toast(`${item} could not be read here.`, "warning");
+    $<HTMLSelectElement>("plots").value = item;
+    return renderCatalogues();
+  }
   if (!isSavedResult(browserHost, plot)) return openPlot(item);
   const problem = await openResult(browserHost, plot);
   if (problem) toast(problem, "warning");
@@ -3360,8 +3368,8 @@ let browserState: BrowserState = {};
 const browserHost: CrossPlotHost = {
   ...flowHost,
   catalogues: () => ({
-    catalogues: catalogue ? [{ store: "play", id: catalogue.id, title: catalogue.title, location: "In your browser", readOnly: false, plots: catalogue.plots }] : [],
-    ...(!catalogue && (pythonProblem ? { problem: pythonProblem } : { starting: true })),
+    catalogues: catalogueEntries(),
+    ...(!catalogue && !pythonProblem && { starting: true }),
   }),
   favourites: () => browserFavourites,
   setFavourite: async (favourite, on) => {
@@ -3386,7 +3394,7 @@ const browserHost: CrossPlotHost = {
     }
     showPanel("panel-browser");
   },
-  browserNote: () => DEMO_NOTE,
+  browserNote: () => (pythonProblem ? WITHOUT_PYTHON_NOTE : DEMO_NOTE),
   // Running a tool across a set of plots, in Python as the service would (BRW-26, BRW-27).
   tools: () => tools,
   toolsForSet: (kinds) => pythonJson<string[]>("offered", JSON.stringify(kinds), true),
@@ -3435,8 +3443,15 @@ const fromBrowser = receiveBrowser(
 );
 const browserControl = new PlotBrowserControl($("browser"), browserEvents(local(fromBrowser)), { land: "land.geojson" });
 /** A plot's tracks for the browser's map, read by Python from its plot file and thinned as VS Code thins them (BRW-07). */
+/** Said in the browser when Python could not start: what still works. */
+const WITHOUT_PYTHON_NOTE = "Python isn't running here, so plots can be found and opened to look at, but not tagged, changed or run.";
 async function sketchPlot(plot: PlotInStore): Promise<void> {
-  const read = await pythonJson<{ features?: []; error?: string }>("plot_features", plot.item);
+  const read = pythonProblem
+    ? await readSamplePlot(fetchJson, plot.item).then(
+        (r) => ({ features: r.plot.features as [], error: undefined }),
+        (error: Error) => ({ features: undefined, error: error.message }),
+      )
+    : await pythonJson<{ features?: []; error?: string }>("plot_features", plot.item);
   browserControl.sketched(read.error ? { ...plot, tracks: [], problem: `Its tracks could not be read: ${read.error}` } : sketchOf(plot, read.features ?? []));
 }
 registerBrowser(playHost, browserHost);
@@ -3444,7 +3459,7 @@ registerBrowser(playHost, browserHost);
 /** What the browser shows now: the catalogue as last read, with the open plot marked. */
 function showBrowserView(state?: BrowserState): void {
   const read = browserHost.catalogues();
-  browserControl.show(browserView(read, browserFavourites, opened ? { store: "play", item: opened.item.id } : undefined, DEMO_NOTE), state);
+  browserControl.show(browserView(read, browserFavourites, opened ? { store: "play", item: opened.item.id } : undefined, browserHost.browserNote?.()), state);
 }
 
 /** Read the catalogue again (an import, a plot saved as a new one), and list it. */
@@ -3474,11 +3489,19 @@ async function refreshCollation(): Promise<void> {
 /** The Catalogues panel model (webview/panels/catalogues.ts, PAR-01), as VS Code's is: the playground's one catalogue, in the browser. */
 function cataloguesModel(): CataloguesModel {
   return new CataloguesModel({
-    catalogues: catalogue ? [{ store: "play", id: catalogue.id, title: catalogue.title, location: "In your browser", readOnly: false, plots: catalogue.plots }] : [],
+    catalogues: catalogueEntries(),
     marks: { ...(opened && { open: { store: "play", item: opened.item.id } }), ...(coverage && { coverage }), flags: reviewFlags },
-    // Python starting: VS Code's loading row (§5); Python failed: why, as a catalogue that cannot be read says.
-    ...(!catalogue && (pythonProblem ? { problem: pythonProblem } : { starting: true })),
+    // Python starting: VS Code's loading row (§5); Python failed, the sample unread too: why, as a catalogue that cannot be read says.
+    ...(!catalogue && !pythonProblem && { starting: true }),
   });
+}
+/**
+ * The playground's one catalogue, for the tree and the browser: read-only without Python, since
+ * Python is what writes it; the sample named, and why, when not even its files could be read.
+ */
+function catalogueEntries(): CatalogueEntry[] {
+  if (catalogue) return [{ store: "play", id: catalogue.id, title: catalogue.title, location: pythonProblem ? "In your browser, read-only: Python isn't running" : "In your browser", readOnly: !!pythonProblem, plots: catalogue.plots }];
+  return pythonProblem ? [{ store: "play", title: "The sample exercise", location: "In your browser", readOnly: true, plots: [], problem: pythonProblem }] : [];
 }
 /** Catalogues' title bar (the action catalogue's, those the playground has, §5) and its tree. */
 function renderCatalogues(): void {
@@ -4063,7 +4086,7 @@ for (const panel of Array.from(document.querySelectorAll<HTMLElement>(".menu-pan
   });
 }
 
-$<HTMLSelectElement>("plots").onchange = (e) => void openPlot((e.target as HTMLSelectElement).value);
+$<HTMLSelectElement>("plots").onchange = (e) => void openItem((e.target as HTMLSelectElement).value);
 $("crash").onclick = async () => {
   if (!opened) return;
   await python("crash", opened.item.id, new Date().toISOString(), time?.current ?? null);
@@ -4455,13 +4478,10 @@ async function importTourLog(): Promise<void> {
 }
 
 /** Show the sample plot straight from the site while Python starts, so the map is never empty. */
-async function preview(item: string): Promise<void> {
+async function preview(item: string, replace = false): Promise<void> {
   try {
-    const [plot, stac] = await Promise.all([
-      fetch(`sample/${item}/plot.geojson`).then((r) => r.json()),
-      fetch(`sample/${item}/${item}.json`).then((r) => r.json()),
-    ]);
-    if (opened) return; // Python was quicker
+    const { item: stac, plot } = (await readSamplePlot(fetchJson, item)) as { item: StacItem; plot: Opened["plot"] & { history?: unknown } };
+    if (opened && !replace) return; // Python was quicker
     delete plot.history; // the plot file's history: nothing on screen reads it
     opened = { item: stac, plot, base: { current: 0, plot_hash: "" }, view_hash: "", steps: [], recovered: [] };
     showTime(timeOf(stac, plot));
@@ -4478,6 +4498,23 @@ async function preview(item: string): Promise<void> {
   }
 }
 
+/**
+ * Without Python, the sample catalogue read from the site's own files, read-only: the Catalogues tree
+ * and the Plot browser list it, search and filter it, outline and sketch its plots, and open one to
+ * look at. Tagging, tools and history still need Python.
+ */
+async function listWithoutPython(): Promise<void> {
+  try {
+    const read = await readSampleCatalogue(fetchJson);
+    catalogue = { id: read.id, title: read.title, plots: read.plots };
+  } catch {
+    return; // the catalogue says why it cannot be read: Python's reason
+  }
+  $("plots").replaceChildren(...catalogue.plots.map((p) => new Option(p.title, p.id)));
+  if (opened) $<HTMLSelectElement>("plots").value = opened.item.id;
+  renderCatalogues();
+}
+
 /** Python could not start: say so plainly, and mark what needs it as unavailable. */
 function withoutPython(why: string): void {
   status(`${/[.!?]$/.test(why) ? why : `${why}.`} The map still works; tools, history and import need Python.`);
@@ -4490,6 +4527,7 @@ function withoutPython(why: string): void {
   // As VS Code's Tools and History say when the tool service could not start.
   pythonProblem = why;
   renderCatalogues();
+  void listWithoutPython();
   renderTools();
   renderHistory();
   if (opened) $("plots").replaceChildren(new Option(opened.item.properties.title ?? opened.item.id, opened.item.id));
