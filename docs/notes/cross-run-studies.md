@@ -42,7 +42,7 @@ Considered: offering Closest approach for sets and dropping its line, as a set r
 
 ## The sample trial (DEP-08)
 
-The barrier trial's 24 runs gain three variables (`RED course`, `RED speed`, `BLUE patrol`) and BLUE ONE's bow sonar, its cuts written as `;SENSOR:` lines with no range. The sonar is the sample's own model (`synth.sonar_bearings`): a passive bow sonar with baffles astern, holding RED ONE within a detection range that is longer when RED ONE is faster (louder), gained and lost at random. So the two measures differ by run for reasons an analyst can find: CPA by course and patrol, first detection by speed and by whether RED ONE came up BLUE ONE's baffles.
+The barrier trial's 24 runs gain three variables (`RED course`, `RED speed`, `BLUE patrol`) and BLUE ONE's bow sonar, its cuts written as `;SENSOR:` lines with no range. The sonar is the sample's own model (`synth.sonar_bearings`): a passive bow sonar with baffles astern, holding RED ONE within a detection range that is longer when RED ONE is faster (louder), gained and lost at random. So the two measures differ by run for reasons an analyst can find: CPA by course and patrol, first detection by speed (about 1.6 nmi at 4 kn, 2.9 at 8 kn with seed 1995) and by where BLUE ONE was pointing. The review copy adds a catalogue *Barrier trial, analysed* with the runs imported and both tools' results saved (`run-across --save-to`), so a reviewer sees a study without running one.
 
 ## Not done
 
