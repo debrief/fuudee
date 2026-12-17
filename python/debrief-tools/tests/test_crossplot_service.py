@@ -25,9 +25,11 @@ NO_BLUE = "\n".join(line for line in REP.splitlines() if " BLUE " not in line) +
 
 @pytest.fixture
 def config_file(tmp_path: Path) -> Path:
-    """Three runs of a trial: two with NELSON and BLUE, one with no BLUE."""
+    """Three runs of a trial: two with NELSON and BLUE, one with no BLUE, each with its
+    speed as a run variable (CAP-39)."""
     catalogue = Catalogue.create(tmp_path / "trial", "trial", "Trial K", "")
     for item, text in (("run-1", REP), ("run-2", REP), ("run-3", NO_BLUE)):
+        text = f";;VAR: Speed={item[-1]}\n{text}"
         source = tmp_path / f"{item}.rep"
         source.write_text(text)
         import_rep(catalogue, source, item_id=item, title=item.replace("-", " ").title())
@@ -142,9 +144,11 @@ def test_the_runs_are_gathered_into_one_table_each_row_naming_its_plot(client: T
     assert result["agent"] == AGENT and result["started"] == STARTED
     [gathered] = result["tables"]
     columns = gathered["table"]["columns"]
-    assert [c["name"] for c in columns[:3]] == ["Plot", "Track", "Start"]
+    assert [c["name"] for c in columns[:4]] == ["Plot", "Speed", "Track", "Start"]
     assert columns[0]["strings"] == ["Run 1", "Run 1", "Run 2", "Run 2"]
-    assert columns[1]["strings"] == ["NELSON", "BLUE", "NELSON", "BLUE"]
+    # Each row's run variables, from its plot's item (CAP-40).
+    assert columns[1]["numbers"] == [1.0, 1.0, 2.0, 2.0]
+    assert columns[2]["strings"] == ["NELSON", "BLUE", "NELSON", "BLUE"]
     # Each row leads to its plot (CAP-30).
     assert [p["item"] for p in gathered["plots"]] == ["run-1", "run-1", "run-2", "run-2"]
     # Every plot of the set, and what became of it, without its result (CAP-27).
@@ -155,6 +159,7 @@ def test_the_runs_are_gathered_into_one_table_each_row_naming_its_plot(client: T
         ("run-4", "not_reached"),
     ]
     assert all("result" not in p for p in result["plots"])
+    assert result["plots"][2]["variables"] == [{"name": "Speed", "number": 3.0}]
     assert result["plots"][0]["content_hash"]
 
 

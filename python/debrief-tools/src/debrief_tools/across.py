@@ -7,7 +7,8 @@ one name, is skipped and listed with the reason. Only a tool whose results
 are numbers, tables or graphs runs on a set: a set run changes no plot.
 
 Each plot's tables are then gathered into one table per title, a Plot column
-first and the plot itself kept for every row, so an outlier leads straight to
+first, then a column for each run variable the plots hold (CAP-40), and the
+plot itself kept for every row, so an outlier leads straight to
 the plot that produced it (CAP-30). The provenance lists every plot of the
 set: those that contributed, by their content hash when the tool read them,
 and those skipped, failed or not reached because the run was cancelled
@@ -72,12 +73,14 @@ def named_tracks(plot: models.DebriefFeatureCollection, names: list[str]) -> lis
     return ids
 
 
-def _title(catalogue: Catalogue, item_id: str) -> str:
-    """The plot's title as its catalogue item gives it, as the browser lists it."""
+def _details(catalogue: Catalogue, item_id: str) -> tuple[str, list[models.RunVariable] | None]:
+    """The plot's title as its catalogue item gives it, as the browser lists it, and its
+    run variables (CAP-39)."""
     try:
-        return catalogue.read_item(item_id).properties.title or item_id
+        props = catalogue.read_item(item_id).properties
     except (CatalogueError, OSError, ValueError):
-        return item_id
+        return item_id, None
+    return props.title or item_id, props.debrief_variables or None
 
 
 def check_request(
@@ -123,23 +126,28 @@ def run_on_plot(
         plot = history.plot()
     except (HistoryError, OSError, ValueError) as error:
         return ended("failed", f"Its plot could not be read: {error}")
-    title = _title(catalogue, item_id)
+    title, variables = _details(catalogue, item_id)
+
+    def listed(outcome: str, reason: str) -> models.CrossPlotRun:
+        return ended(outcome, reason, title).model_copy(update={"variables": variables})
+
     try:
         selection = named_tracks(plot, track_names)
     except Skipped as skipped:
-        return ended("skipped", str(skipped), title)
+        return listed("skipped", str(skipped))
     try:
         result, _ = execute(tool, plot, selection, supplied)
     except ToolRunError as error:
-        return ended("failed", str(error), title)
+        return listed("failed", str(error))
     if not result.non_spatial:
-        return ended("failed", f"{tool.declaration.title} gave no result for it.", title)
+        return listed("failed", f"{tool.declaration.title} gave no result for it.")
     return models.CrossPlotRun(
         store=store_id,
         item=item_id,
         title=title,
         outcome="contributed",
         content_hash=base.plot_hash,
+        variables=variables,
         result=result,
     )
 
@@ -150,6 +158,37 @@ class _Gathering:
     columns: list[list[Any]]
     plot_names: list[str]
     plots: list[models.PlotInStore]
+    variables: list[dict[str, float | str]]  # each row's plot's run variables, by name
+
+
+def _values(run: models.CrossPlotRun) -> dict[str, float | str]:
+    return {v.name: v.number if v.number is not None else v.text or "" for v in run.variables or []}
+
+
+def variable_columns(
+    names: list[str], rows: list[dict[str, float | str]]
+) -> list[models.ResultColumn]:
+    """A column for each run variable (CAP-40): numbers where every row's plot holds a
+    number, otherwise text, empty for a plot without it. A name is matched ignoring case."""
+    columns = []
+    for name in names:
+        values = [
+            next((v for k, v in row.items() if k.casefold() == name.casefold()), None)
+            for row in rows
+        ]
+        if all(isinstance(v, float) for v in values):
+            columns.append(models.ResultColumn(name=name, numbers=values))
+        else:
+            columns.append(
+                models.ResultColumn(
+                    name=name, strings=["" if v is None else _text(v) for v in values]
+                )
+            )
+    return columns
+
+
+def _text(value: float | str) -> str:
+    return f"{value:g}" if isinstance(value, float) else value
 
 
 def _shape(table: models.NonSpatialResult) -> list[tuple[str, bool, str | None, str | None]]:
@@ -197,6 +236,7 @@ def gather(
     with every plot of the set and what became of it (CAP-27)."""
     gathering: dict[str, _Gathering] = {}
     listed: list[models.CrossPlotRun] = []
+    names: list[str] = []  # the contributing plots' run variables, in the order first met
     for run in runs:
         problem = _unlike(run, gathering) if str(run.outcome) == "contributed" else None
         if problem:
@@ -207,7 +247,7 @@ def gather(
             name = run.title or run.item
             for table in run.result.non_spatial or []:
                 held = gathering.setdefault(
-                    table.title, _Gathering(table, [[] for _ in table.columns], [], [])
+                    table.title, _Gathering(table, [[] for _ in table.columns], [], [], [])
                 )
                 rows = _rows(table)
                 for values, column in zip(held.columns, table.columns, strict=True):
@@ -216,10 +256,17 @@ def gather(
                     )
                 held.plot_names.extend([name] * rows)
                 held.plots.extend([models.PlotInStore(store=run.store, item=run.item)] * rows)
+                held.variables.extend([_values(run)] * rows)
+            for variable in run.variables or []:
+                if variable.name.casefold() not in {n.casefold() for n in names}:
+                    names.append(variable.name)
         listed.append(run.model_copy(update={"result": None}))
     tables = []
     for title, held in gathering.items():
-        columns = [models.ResultColumn(name=PLOT_COLUMN, strings=held.plot_names)]
+        columns = [
+            models.ResultColumn(name=PLOT_COLUMN, strings=held.plot_names),
+            *variable_columns(names, held.variables),
+        ]
         for template, values in zip(held.template.columns, held.columns, strict=True):
             numeric = template.numbers is not None
             columns.append(

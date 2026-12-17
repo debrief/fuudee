@@ -48,6 +48,8 @@ class ImportReport:
     omitted: list[str] = field(default_factory=list)
     # What the analyst should know that is not an omission: how each track is plotted.
     notes: list[str] = field(default_factory=list)
+    # The run's variables from its ';;VAR:' lines, kept on the plot's item (CAP-39).
+    variables: list[models.RunVariable] = field(default_factory=list)
 
 
 # How each track is plotted (CAP-01): over the ground or by dead reckoning, as the host
@@ -276,6 +278,8 @@ def build_plot(
             "are plotted."
         )
     report.notes += parsed.mode_problems
+    report.variables = run_variables(parsed.variables)
+    report.notes += parsed.variable_problems
 
     record = models.ProvRecord(
         id=f"import-{started}",
@@ -321,6 +325,16 @@ def _sensor_features(parsed, features: list, report: ImportReport) -> list:
     report.notes += lines.notes + notes
     report.sensor_cuts = sum(len(s.cuts) for s in read)
     return built
+
+
+def run_variables(read: list[tuple[str, float | str]]) -> list[models.RunVariable]:
+    """A REP file's run variables as an item holds them (CAP-39)."""
+    return [
+        models.RunVariable(name=name, number=value)
+        if isinstance(value, float)
+        else models.RunVariable(name=name, text=value)
+        for name, value in read
+    ]
 
 
 def item_id_for(name: str) -> str:
@@ -373,7 +387,12 @@ def store_import(
     plot = with_plot_details(plot, title)
     view = period_view(plot)
     dump_plot(plot)  # validates, raising DocumentValidationError before anything is written
-    catalogue.create_plot(item_id, title, allow_newer_schema=allow_newer_schema)
+    catalogue.create_plot(
+        item_id,
+        title,
+        allow_newer_schema=allow_newer_schema,
+        variables=report.variables or None,
+    )
     try:
         stored = catalogue.add_source(item_id, path, media_type=media_type)
         if stored.content_hash != expected.content_hash:

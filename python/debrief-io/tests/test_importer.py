@@ -229,6 +229,42 @@ def test_a_title_line_names_the_plot(tmp_path: Path) -> None:
     assert catalogue.read_item("run-08").properties.title == "Chosen"
 
 
+def test_run_variable_lines_are_kept_on_the_item_typed(tmp_path: Path) -> None:
+    """CAP-39: a number where the value reads as one, text otherwise, in file order;
+    lines not used are said in the notes, and the plot's history gains no step for them."""
+    catalogue = Catalogue.create(tmp_path / "cat", "ex", "Exercise", "Test")
+    source = tmp_path / "run-07.rep"
+    source.write_text(
+        ";;VAR: RED course=225\n"
+        ";;VAR:  BLUE patrol = box \n"
+        ";;VAR: red COURSE=200\n"
+        ";;VAR: Sea state\n"
+        ";;VAR: =3\n"
+        ";;VAR: RED depth=\n"
+        ";;VAR: Offset=-2.5e1\n" + REP
+    )
+    report = import_rep(catalogue, source)
+    held = catalogue.read_item("run-07").properties.debrief_variables
+    assert [(v.name, v.number, v.text) for v in held] == [
+        ("RED course", 225.0, None),
+        ("BLUE patrol", None, "box"),
+        ("Offset", -25.0, None),
+    ]
+    assert report.notes == [
+        "Line 3's run variable line gives 'red COURSE' a second time, so it was not used.",
+        "Line 4's run variable line has no '=' between the name and the value, so it was not used.",
+        "Line 5's run variable line has no name before its '=', so it was not used.",
+        "Line 6's run variable line gives 'RED depth' no value, so it was not used.",
+    ]
+    assert len(catalogue.history("run-07").steps()) == 1
+
+
+def test_a_file_without_run_variable_lines_has_none(setup) -> None:
+    catalogue, source = setup
+    import_rep(catalogue, source)
+    assert catalogue.read_item("serial-01").properties.debrief_variables is None
+
+
 def test_without_a_title_line_the_plot_is_named_after_the_file(setup) -> None:
     catalogue, source = setup
     import_rep(catalogue, source)

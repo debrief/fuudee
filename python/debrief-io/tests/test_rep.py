@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 import pytest
 
 from debrief_io import RepError, parse_fix, parse_rep, parse_time, rep_title, title_line
+from debrief_io.rep import variable_line, variable_value
 from debrief_kernel.time import format_utc
 
 LINE = "951212 051600 CARPET   @C   22 10 53.54 N 21 45 14.20 W 239.9   2.0      0 "
@@ -284,3 +285,32 @@ def test_a_plotting_line_before_the_first_position_says_how_tracks_are_plotted()
         "Line 1's plotting line says 'sideways', not OTG or DR, so it was not used.",
         "Line 3 is a second plotting line, so it was not used.",
     ]
+
+
+@pytest.mark.parametrize(
+    ("line", "said"),
+    [
+        (";;VAR: RED speed=8", "RED speed=8"),
+        (";; var:  BLUE patrol = box ", "BLUE patrol = box"),
+        (";VAR: one semicolon is a record", None),
+        (";; a comment", None),
+    ],
+)
+def test_variable_line(line: str, said: str | None) -> None:
+    assert variable_line(line) == said
+
+
+@pytest.mark.parametrize(
+    ("text", "value"),
+    [("8", 8.0), ("-2.5", -2.5), ("1e3", 1000.0), ("box", "box"), ("nan", "nan"), ("inf", "inf")],
+)
+def test_variable_value_is_a_number_only_when_it_reads_as_a_finite_one(
+    text: str, value: float | str
+) -> None:
+    assert variable_value(text) == value
+
+
+def test_run_variable_lines_are_not_comments() -> None:
+    parsed = parse_rep(";;VAR: RED speed=8\n;; a comment\n")
+    assert parsed.variables == [("RED speed", 8.0)]
+    assert parsed.comments == 1
