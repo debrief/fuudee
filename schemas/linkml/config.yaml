@@ -40,10 +40,10 @@ classes:
     annotations:
       # The newest layout (config_version) this build reads and writes; a file saying more is
       # refused. The generators give it to Python and TypeScript as CONFIG_VERSION.
-      newest_config_version: 4
+      newest_config_version: 5
     attributes:
       config_version:
-        description: "Version of this file's layout: 1 while it holds only stores; 2 once it holds track_import_mode; 3 once it holds narrative_import; 4 once it holds tma_error_cut_off. An earlier Debrief cannot read a later layout."
+        description: "Version of this file's layout: 1 while it holds only stores; 2 once it holds track_import_mode; 3 once it holds narrative_import; 4 once it holds tma_error_cut_off; 5 once it holds favourites. An earlier Debrief cannot read a later layout."
         range: integer
         required: true
         minimum_value: 1
@@ -80,6 +80,15 @@ classes:
         range: float
         minimum_value: 0.01
         maximum_value: 180
+      favourites:
+        description: >-
+          The plots the analyst marked as favourites in the Plot browser
+          (BRW-23), by catalogue and item id. Personal: kept here and never in
+          a catalogue. A favourite whose plot can no longer be found is kept,
+          and left out of what the browser shows (BRW-24).
+        range: FavouritePlot
+        multivalued: true
+        inlined_as_list: true
 
   NarrativeImportAnswers:
     description: >-
@@ -102,6 +111,12 @@ classes:
         range: PlatformTrack
         multivalued: true
         inlined_as_list: true
+
+  FavouritePlot:
+    description: A plot the analyst marked as a favourite (BRW-23).
+    attributes:
+      catalogue: {required: true, description: "The id in the plot's catalog.json."}
+      item: {required: true, description: "The plot's item id in that catalogue."}
 
   PlatformTrack:
     description: A platform, as a document names it, and the track it was said to be.

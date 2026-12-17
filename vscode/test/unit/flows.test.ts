@@ -287,7 +287,7 @@ const solution = (id: string, name: string) => ({
 });
 const plot = {
   type: "FeatureCollection",
-  schema_version: "0.0.24",
+  schema_version: "0.0.25",
   provenance: [],
   features: [
     { type: "Feature", id: "track-blue", geometry: { type: "LineString", coordinates: [[0, 0], [0.2, 0]] }, properties: { kind: "track", name: "BLUE ONE", times: [T("08:59"), T("09:10")], courses: { unit: "deg", values: [90, 90] } } },

@@ -33,7 +33,7 @@ const read = (file: string) => JSON.parse(readFileSync(path.join(repo, file), "u
 
 const plot = {
   type: "FeatureCollection",
-  schema_version: "0.0.24",
+  schema_version: "0.0.25",
   provenance: [],
   features: [
     { type: "Feature", id: "plot", geometry: null, properties: { kind: "plot", title: "P", view: { tote: { primary: "blue", secondaries: ["red"] } } } },

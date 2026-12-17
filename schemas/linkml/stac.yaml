@@ -143,6 +143,28 @@ classes:
           authoritative.
         multivalued: true
         pattern: "^[0-9A-HJKMNP-TV-Z]{16}$"
+      debrief_tags:
+        alias: "debrief:tags"
+        description: >-
+          Short labels the analysts gave the plot, to group and gather plots of
+          relevance (BRW-17), shared through the catalogue. Each one or more
+          characters and at most 40, without spaces at either end; no two the
+          same ignoring case. Catalogue metadata: a change to them is not a
+          revision, flags no product and is not a step in the plot's history
+          (BRW-18, CAP-12).
+        multivalued: true
+        pattern: "^\\S(.{0,38}\\S)?$"
+      debrief_tags_changed:
+        alias: "debrief:tags_changed"
+        description: Who last changed the item's tags, and when (BRW-42).
+        range: TagsChanged
+        inlined: true
+
+  TagsChanged:
+    description: Who last changed an item's tags, and when (BRW-42).
+    attributes:
+      by: {required: true, description: "Who changed them: the agent's name."}
+      at: {range: UtcTimestamp, required: true}
 
   TrackCoverage:
     description: >-

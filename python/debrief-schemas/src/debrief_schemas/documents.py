@@ -1089,6 +1089,11 @@ def _stac_item_problems(item: g.StacItem, raw: dict[str, Any]) -> list[str]:
     for coverage in props.debrief_coverage or []:
         for span in coverage.spans:
             problems += _time_range_problems(f"debrief:coverage {coverage.track}", span)
+    tags: set[str] = set()
+    for tag in props.debrief_tags or []:
+        if tag.casefold() in tags:
+            problems.append(f"debrief:tags: {tag!r} is given twice, ignoring case (BRW-19)")
+        tags.add(tag.casefold())
     return problems
 
 
@@ -1215,7 +1220,8 @@ def _format_settings_problems(settings: g.FormatSettings, raw: dict[str, Any]) -
 # TypeScript's is: 1, the stores; 2, also the choice of how tracks imported are plotted
 # (track_import_mode), which an earlier Debrief cannot read, so a file holding it says 2
 # and an earlier Debrief says to update; 3, also the answers to a narrative import's
-# questions (narrative_import); 4, also the Bearings view's error cut-off (tma_error_cut_off).
+# questions (narrative_import); 4, also the Bearings view's error cut-off
+# (tma_error_cut_off); 5, also the Plot browser's favourites (favourites).
 
 
 def _user_config_problems(config: g.UserConfig, raw: dict[str, Any]) -> list[str]:
@@ -1230,6 +1236,12 @@ def _user_config_problems(config: g.UserConfig, raw: dict[str, Any]) -> list[str
         if store.id in seen:
             problems.append(f"stores[{index}]: id {store.id!r} is used by another store")
         seen.add(store.id)
+    favourites: set[tuple[str, str]] = set()
+    for index, favourite in enumerate(config.favourites or []):
+        key = (favourite.catalogue, favourite.item)
+        if key in favourites:
+            problems.append(f"favourites[{index}]: {favourite.item!r} is a favourite already")
+        favourites.add(key)
     return problems
 
 

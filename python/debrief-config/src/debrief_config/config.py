@@ -103,10 +103,13 @@ STORES_VERSION = 1
 IMPORT_MODE_VERSION = 2
 NARRATIVE_IMPORT_VERSION = 3
 TMA_CUT_OFF_VERSION = 4
+FAVOURITES_VERSION = 5
 
 
 def _layout(config: models.UserConfig) -> int:
     """The layout a configuration needs: the oldest whose Debrief can read all it holds."""
+    if config.favourites:
+        return FAVOURITES_VERSION
     if config.tma_error_cut_off is not None:
         return TMA_CUT_OFF_VERSION
     if config.narrative_import:
