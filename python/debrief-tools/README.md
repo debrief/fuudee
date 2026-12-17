@@ -157,10 +157,11 @@ The service negotiates the protocol version (2025-06-18 or 2025-03-26), refuses 
 ```
 python -m debrief_tools run-across --tool core.track_summary --track NELSON --track BLUE \
     --tag "Trial K" [--store STORE] [--plot STORE:ITEM] [--param name=value] \
-    [--jobs N] [--timeout SECONDS] [--out result.json] [--agent NAME] [--config PATH]
+    [--jobs N] [--timeout SECONDS] [--out result.json] [--save-to STORE [--title TITLE]] \
+    [--agent NAME] [--config PATH]
 ```
 
-Runs the tool on every plot chosen (by tag across the configured catalogues, by store, or one by one), several at once in worker processes, and writes the gathered `CrossPlotResult` as JSON. A `--param` value is read as JSON, else as text. Progress ("3 of 40 plots") and a line on what became of the set go to stderr. Ctrl+C lists the plots not yet run as not reached and still writes the result. Exit status: 0 every plot contributed, 1 some did not, 2 refused.
+Runs the tool on every plot chosen (by tag across the configured catalogues, by store, or one by one), several at once in worker processes, and writes the gathered `CrossPlotResult` as JSON. A `--param` value is read as JSON, else as text. Progress ("3 of 40 plots") and a line on what became of the set go to stderr. Ctrl+C lists the plots not yet run as not reached and still writes the result. `--save-to` also saves it as an item of that writable store, as the results panel's **Save to catalogue…** does (CAP-26; titled *CPA, 24 of 24 plots* unless `--title` says), and then prints it only with `--out`. Exit status: 0 every plot contributed, 1 some did not, 2 refused or not saved.
 
 ## Security
 

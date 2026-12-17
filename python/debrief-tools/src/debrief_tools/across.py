@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 from debrief_kernel.time import format_utc, parse_utc
@@ -369,3 +370,32 @@ def parents_of(
         else None
     )
     return parents, Extent(bbox, min(starts) if starts else None, max(ends) if ends else None)
+
+
+def save(
+    result: models.CrossPlotResult,
+    stores: list[models.KnownStore],
+    target: Catalogue,
+    title: str | None,
+    *,
+    allow_newer_schema: bool = False,
+) -> tuple[models.StacItem, str]:
+    """Save a gathered result in a catalogue as an item of its own (CAP-26), its parents the
+    plots that contributed at the revisions they ran at (SUB-23, CAP-27), read through the
+    configured stores. The service and the command line both save through this.
+
+    Raises CatalogueError when no plot contributed, or the catalogue refuses the item.
+    """
+    catalogues: dict[str, Catalogue] = {}
+    for known in stores:
+        if any(run.store == known.id for run in result.plots):
+            try:
+                catalogues[known.id] = Catalogue.open(Path(known.location))
+            except (CatalogueError, OSError, ValueError):
+                continue  # named by its store id, its extent left out
+    parents, extent = parents_of(result, catalogues)
+    if not parents:
+        raise CatalogueError("No plot contributed to this result, so it is not saved.")
+    title = (title or "").strip() or default_title(result)
+    item = target.save_result(result, title, parents, extent, allow_newer_schema=allow_newer_schema)
+    return item, title

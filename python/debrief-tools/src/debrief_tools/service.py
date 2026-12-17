@@ -619,21 +619,15 @@ def _save_result(
     parents the plots that contributed at the revisions they ran at (SUB-23, CAP-27)."""
     result = models.CrossPlotResult.model_validate(asked.result)
     target = service.store(asked.store, writing=True)
-    catalogues: dict[str, Catalogue] = {}
-    for known in service.config().stores:
-        if any(run.store == known.id for run in result.plots):
-            try:
-                catalogues[known.id] = Catalogue.open(Path(known.location))
-            except (CatalogueError, OSError, ValueError):
-                continue  # named by its store id, its extent left out
-    parents, extent = across.parents_of(result, catalogues)
-    if not parents:
+    if not any(str(run.outcome) == "contributed" for run in result.plots):
         raise RpcError(INVALID_PARAMS, "No plot contributed to this result, so it is not saved.")
-    title = (asked.title or "").strip() or across.default_title(result)
     try:
-        catalogue = Catalogue.open(Path(target.location))
-        item = catalogue.save_result(
-            result, title, parents, extent, allow_newer_schema=asked.allow_newer_schema
+        item, title = across.save(
+            result,
+            service.config().stores,
+            Catalogue.open(Path(target.location)),
+            asked.title,
+            allow_newer_schema=asked.allow_newer_schema,
         )
     except NewerSchemaError as error:
         raise RpcError(NEWER_SCHEMA, str(error)) from None
