@@ -37,6 +37,8 @@ def main() -> None:
     across.add_argument("--jobs", type=int, default=os.cpu_count() or 1, help="plots at once")
     across.add_argument("--timeout", type=float, default=120.0, help="seconds per plot")
     across.add_argument("--out", help="write the result here, not to stdout")
+    across.add_argument("--save-to", help="also save the result as an item in this store (CAP-26)")
+    across.add_argument("--title", help="the saved result's title")
     across.add_argument("--config", help="the Debrief configuration to read")
     across.add_argument("--agent", help="who is running it, for the provenance")
     across.add_argument("--library", action="append", default=[], help="extra tool module")

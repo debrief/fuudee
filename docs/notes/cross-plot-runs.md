@@ -22,7 +22,7 @@ How a tool runs across a set of plots and its results are gathered into one (CAP
 
 ## The command line (CAP-31)
 
-`python -m debrief_tools run-across` chooses the plots by tag (across every configured catalogue), by store or one by one, runs them in a pool of spawned worker processes (`--jobs`, one plot each at a time, `--timeout` each), says progress on stderr and writes the `CrossPlotResult` as JSON. Ctrl+C marks the rest not reached and still writes the result. It exits 0 when every plot contributed, 1 when some did not, 2 when the request is refused.
+`python -m debrief_tools run-across` chooses the plots by tag (across every configured catalogue), by store or one by one, runs them in a pool of spawned worker processes (`--jobs`, one plot each at a time, `--timeout` each), says progress on stderr and writes the `CrossPlotResult` as JSON. Ctrl+C marks the rest not reached and still writes the result. With `--save-to STORE` (and `--title`) it also saves the result as a catalogue item, through `across.save`, the path the service's `debrief/save_result` takes (17 Dec 2026). It exits 0 when every plot contributed, 1 when some did not, 2 when the request is refused or the result could not be saved.
 
 ## Saving a result (CAP-26, SUB-23)
 

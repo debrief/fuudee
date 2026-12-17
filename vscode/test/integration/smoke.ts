@@ -22,7 +22,7 @@ export function smoke(): void {
     test("lists the tools", () => {
       assert.deepEqual(
         api.tools()!.tools.map((t) => t.name).sort(),
-        ["core.add_note", "core.closest_approach", "core.range_rings", "core.track_summary"],
+        ["core.add_note", "core.closest_approach", "core.cpa", "core.first_detection", "core.range_rings", "core.track_summary"],
       );
     });
 

@@ -25,9 +25,11 @@ NO_BLUE = "\n".join(line for line in REP.splitlines() if " BLUE " not in line) +
 
 @pytest.fixture
 def config_file(tmp_path: Path) -> Path:
-    """Three runs of a trial: two with NELSON and BLUE, one with no BLUE."""
+    """Three runs of a trial: two with NELSON and BLUE, one with no BLUE, each with its
+    speed as a run variable (CAP-39)."""
     catalogue = Catalogue.create(tmp_path / "trial", "trial", "Trial K", "")
     for item, text in (("run-1", REP), ("run-2", REP), ("run-3", NO_BLUE)):
+        text = f";;VAR: Speed={item[-1]}\n{text}"
         source = tmp_path / f"{item}.rep"
         source.write_text(text)
         import_rep(catalogue, source, item_id=item, title=item.replace("-", " ").title())
@@ -142,9 +144,11 @@ def test_the_runs_are_gathered_into_one_table_each_row_naming_its_plot(client: T
     assert result["agent"] == AGENT and result["started"] == STARTED
     [gathered] = result["tables"]
     columns = gathered["table"]["columns"]
-    assert [c["name"] for c in columns[:3]] == ["Plot", "Track", "Start"]
+    assert [c["name"] for c in columns[:4]] == ["Plot", "Speed", "Track", "Start"]
     assert columns[0]["strings"] == ["Run 1", "Run 1", "Run 2", "Run 2"]
-    assert columns[1]["strings"] == ["NELSON", "BLUE", "NELSON", "BLUE"]
+    # Each row's run variables, from its plot's item (CAP-40).
+    assert columns[1]["numbers"] == [1.0, 1.0, 2.0, 2.0]
+    assert columns[2]["strings"] == ["NELSON", "BLUE", "NELSON", "BLUE"]
     # Each row leads to its plot (CAP-30).
     assert [p["item"] for p in gathered["plots"]] == ["run-1", "run-1", "run-2", "run-2"]
     # Every plot of the set, and what became of it, without its result (CAP-27).
@@ -155,6 +159,7 @@ def test_the_runs_are_gathered_into_one_table_each_row_naming_its_plot(client: T
         ("run-4", "not_reached"),
     ]
     assert all("result" not in p for p in result["plots"])
+    assert result["plots"][2]["variables"] == [{"name": "Speed", "number": 3.0}]
     assert result["plots"][0]["content_hash"]
 
 
@@ -236,6 +241,8 @@ def test_the_command_line_runs_a_tagged_set_unattended_several_at_once(
         config=str(config_file),
         agent="tester",
         library=[],
+        save_to=None,
+        title=None,
     )
     err = io.StringIO()
     assert unattended.main(args, err=err) == 1  # run-3 has no BLUE: not every plot contributed
@@ -268,7 +275,48 @@ def test_the_command_line_refuses_what_no_plot_could_run(config_file: Path) -> N
         config=str(config_file),
         agent=None,
         library=[],
+        save_to=None,
+        title=None,
     )
     err = io.StringIO()
     assert unattended.main(args, err=err) == 2
     assert "cannot run on a set" in err.getvalue()
+
+
+def test_the_command_line_saves_the_result_as_an_item_when_asked(config_file: Path) -> None:
+    """CAP-26, CAP-31: --save-to saves through the same path as the results panel."""
+    import argparse
+    import io
+
+    from debrief_config import load_config
+    from debrief_tools import unattended
+
+    store = load_config(config_file).stores[0]
+    args = argparse.Namespace(
+        tool="core.cpa",
+        track=["NELSON", "BLUE"],
+        tag=None,
+        store=[store.id],
+        plot=[],
+        param=[],
+        jobs=1,
+        timeout=60.0,
+        out=None,
+        config=str(config_file),
+        agent="tester",
+        library=[],
+        save_to=store.id,
+        title="CPA by speed",
+    )
+    out, err = io.StringIO(), io.StringIO()
+    assert unattended.main(args, out=out, err=err) == 1  # run-3 has no BLUE
+    assert out.getvalue() == ""  # saved, so not printed as well
+    assert "Saved as 'CPA by speed' (cpa-by-speed) in Trial K." in err.getvalue()
+    trial = Catalogue.open(Path(store.location))
+    item = trial.read_item("cpa-by-speed")
+    assert str(item.properties.debrief_item_kind) == "result"
+    assert [p.item for p in item.properties.debrief_parents] == ["run-1", "run-2"]
+
+    args.save_to = "nowhere"
+    assert unattended.main(args, out=out, err=err) == 2
+    assert "There is no writable store 'nowhere'" in err.getvalue()

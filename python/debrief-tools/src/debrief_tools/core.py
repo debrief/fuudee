@@ -3,7 +3,9 @@
 Each is chosen to exercise a different part of the framework: a table from
 several tracks, a pair of tracks giving both a table and new features, a
 quantity parameter drawing geodesic shapes, and a tool for any selection,
-including none. All are pure Python on the kernel, so they run under
+including none. CPA and First detection give a table alone, so they run
+across a set of plots (CAP-41, CAP-42); First detection reads the plot's
+sensors and their cuts beside the selection. All are pure Python on the kernel, so they run under
 Pyodide too (CON-09).
 """
 
@@ -154,6 +156,140 @@ def closest(context: ToolContext) -> models.ToolResult:
     )
     return models.ToolResult(
         non_spatial=[table], new_features=[line], state_change=_time_at(context, when)
+    )
+
+
+@tool(
+    name="core.cpa",
+    version="0.0.1",
+    title="CPA",
+    explanation=(
+        "Gives when the two selected tracks were closest, how close, and the bearing "
+        "from the first to the second then, as a table. It draws nothing and leaves "
+        "current time alone, so it can run across a set of plots."
+    ),
+    judgement=(
+        "Only the time both tracks cover is searched, and positions between fixes are "
+        "interpolated. Check that neither track has a gap around the time found."
+    ),
+    applies_to=["track"],
+    min_selected=2,
+    max_selected=2,
+    outputs=["non_spatial"],
+)
+def cpa(context: ToolContext) -> models.ToolResult:
+    a, b = context.selection
+    found = closest_approach(_path(a), _path(b))
+    if found is None:
+        raise ValueError(f"{a.properties.name} and {b.properties.name} do not overlap in time")
+    _, bearing = range_bearing(found.position_a, found.position_b)
+    return models.ToolResult(
+        non_spatial=[
+            _table(
+                "CPA",
+                [
+                    models.ResultColumn(name="Time", strings=[format_utc(found.time_ms)]),
+                    models.ResultColumn(
+                        name="Range",
+                        quantity_kind="length",
+                        unit="[nmi_i]",
+                        numbers=[round(found.range.to("[nmi_i]").value, 3)],
+                    ),
+                    models.ResultColumn(
+                        name="Bearing from first track",
+                        quantity_kind="angle",
+                        unit="deg",
+                        numbers=[round(bearing.value, 1)],
+                    ),
+                ],
+            )
+        ]
+    )
+
+
+@tool(
+    name="core.first_detection",
+    version="0.0.1",
+    title="First detection",
+    explanation=(
+        "Select the track carrying the sensors first, then the target. Gives the first "
+        "cut by any of the first track's sensors in the time both tracks cover: when, "
+        "which sensor, the bearing it measured, and the true bearing and range to the "
+        "target then, as a table. It can run across a set of plots."
+    ),
+    judgement=(
+        "A cut does not say what it was of, so the first cut in that time is taken to be "
+        "of the target. Check that no other contact was held first. Positions between "
+        "fixes are interpolated."
+    ),
+    applies_to=["track"],
+    min_selected=2,
+    max_selected=2,
+    outputs=["non_spatial"],
+)
+def first_detection(context: ToolContext) -> models.ToolResult:
+    host, target = context.selection
+    host_path, target_path = _path(host), _path(target)
+    start = max(host_path.start_ms, target_path.start_ms)
+    end = min(host_path.end_ms, target_path.end_ms)
+    if start > end:
+        raise ValueError(
+            f"{host.properties.name} and {target.properties.name} do not overlap in time"
+        )
+    sensors = {
+        f.id: f.properties.name
+        for f in context.plot.features
+        if str(f.properties.kind) == "sensor" and f.properties.host_track_id == host.id
+    }
+    cuts = sorted(
+        (
+            (parse_utc(f.properties.time), f)
+            for f in context.plot.features
+            if str(f.properties.kind) == "sensor_cut" and f.properties.sensor_id in sensors
+        ),
+        key=lambda pair: pair[0],
+    )
+    first = next(((t, c) for t, c in cuts if start <= t <= end), None)
+    if first is None:
+        raise ValueError(
+            f"{host.properties.name}'s sensors made no cut while "
+            f"{target.properties.name} was tracked"
+        )
+    time_ms, cut = first
+    distance, true_bearing = range_bearing(
+        host_path.position_at(time_ms), target_path.position_at(time_ms)
+    )
+    measured = Quantity(cut.properties.bearing.value, str(cut.properties.bearing.unit)).to("deg")
+    return models.ToolResult(
+        non_spatial=[
+            _table(
+                "First detection",
+                [
+                    models.ResultColumn(name="Time", strings=[format_utc(time_ms)]),
+                    models.ResultColumn(
+                        name="Sensor", strings=[sensors[cut.properties.sensor_id] or "Sensor"]
+                    ),
+                    models.ResultColumn(
+                        name="Bearing",
+                        quantity_kind="angle",
+                        unit="deg",
+                        numbers=[round(measured.value, 1)],
+                    ),
+                    models.ResultColumn(
+                        name="True bearing",
+                        quantity_kind="angle",
+                        unit="deg",
+                        numbers=[round(true_bearing.value, 1)],
+                    ),
+                    models.ResultColumn(
+                        name="Range",
+                        quantity_kind="length",
+                        unit="[nmi_i]",
+                        numbers=[round(distance.to("[nmi_i]").value, 3)],
+                    ),
+                ],
+            )
+        ]
     )
 
 

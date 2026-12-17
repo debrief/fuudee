@@ -354,10 +354,12 @@ class Catalogue:
         *,
         allow_newer_schema: bool = False,
         created: str | None = None,
+        variables: list[models.RunVariable] | None = None,
     ) -> models.StacItem:
         """A new STAC item holding a plot (SUB-05). An empty plot if none is given.
         created is when it came into the catalogue (now, unless a builder that must
-        make the same catalogue every run says), which new-data marks go by (CAP-10)."""
+        make the same catalogue every run says), which new-data marks go by (CAP-10).
+        variables are a simulation run's, from its source (CAP-39)."""
         _check_item_id(item_id)
         if self.store.exists(item_id):
             raise CatalogueError(f"{item_id!r} already exists in catalogue {self.id!r}")
@@ -373,6 +375,7 @@ class Catalogue:
                 title=title,
                 debrief_schema_version=SCHEMA_VERSION,
                 created=created or format_utc(int(clock.time() * 1000)),
+                debrief_variables=variables or None,
             ),
             links=[
                 models.StacLink(rel="parent", href=f"../{CATALOGUE_FILE}", type="application/json"),

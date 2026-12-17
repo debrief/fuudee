@@ -8,7 +8,14 @@ from debrief_tools import Registry, tool
 from debrief_tools.entries import offered_tools
 from debrief_tools.registry import applies
 
-CORE = {"core.track_summary", "core.closest_approach", "core.range_rings", "core.add_note"}
+CORE = {
+    "core.track_summary",
+    "core.closest_approach",
+    "core.cpa",
+    "core.first_detection",
+    "core.range_rings",
+    "core.add_note",
+}
 
 
 def _library(**declarations) -> types.ModuleType:
@@ -82,7 +89,16 @@ def test_duplicate_tool_name_keeps_the_first() -> None:
     [
         ([], {"core.add_note"}),
         (["track"], {"core.track_summary", "core.range_rings", "core.add_note"}),
-        (["track", "track"], {"core.track_summary", "core.closest_approach", "core.add_note"}),
+        (
+            ["track", "track"],
+            {
+                "core.track_summary",
+                "core.closest_approach",
+                "core.cpa",
+                "core.first_detection",
+                "core.add_note",
+            },
+        ),
         (["track", "annotation"], {"core.add_note"}),
         (["annotation"], {"core.add_note"}),
     ],
