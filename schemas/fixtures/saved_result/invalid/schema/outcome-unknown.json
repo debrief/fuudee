@@ -1,0 +1,97 @@
+{
+  "schema_version": "0.0.26",
+  "result": {
+    "tool": "core.track_summary",
+    "tool_title": "Track summary",
+    "tool_version": "0.0.2",
+    "track_names": [
+      "NELSON",
+      "BLUE"
+    ],
+    "parameters": [],
+    "agent": {
+      "kind": "person",
+      "name": "analyst"
+    },
+    "started": "2026-12-16T08:00:00.000Z",
+    "ended": "2026-12-16T08:00:05.000Z",
+    "tables": [
+      {
+        "table": {
+          "title": "Track summary",
+          "presentation": "table",
+          "columns": [
+            {
+              "name": "Plot",
+              "strings": [
+                "Run 1",
+                "Run 1",
+                "Run 2",
+                "Run 2"
+              ]
+            },
+            {
+              "name": "Track",
+              "strings": [
+                "NELSON",
+                "BLUE",
+                "NELSON",
+                "BLUE"
+              ]
+            },
+            {
+              "name": "Fixes",
+              "numbers": [
+                3,
+                3,
+                3,
+                3
+              ]
+            }
+          ]
+        },
+        "plots": [
+          {
+            "store": "trial",
+            "item": "run-1"
+          },
+          {
+            "store": "trial",
+            "item": "run-1"
+          },
+          {
+            "store": "trial",
+            "item": "run-2"
+          },
+          {
+            "store": "trial",
+            "item": "run-2"
+          }
+        ]
+      }
+    ],
+    "plots": [
+      {
+        "store": "trial",
+        "item": "run-1",
+        "title": "Run 1",
+        "outcome": "contributed",
+        "content_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      {
+        "store": "trial",
+        "item": "run-2",
+        "title": "Run 2",
+        "outcome": "contributed",
+        "content_hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      {
+        "store": "trial",
+        "item": "run-3",
+        "title": "Run 3",
+        "outcome": "lost",
+        "reason": "It has no track BLUE."
+      }
+    ]
+  }
+}

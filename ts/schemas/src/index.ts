@@ -20,6 +20,7 @@ import type {
   WebviewMessage,
   Delta,
   HistoryHead,
+  SavedResult,
   ProvRecord,
 } from "./generated/debrief.js";
 import { CONFIG_VERSION, SCHEMA_VERSION } from "./generated/schemaVersion.js";
@@ -47,6 +48,7 @@ export interface DocumentTypes {
   webview_message: WebviewMessage;
   delta: Delta;
   history_head: HistoryHead;
+  saved_result: SavedResult;
 }
 export type DocumentKind = keyof DocumentTypes;
 
@@ -62,6 +64,7 @@ const ROOT_CLASS: Record<DocumentKind, string> = {
   webview_message: "WebviewMessage",
   delta: "Delta",
   history_head: "HistoryHead",
+  saved_result: "SavedResult",
 };
 
 export const DOCUMENT_KINDS = Object.keys(ROOT_CLASS) as DocumentKind[];
@@ -108,6 +111,7 @@ function recordedVersion(kind: DocumentKind, document: unknown): unknown {
     case "plot":
     case "delta":
     case "history_head":
+    case "saved_result":
       return record.schema_version;
     case "stac_item": {
       const properties = record.properties;

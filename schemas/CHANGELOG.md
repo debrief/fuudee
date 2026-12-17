@@ -2,6 +2,13 @@
 
 The data-file schema is versioned independently of Debrief (SUB-12). Before 1.0.0 there is no migration guarantee (SUB-13).
 
+## 0.0.26 (16 Dec 2026)
+
+- Saved cross-plot results (CAP-26, CAP-27, SUB-23; decision, product owner, 16 Dec 2026: listed in the Catalogues tree and the Plot browser; [design note](../docs/notes/cross-plot-runs.md)):
+  - `StacItemProperties` gains `debrief:item_kind` (`ItemKindEnum`: `plot`, `result`; left out, the item is a plot, as every earlier item is) and `debrief:parents` (a list of `ItemRef`: catalogue, item, title, revision), the plots a saved result was gathered from, each at the content hash it ran at. Parents are authoritative (SUB-23); a plot's results are found by walking the catalogues. Rules: a result item names its parents, has a `result` asset and no `plot` asset; only a result item has parents.
+  - New document kind `saved_result` (`SavedResult`: `schema_version`, `result`, a `CrossPlotResult`), the result asset's file. Rules: each table names the plot of every row; no plot of the set is listed twice.
+- Before 1.0.0 a file of an earlier version opens only through a registered migration (SUB-13); without one, plots written as the earlier version must be imported or built again.
+
 ## 0.0.25 (15 Dec 2026)
 
 - Tags and favourites for the Plot browser (BRW-17, BRW-18, BRW-23, BRW-42; decisions, product owner, 7 to 15 Dec 2026; [plot-browser-srd.md](../docs/plot-browser-srd.md)):

@@ -25,6 +25,11 @@ description: >-
 enums:
   CatalogTypeEnum: {permissible_values: {Catalog: {}}}
   ItemTypeEnum: {permissible_values: {Feature: {}}}
+  ItemKindEnum:
+    description: What a catalogue item is (CAP-26).
+    permissible_values:
+      plot: {description: "A plot: its plot asset and history (SUB-05). An item that names no kind is a plot."}
+      result: {description: "A tool's results gathered across a set of plots and saved: its result asset, linked to each plot it came from (CAP-26)."}
   AssetKindEnum:
     description: What an asset holds in Debrief terms.
     permissible_values:
@@ -159,6 +164,23 @@ classes:
         description: Who last changed the item's tags, and when (BRW-42).
         range: TagsChanged
         inlined: true
+      debrief_item_kind:
+        alias: "debrief:item_kind"
+        description: >-
+          What the item is (CAP-26). Left out, it is a plot, as every item was
+          before results could be saved.
+        range: ItemKindEnum
+      debrief_parents:
+        alias: "debrief:parents"
+        description: >-
+          A saved result's parents: each plot it was gathered from, by
+          catalogue and item, at the revision it ran at (its content hash then),
+          so the result is traced to exactly what produced it (CAP-26, CAP-27).
+          Authoritative (SUB-23): a plot's children are found by walking the
+          catalogues for items naming it here, never from a link it holds.
+        range: ItemRef
+        multivalued: true
+        inlined_as_list: true
 
   TagsChanged:
     description: Who last changed an item's tags, and when (BRW-42).

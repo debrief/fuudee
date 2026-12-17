@@ -107,7 +107,7 @@ const cut = (id: string, time: string, bearing: number, more: Record<string, unk
 const solutionTimes = ["09:00", "09:01", "09:02", "09:03", "09:04", "09:05", "09:06", "09:07"].map(T);
 const plot = {
   type: "FeatureCollection",
-  schema_version: "0.0.25",
+  schema_version: "0.0.26",
   provenance: [],
   features: [
     { type: "Feature", id: "track-blue", geometry: { type: "LineString", coordinates: [[0, 0], [0.2, 0]] }, properties: { kind: "track", name: "BLUE ONE", times: [T("08:59"), T("09:10")], courses: { unit: "deg", values: [90, 90] } } },

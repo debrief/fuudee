@@ -64,6 +64,7 @@ class DocumentKind(StrEnum):
     WEBVIEW_MESSAGE = "webview_message"
     DELTA = "delta"
     HISTORY_HEAD = "history_head"
+    SAVED_RESULT = "saved_result"
 
 
 _MODELS: dict[DocumentKind, type[BaseModel]] = {
@@ -78,6 +79,7 @@ _MODELS: dict[DocumentKind, type[BaseModel]] = {
     DocumentKind.WEBVIEW_MESSAGE: g.WebviewMessage,
     DocumentKind.DELTA: g.Delta,
     DocumentKind.HISTORY_HEAD: g.HistoryHead,
+    DocumentKind.SAVED_RESULT: g.SavedResult,
 }
 
 # Members that GeoJSON and STAC require to be present even when null.
@@ -385,6 +387,7 @@ _FILE_KINDS = (
     DocumentKind.STAC_CATALOG,
     DocumentKind.DELTA,
     DocumentKind.HISTORY_HEAD,
+    DocumentKind.SAVED_RESULT,
 )
 
 
@@ -393,6 +396,7 @@ def _recorded_version(kind: DocumentKind, document: dict[str, Any]) -> object:
         DocumentKind.PLOT,
         DocumentKind.DELTA,
         DocumentKind.HISTORY_HEAD,
+        DocumentKind.SAVED_RESULT,
     ):
         return document.get("schema_version")
     if kind is DocumentKind.STAC_ITEM:
@@ -1094,6 +1098,42 @@ def _stac_item_problems(item: g.StacItem, raw: dict[str, Any]) -> list[str]:
         if tag.casefold() in tags:
             problems.append(f"debrief:tags: {tag!r} is given twice, ignoring case (BRW-19)")
         tags.add(tag.casefold())
+    kinds = {str(a.debrief_asset_kind) for a in item.assets.values()}
+    if str(props.debrief_item_kind) == "result":
+        if not props.debrief_parents:
+            problems.append(
+                "a result item names the plots it came from in debrief:parents (CAP-26)"
+            )
+        if "result" not in kinds:
+            problems.append("a result item has a result asset (CAP-26)")
+        if "plot" in kinds:
+            problems.append("a result item has no plot asset: it is not a plot")
+    elif props.debrief_parents:
+        problems.append("only a result item has debrief:parents")
+    return problems
+
+
+def _saved_result_problems(saved: g.SavedResult, raw: dict[str, Any]) -> list[str]:
+    """Each gathered table names the plot of every row (CAP-30), and every plot of the set
+    is listed once (CAP-27)."""
+    problems = []
+    for table in saved.result.tables:
+        rows = max(
+            (
+                len(c.numbers if c.numbers is not None else c.strings or [])
+                for c in table.table.columns
+            ),
+            default=0,
+        )
+        if len(table.plots) != rows:
+            problems.append(
+                f"table {table.table.title!r}: {rows} rows but {len(table.plots)} plots named"
+            )
+    seen: set[tuple[str, str]] = set()
+    for run in saved.result.plots:
+        if (run.store, run.item) in seen:
+            problems.append(f"plot {run.store}/{run.item} is listed twice")
+        seen.add((run.store, run.item))
     return problems
 
 
@@ -1549,6 +1589,7 @@ _RULES: dict[DocumentKind, Callable[[Any, dict[str, Any]], list[str]]] = {
     DocumentKind.WEBVIEW_MESSAGE: _webview_message_problems,
     DocumentKind.DELTA: _delta_problems,
     DocumentKind.HISTORY_HEAD: _history_head_problems,
+    DocumentKind.SAVED_RESULT: _saved_result_problems,
 }
 
 

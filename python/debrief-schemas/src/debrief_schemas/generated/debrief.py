@@ -32,7 +32,7 @@ from pydantic import (
 
 
 metamodel_version = "1.12.0"
-version = "0.0.25"
+version = "0.0.26"
 
 
 class ConfiguredBaseModel(BaseModel):
@@ -830,6 +830,20 @@ class CatalogTypeEnum(str, Enum):
 
 class ItemTypeEnum(str, Enum):
     Feature = "Feature"
+
+
+class ItemKindEnum(str, Enum):
+    """
+    What a catalogue item is (CAP-26).
+    """
+    plot = "plot"
+    """
+    A plot: its plot asset and history (SUB-05). An item that names no kind is a plot.
+    """
+    result = "result"
+    """
+    A tool's results gathered across a set of plots and saved: its result asset, linked to each plot it came from (CAP-26).
+    """
 
 
 class AssetKindEnum(str, Enum):
@@ -4528,7 +4542,10 @@ class DebriefFeatureCollection(ConfiguredBaseModel):
                        'StacAsset',
                        'StacItem',
                        'StacCatalog']} })
-    schema_version: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['DebriefFeatureCollection', 'Delta', 'HistoryHead']} })
+    schema_version: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['DebriefFeatureCollection',
+                       'SavedResult',
+                       'Delta',
+                       'HistoryHead']} })
     features: list[Union[AnnotationFeature, NarrativeFeature, PlotFeature, SensorCutFeature, SensorFeature, SensorObservationsFeature, TrackFeature]] = Field(default=..., json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'TrackFeature'},
                     {'range': 'AnnotationFeature'},
                     {'range': 'SensorObservationsFeature'},
@@ -4730,6 +4747,8 @@ class StacItemProperties(ConfiguredBaseModel):
     debrief_revisions: Optional[list[str]] = Field(default=None, alias="debrief:revisions", description="""Every revision the item's history has had, each as the 16 symbols an image ID names it by (the first 80 bits of the content hash after each step, in Crockford's base 32), so an exported image is traced to its plot from the catalogue's items alone, never reading a plot that never had its revision (SUB-25). Derived at each change, never authoritative.""", json_schema_extra = { "linkml_meta": {'domain_of': ['StacItemProperties']} })
     debrief_tags: Optional[list[str]] = Field(default=None, alias="debrief:tags", description="""Short labels the analysts gave the plot, to group and gather plots of relevance (BRW-17), shared through the catalogue. Each one or more characters and at most 40, without spaces at either end; no two the same ignoring case. Catalogue metadata: a change to them is not a revision, flags no product and is not a step in the plot's history (BRW-18, CAP-12).""", json_schema_extra = { "linkml_meta": {'domain_of': ['StacItemProperties']} })
     debrief_tags_changed: Optional[TagsChanged] = Field(default=None, alias="debrief:tags_changed", description="""Who last changed the item's tags, and when (BRW-42).""", json_schema_extra = { "linkml_meta": {'domain_of': ['StacItemProperties']} })
+    debrief_item_kind: Optional[ItemKindEnum] = Field(default=None, alias="debrief:item_kind", description="""What the item is (CAP-26). Left out, it is a plot, as every item was before results could be saved.""", json_schema_extra = { "linkml_meta": {'domain_of': ['StacItemProperties']} })
+    debrief_parents: Optional[list[ItemRef]] = Field(default=None, alias="debrief:parents", description="""A saved result's parents: each plot it was gathered from, by catalogue and item, at the revision it ran at (its content hash then), so the result is traced to exactly what produced it (CAP-26, CAP-27). Authoritative (SUB-23): a plot's children are found by walking the catalogues for items naming it here, never from a link it holds.""", json_schema_extra = { "linkml_meta": {'domain_of': ['StacItemProperties']} })
 
     @field_validator('datetime')
     def pattern_datetime(cls, v):
@@ -8914,7 +8933,10 @@ class CrossPlotRun(PlotInStore):
                        'CrossPlotRun',
                        'NarrativePreview',
                        'SensorPreview']} })
-    result: Optional[ToolResult] = Field(default=None, description="""The tool's result on this plot; left out of a gathered result's provenance.""", json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotRun', 'ShowResultsMessage', 'HostAnswerParams']} })
+    result: Optional[ToolResult] = Field(default=None, description="""The tool's result on this plot; left out of a gathered result's provenance.""", json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotRun',
+                       'SavedResult',
+                       'ShowResultsMessage',
+                       'HostAnswerParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotInStore',
                        'BrowserCatalogue',
@@ -9054,6 +9076,35 @@ class SetRunProgress(ConfiguredBaseModel):
     done: int = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SetRunProgress']} })
     of: int = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SetRunProgress']} })
     finished: Optional[bool] = Field(default=None, description="""The run has finished, gathered or cancelled; the browser stops showing it.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SetRunProgress']} })
+
+
+class SavedResult(ConfiguredBaseModel):
+    """
+    A tool's results gathered across a set of plots, saved as a result item's result asset (CAP-26): the result as the results panel showed it, every plot of the set and what became of it among it (CAP-27).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    schema_version: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['DebriefFeatureCollection',
+                       'SavedResult',
+                       'Delta',
+                       'HistoryHead']} })
+    result: CrossPlotResult = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotRun',
+                       'SavedResult',
+                       'ShowResultsMessage',
+                       'HostAnswerParams']} })
+
+    @field_validator('schema_version')
+    def pattern_schema_version(cls, v):
+        pattern=re.compile(r"^\d+\.\d+\.\d+$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid schema_version format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid schema_version format: {v}"
+            raise ValueError(err_msg)
+        return v
 
 
 class TimelineEntry(ConfiguredBaseModel):
@@ -9828,7 +9879,10 @@ class ShowResultsMessage(WebviewMessageBase):
                        'GatherRunsParams',
                        'ListedStep']} })
     result_title: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ShowResultsMessage']} })
-    result: ToolResult = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotRun', 'ShowResultsMessage', 'HostAnswerParams']} })
+    result: ToolResult = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotRun',
+                       'SavedResult',
+                       'ShowResultsMessage',
+                       'HostAnswerParams']} })
     kind: Literal["show_results"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'AgentRef',
                        'TrackProperties',
@@ -12649,7 +12703,10 @@ class Delta(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
-    schema_version: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['DebriefFeatureCollection', 'Delta', 'HistoryHead']} })
+    schema_version: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['DebriefFeatureCollection',
+                       'SavedResult',
+                       'Delta',
+                       'HistoryHead']} })
     seq: int = Field(default=..., description="""Position in the plot's history, from 1, with no gaps.""", ge=1, json_schema_extra = { "linkml_meta": {'domain_of': ['HistoryStep', 'Delta', 'ListedStep']} })
     after: int = Field(default=..., description="""The delta this one was applied on top of (0 for the first).""", ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['HistoryStep', 'Delta', 'ListedStep']} })
     records: list[ProvRecord] = Field(default=..., description="""The operation that made the change.""", min_length=1, json_schema_extra = { "linkml_meta": {'domain_of': ['HistoryStep', 'Delta', 'ListedStep']} })
@@ -12711,7 +12768,10 @@ class HistoryHead(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
-    schema_version: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['DebriefFeatureCollection', 'Delta', 'HistoryHead']} })
+    schema_version: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['DebriefFeatureCollection',
+                       'SavedResult',
+                       'Delta',
+                       'HistoryHead']} })
     current: int = Field(default=..., description="""Sequence number of the last delta the plot reflects; 0 for none.""", ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['TimeState',
                        'FigureSource',
                        'PlotHistory',
@@ -20776,7 +20836,10 @@ class HostAnswerParams(ConfiguredBaseModel):
                        'OpenRevisionParams',
                        'HostRequest',
                        'HostAnswerParams']} })
-    result: Optional[ExportedImage] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotRun', 'ShowResultsMessage', 'HostAnswerParams']} })
+    result: Optional[ExportedImage] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotRun',
+                       'SavedResult',
+                       'ShowResultsMessage',
+                       'HostAnswerParams']} })
     problem: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserCatalogue',
                        'PlotSketch',
                        'ImageSources',
@@ -20902,6 +20965,7 @@ CrossPlotRun.model_rebuild()
 CrossPlotTable.model_rebuild()
 CrossPlotResult.model_rebuild()
 SetRunProgress.model_rebuild()
+SavedResult.model_rebuild()
 TimelineEntry.model_rebuild()
 WebviewMessageBase.model_rebuild()
 ReadyMessage.model_rebuild()

@@ -654,7 +654,7 @@ def test_next_contact_skips_contacts_in_use() -> None:
 
     plot = models.DebriefFeatureCollection(
         type="FeatureCollection",
-        schema_version="0.0.25",
+        schema_version="0.0.26",
         features=[solution("Contact 1"), solution("Contact 3"), solution("Sierra")],
         provenance=[],
     )
