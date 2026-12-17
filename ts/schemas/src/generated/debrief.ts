@@ -4084,6 +4084,39 @@ export interface PlotChangeReply {
   recovered: string[];
 }
 /**
+ * A plot, by the store it is in and its item id.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "PlotInStore".
+ */
+export interface PlotInStore {
+  /**
+   * The plot's id.
+   */
+  item: string;
+  /**
+   * The store's id in the analyst's configuration.
+   */
+  store: string;
+}
+/**
+ * A plot a change could not reach, and why, for the analyst (BRW-21).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "PlotLeftOut".
+ */
+export interface PlotLeftOut {
+  /**
+   * The plot's id.
+   */
+  item: string;
+  reason: string;
+  /**
+   * The store's id in the analyst's configuration.
+   */
+  store: string;
+}
+/**
  * A method on one plot, inside its history (SUB-21).
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -4197,6 +4230,31 @@ export interface RemoveJumpsParams {
   store: string;
   threshold?: Speed | null;
   times: string[];
+}
+/**
+ * A tag renamed, or removed, in every plot of the writable catalogues named (BRW-22); renamed to a tag a plot holds already, the two merge.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "RenameTagParams".
+ */
+export interface RenameTagParams {
+  /**
+   * Who changed them (BRW-42).
+   */
+  agent: AgentRef;
+  /**
+   * The analyst agreed to writing a newer schema into the catalogue (SUB-35).
+   */
+  allow_newer_schema?: boolean | null;
+  /**
+   * The stores to change; left out, every writable store.
+   */
+  stores?: string[] | null;
+  tag: string;
+  /**
+   * The new name; left out, the tag is removed.
+   */
+  to?: string | null;
 }
 /**
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -4817,6 +4875,31 @@ export interface SetSourcePreferenceParams {
    * The store's id in the analyst's configuration.
    */
   store: string;
+}
+/**
+ * Tags added to and removed from plots, ignoring case (BRW-19, BRW-28). Not a step in any plot's history (BRW-18).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "SetTagsParams".
+ */
+export interface SetTagsParams {
+  /**
+   * Tags to add; one held already in other letters keeps its spelling.
+   */
+  add?: string[] | null;
+  /**
+   * Who changed them (BRW-42).
+   */
+  agent: AgentRef;
+  /**
+   * The analyst agreed to writing a newer schema into the catalogue (SUB-35).
+   */
+  allow_newer_schema?: boolean | null;
+  plots: PlotInStore[];
+  /**
+   * Tags to remove.
+   */
+  remove?: string[] | null;
 }
 /**
  * Host to map: current time changed elsewhere (time).
@@ -6023,6 +6106,31 @@ export interface StoreListed {
  */
 export interface StoresReply {
   stores: StoreListed[];
+}
+/**
+ * A plot whose tags changed, and the tags it holds now.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "TaggedPlot".
+ */
+export interface TaggedPlot {
+  /**
+   * The plot's id.
+   */
+  item: string;
+  /**
+   * The store's id in the analyst's configuration.
+   */
+  store: string;
+  tags: string[];
+}
+/**
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "TagsReply".
+ */
+export interface TagsReply {
+  changed: TaggedPlot[];
+  left_out: PlotLeftOut[];
 }
 /**
  * Coverage to host: take the new data in this item into the plot (item_revision), as one recorded step (CAP-11).

@@ -68,7 +68,7 @@ import { OutlineTree } from "./outline.js";
 import { fillOutlineRow } from "./outlinerow.js";
 import { filesOf, isBranch, OutlineModel, selectable, type OutlineNode, type OutlineRow } from "../webview/panels/outline.js";
 import { actionOf, editorMenu, entryOf, inPlayground, rowMenu, titleMenu, type Context } from "../webview/panels/actions.js";
-import { CataloguesModel, type PlotSummary } from "../webview/panels/catalogues.js";
+import { CataloguesModel, summariseItem, type PlotSummary } from "../webview/panels/catalogues.js";
 import { fillCatalogues } from "./cataloguelist.js";
 import { bearingsEvents, coverageEvents, receiveAnnotation, receiveBearings, receiveCoverage, receiveForm, receiveMap, receiveResults, receiveTime, receiveTimeline, receiveTote, timeEvents, timelineEvents, toteEvents } from "../webview/dispatch.js";
 import { checkMessage } from "./messagecheck.js";
@@ -3312,7 +3312,8 @@ const coverageTimes: number[] = [];
 
 /** Read the catalogue again (an import, a plot saved as a new one), and list it. */
 async function refreshCatalogue(): Promise<void> {
-  catalogue = await pythonJson<{ id: string; title: string; plots: PlotSummary[] }>("catalogue_view");
+  const read = await pythonJson<{ id: string; title: string; items: StacItem[] }>("catalogue_view");
+  catalogue = { id: read.id, title: read.title, plots: read.items.map(summariseItem) };
   renderCatalogues();
 }
 /** Ask Python what collation says of the open plot, if any, and the catalogue; show it, and say new review flags once, in one notice. */

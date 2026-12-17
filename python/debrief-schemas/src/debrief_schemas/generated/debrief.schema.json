@@ -6380,6 +6380,26 @@
       "title": "PlotHistory",
       "type": "object"
     },
+    "PlotInStore": {
+      "additionalProperties": false,
+      "description": "A plot, by the store it is in and its item id.",
+      "properties": {
+        "item": {
+          "description": "The plot's id.",
+          "type": "string"
+        },
+        "store": {
+          "description": "The store's id in the analyst's configuration.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "store",
+        "item"
+      ],
+      "title": "PlotInStore",
+      "type": "object"
+    },
     "PlotKindEnum": {
       "description": "",
       "enum": [
@@ -6387,6 +6407,30 @@
       ],
       "title": "PlotKindEnum",
       "type": "string"
+    },
+    "PlotLeftOut": {
+      "additionalProperties": false,
+      "description": "A plot a change could not reach, and why, for the analyst (BRW-21).",
+      "properties": {
+        "item": {
+          "description": "The plot's id.",
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "store": {
+          "description": "The store's id in the analyst's configuration.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "store",
+        "item"
+      ],
+      "title": "PlotLeftOut",
+      "type": "object"
     },
     "PlotParams": {
       "additionalProperties": false,
@@ -6994,6 +7038,49 @@
         "agent"
       ],
       "title": "RemoveJumpsParams",
+      "type": "object"
+    },
+    "RenameTagParams": {
+      "additionalProperties": false,
+      "description": "A tag renamed, or removed, in every plot of the writable catalogues named (BRW-22); renamed to a tag a plot holds already, the two merge.",
+      "properties": {
+        "agent": {
+          "$ref": "#/$defs/AgentRef",
+          "description": "Who changed them (BRW-42)."
+        },
+        "allow_newer_schema": {
+          "description": "The analyst agreed to writing a newer schema into the catalogue (SUB-35).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "stores": {
+          "description": "The stores to change; left out, every writable store.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "tag": {
+          "type": "string"
+        },
+        "to": {
+          "description": "The new name; left out, the tag is removed.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "tag",
+        "agent"
+      ],
+      "title": "RenameTagParams",
       "type": "object"
     },
     "RenderedImage": {
@@ -8771,6 +8858,55 @@
         "agent"
       ],
       "title": "SetSourcePreferenceParams",
+      "type": "object"
+    },
+    "SetTagsParams": {
+      "additionalProperties": false,
+      "description": "Tags added to and removed from plots, ignoring case (BRW-19, BRW-28). Not a step in any plot's history (BRW-18).",
+      "properties": {
+        "add": {
+          "description": "Tags to add; one held already in other letters keeps its spelling.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "agent": {
+          "$ref": "#/$defs/AgentRef",
+          "description": "Who changed them (BRW-42)."
+        },
+        "allow_newer_schema": {
+          "description": "The analyst agreed to writing a newer schema into the catalogue (SUB-35).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "plots": {
+          "items": {
+            "$ref": "#/$defs/PlotInStore"
+          },
+          "type": "array"
+        },
+        "remove": {
+          "description": "Tags to remove.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "plots",
+        "agent"
+      ],
+      "title": "SetTagsParams",
       "type": "object"
     },
     "SetTimeMessage": {
@@ -10620,6 +10756,33 @@
       "title": "StoresReply",
       "type": "object"
     },
+    "TaggedPlot": {
+      "additionalProperties": false,
+      "description": "A plot whose tags changed, and the tags it holds now.",
+      "properties": {
+        "item": {
+          "description": "The plot's id.",
+          "type": "string"
+        },
+        "store": {
+          "description": "The store's id in the analyst's configuration.",
+          "type": "string"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "tags",
+        "store",
+        "item"
+      ],
+      "title": "TaggedPlot",
+      "type": "object"
+    },
     "TagsChanged": {
       "additionalProperties": false,
       "description": "Who last changed an item's tags, and when (BRW-42).",
@@ -10638,6 +10801,30 @@
         "at"
       ],
       "title": "TagsChanged",
+      "type": "object"
+    },
+    "TagsReply": {
+      "additionalProperties": false,
+      "description": "",
+      "properties": {
+        "changed": {
+          "items": {
+            "$ref": "#/$defs/TaggedPlot"
+          },
+          "type": "array"
+        },
+        "left_out": {
+          "items": {
+            "$ref": "#/$defs/PlotLeftOut"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "changed",
+        "left_out"
+      ],
+      "title": "TagsReply",
       "type": "object"
     },
     "TakeAskedMessage": {

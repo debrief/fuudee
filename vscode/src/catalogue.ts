@@ -17,20 +17,13 @@ import {
   type RevisionShown,
   type KnownStore,
   type StacItem,
-  type TrackCoverage,
 } from "@debrief/schemas";
+import { summariseItem, type PlotSummary } from "../webview/panels/catalogues.js";
 import { filesOf } from "../webview/panels/outline.js";
 
 export const CATALOGUE_FILE = "catalog.json";
 
-export interface PlotSummary {
-  id: string;
-  title: string;
-  start?: string;
-  end?: string;
-  /** Each track's periods of data, as the item keeps them (CAP-08): read from the item alone. */
-  tracks: TrackCoverage[];
-}
+export type { PlotSummary } from "../webview/panels/catalogues.js";
 
 export interface CatalogueView {
   store: KnownStore;
@@ -150,15 +143,7 @@ function summarise(itemFile: string): PlotSummary | undefined {
   const parented = (raw.links ?? []).some((l) => l.rel === "parent" && l.href === `../${CATALOGUE_FILE}`);
   let summary: PlotSummary | undefined;
   if (parented) {
-    const item = parseDocument("stac_item", text);
-    const p = item.properties;
-    summary = {
-      id: item.id,
-      title: p.title ?? item.id,
-      start: p.start_datetime ?? p.datetime ?? undefined,
-      end: p.end_datetime ?? p.datetime ?? undefined,
-      tracks: p["debrief:coverage"] ?? [],
-    };
+    summary = summariseItem(parseDocument("stac_item", text));
   }
   summaries.set(itemFile, { mtimeMs, size, summary });
   return summary;

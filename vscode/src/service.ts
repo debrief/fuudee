@@ -400,6 +400,20 @@ export class ToolService {
   }
 
   /**
+   * Add tags to plots and remove them, ignoring case (BRW-19, BRW-28): catalogue metadata,
+   * never a step in a plot's history (BRW-18). Says which plots changed, with the tags each
+   * holds now, and which were left out and why (BRW-21).
+   */
+  async setTags(params: RpcParams<"debrief/set_tags">): Promise<RpcReply<"debrief/set_tags">> {
+    return this.call("debrief/set_tags", params);
+  }
+
+  /** Rename a tag, or remove it (no `to`), in every plot of the writable catalogues (BRW-22). */
+  async renameTag(params: RpcParams<"debrief/rename_tag">): Promise<RpcReply<"debrief/rename_tag">> {
+    return this.call("debrief/rename_tag", params);
+  }
+
+  /**
    * Colour tracks, or hide or show features: a recorded, undoable step like any
    * change (SUB-22, decision 12 Oct). Fails with CONFLICT if the plot changed since base.
    */

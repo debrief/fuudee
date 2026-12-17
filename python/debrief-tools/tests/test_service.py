@@ -1355,6 +1355,8 @@ def test_every_method_that_writes_is_known_and_reading_ones_do_not_write() -> No
         "debrief/import_rep",
         "debrief/add_plot_file",
         "debrief/export_image",
+        "debrief/set_tags",
+        "debrief/rename_tag",
     }
     assert service.IMAGE_METHODS == {"debrief/export_image"}
 

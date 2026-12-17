@@ -20,6 +20,8 @@ import {
   withoutNarrativeAnswers,
   withTmaErrorCutOff,
   withTrackImportMode,
+  favourites,
+  withFavourite,
 } from "../src/index.js";
 
 const vectors = join(__dirname, "../../../schemas/vectors");
@@ -193,5 +195,24 @@ describe("the Bearings view's error cut-off", () => {
     expect(JSON.parse(readFileSync(file, "utf8"))).toEqual({ config_version: 1, stores: [] });
     expect(() => withTmaErrorCutOff(loadConfig(file), 0)).toThrow(ConfigError);
     expect(tmaErrorCutOff(loadConfig(join(__dirname, "../../../schemas/fixtures/user_config/valid/tma-error-cut-off-remembered.json")))).toBe(1.5);
+  });
+});
+
+describe("the Plot browser's favourites", () => {
+  it("are marked and cleared by catalogue and item, and say layout 5, as in Python", () => {
+    const file = join(mkdtempSync(join(tmpdir(), "debrief-favourites-")), "config.json");
+    expect(favourites(loadConfig(file))).toEqual([]);
+    updateConfig((c) => withFavourite(c, "castle-26", "serial-01", true), file);
+    updateConfig((c) => withFavourite(c, "trial-k", "run-3", true), file);
+    updateConfig((c) => withFavourite(c, "castle-26", "serial-01", true), file);
+    expect(favourites(loadConfig(file))).toEqual([
+      { catalogue: "trial-k", item: "run-3" },
+      { catalogue: "castle-26", item: "serial-01" },
+    ]);
+    expect(JSON.parse(readFileSync(file, "utf8")).config_version).toBe(5);
+    updateConfig((c) => withFavourite(c, "trial-k", "run-3", false), file);
+    updateConfig((c) => withFavourite(c, "castle-26", "serial-01", false), file);
+    expect(JSON.parse(readFileSync(file, "utf8"))).toEqual({ config_version: 1, stores: [] });
+    expect(favourites(loadConfig(join(__dirname, "../../../schemas/fixtures/user_config/valid/favourites.json")))).toHaveLength(2);
   });
 });

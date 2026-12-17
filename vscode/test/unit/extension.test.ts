@@ -16,6 +16,7 @@ import { displayed, hiddenIds, hiddenNotice, isFeature, isHidden, timeWindowOf }
 import { historyRows } from "../../src/views/historyrows.js";
 import type { ListedStep } from "@debrief/schemas";
 import type { OpenedPlot } from "../../src/catalogue.js";
+import { summariseItem } from "../../webview/panels/catalogues.js";
 
 const repo = path.resolve(__dirname, "../../..");
 const fixtures = path.join(repo, "schemas", "fixtures", "webview_message");
@@ -100,6 +101,14 @@ describe("reading a catalogue Python wrote", () => {
     const view = readCatalogue(store);
     expect(view.problem).toBeUndefined();
     expect(view.plots.map((p) => [p.id, p.title])).toEqual([["serial-1", "Serial 1"]]);
+  });
+  it("reads what the Plot browser shows from the item alone: outline, platforms and tags (BRW-06, BRW-07, BRW-15)", () => {
+    const [plot] = readCatalogue(store).plots;
+    expect(plot.bbox).toHaveLength(4);
+    expect(plot.platforms).toEqual(expect.arrayContaining(["NELSON"]));
+    expect(plot.tags).toEqual([]);
+    const item = JSON.parse(readFileSync(path.join(repo, "schemas/fixtures/stac_item/valid/item-with-tags.json"), "utf8"));
+    expect(summariseItem(item)).toMatchObject({ tags: ["Trial K", "run 3"], tagsChanged: { by: "Ian Mayo" }, platforms: ["NELSON"] });
   });
   it("opens a plot with its source", () => {
     const opened = openPlot(store, "serial-1");

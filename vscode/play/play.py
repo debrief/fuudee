@@ -836,25 +836,11 @@ def import_file(
 
 
 def catalogue_view() -> str:
-    """The catalogue as the Catalogues tree lists it, with no plot open or one: each plot's
-    title and period, and each track's periods of data (CAP-08), read from its item alone, as
-    the extension reads a catalogue from disk."""
-    plots = []
-    for item_id in _cat().item_ids():
-        props = _cat().read_item(item_id).properties
-        plots.append(
-            {
-                "id": item_id,
-                "title": props.title or item_id,
-                "start": props.start_datetime or props.datetime,
-                "end": props.end_datetime or props.datetime,
-                "tracks": [
-                    t.model_dump(mode="json", exclude_none=True)
-                    for t in (props.debrief_coverage or [])
-                ],
-            }
-        )
-    return json.dumps({"id": _cat().id, "title": _cat().model.title or _cat().id, "plots": plots})
+    """The catalogue as the Catalogues tree and the Plot browser list it: its items, each
+    summarised by the page (summariseItem, webview/panels/catalogues.ts) as the extension
+    summarises those it reads from disk, so what a plot's row says is decided once."""
+    items = [_json(DocumentKind.STAC_ITEM, _cat().read_item(i)) for i in _cat().item_ids()]
+    return json.dumps({"id": _cat().id, "title": _cat().model.title or _cat().id, "items": items})
 
 
 def coverage(item: str | None) -> str:

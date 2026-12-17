@@ -40,6 +40,8 @@ It prints `{"port": N, "tools": M}` once it is listening. The VS Code extension:
 | `debrief/tools_for_selection` |  |  | `debrief.tools_for_selection` | The tools on offer for a selection, by its feature kinds (TL-08). |
 | `debrief/stores` |  |  | `debrief.stores` | The stores in the analyst's configuration. |
 | `debrief/create_catalogue` |  |  | `debrief.create_catalogue` | Creates an empty catalogue in a folder and adds it to the configuration. |
+| `debrief/set_tags` |  | yes | `debrief.set_tags` | Adds tags to plots and removes them, ignoring case; not a step in any plot's history. |
+| `debrief/rename_tag` |  | yes | `debrief.rename_tag` | Renames a tag, or removes it, in every plot of the writable catalogues; renamed to a tag a plot holds, the two merge. |
 | `debrief/import` |  | yes | `debrief.import` | Imports a REP file, a legacy plot or a Word or PDF document as a new plot. |
 | `debrief/import_rep` |  | yes | `debrief.import_rep` | `debrief/import` under its old name. |
 | `debrief/add_plot_file` |  | yes | `debrief.add_plot_file` | Adds a plot file from a colleague, with its whole history. |

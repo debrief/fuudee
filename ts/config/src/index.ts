@@ -362,3 +362,29 @@ export function withTmaErrorCutOff(config: UserConfig, degrees: number | undefin
   const changed: UserConfig = degrees === undefined || degrees === DEFAULT_TMA_ERROR_CUT_OFF ? rest : { ...rest, tma_error_cut_off: degrees };
   return { ...changed, config_version: layout(changed) };
 }
+
+/**
+ * The Plot browser's favourites (BRW-23, BRW-24): personal, kept here by catalogue and item id,
+ * never in a catalogue. A favourite whose plot can no longer be found is kept; the browser
+ * leaves it out and says how many.
+ */
+export interface Favourite {
+  /** The id in the plot's catalog.json. */
+  catalogue: string;
+  item: string;
+}
+
+/** The plots the analyst marked as favourites, in the order marked. As debrief_config.favourites. */
+export function favourites(config: UserConfig): Favourite[] {
+  return (config.favourites ?? []).map(({ catalogue, item }) => ({ catalogue, item }));
+}
+
+/** A copy of the configuration with the plot marked as a favourite, or not; holding any, it says layout 5. As debrief_config.with_favourite. */
+export function withFavourite(config: UserConfig, catalogue: string, item: string, favourite: boolean): UserConfig {
+  const kept = (config.favourites ?? []).filter((f) => f.catalogue !== catalogue || f.item !== item);
+  if (favourite) kept.push({ catalogue, item });
+  const rest = { ...config };
+  delete rest.favourites;
+  const changed: UserConfig = kept.length ? { ...rest, favourites: kept } : rest;
+  return { ...changed, config_version: layout(changed) };
+}
