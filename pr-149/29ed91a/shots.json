@@ -1,0 +1,23 @@
+{
+ "shots": [
+  {
+   "source": "blog/posts/2026-12-17-close-plot.md",
+   "url": "blog/2026/12/17/close-plot-in-the-playground/",
+   "title": "Close the plot in your browser, and start from the Plot browser",
+   "file": "blog-posts-2026-12-17-close-plot.png"
+  },
+  {
+   "source": "guides/interaction-models/plot-browser.md",
+   "url": "guides/interaction-models/plot-browser/",
+   "title": "Plot browser",
+   "file": "guides-interaction-models-plot-browser.png"
+  },
+  {
+   "source": "try.md",
+   "url": "try/",
+   "title": "Try Debrief",
+   "file": "try.png"
+  }
+ ],
+ "more": 0
+}
