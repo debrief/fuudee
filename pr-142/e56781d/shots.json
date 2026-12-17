@@ -1,0 +1,17 @@
+{
+ "shots": [
+  {
+   "source": "blog/posts/2026-12-16-run-on-a-set.md",
+   "url": "blog/2026/12/16/run-a-tool-on-a-set/",
+   "title": "Run a tool on a set of plots, and see every run in one table",
+   "file": "blog-posts-2026-12-16-run-on-a-set.png"
+  },
+  {
+   "source": "guides/interaction-models/plot-browser.md",
+   "url": "guides/interaction-models/plot-browser/",
+   "title": "Plot browser",
+   "file": "guides-interaction-models-plot-browser.png"
+  }
+ ],
+ "more": 0
+}
