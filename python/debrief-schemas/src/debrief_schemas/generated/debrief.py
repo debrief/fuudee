@@ -32,7 +32,7 @@ from pydantic import (
 
 
 metamodel_version = "1.12.0"
-version = "0.0.26"
+version = "0.0.27"
 
 
 class ConfiguredBaseModel(BaseModel):
@@ -1594,6 +1594,7 @@ class ParameterValue(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -1864,6 +1865,7 @@ class ToolRef(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -1924,6 +1926,7 @@ class AgentRef(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -2185,6 +2188,7 @@ class TrackProperties(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -2363,6 +2367,7 @@ class TmaRequest(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -2502,6 +2507,7 @@ class SourceTrackRef(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -2971,6 +2977,7 @@ class AnnotationProperties(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -2997,6 +3004,7 @@ class AnnotationProperties(ConfiguredBaseModel):
                        'AnnotationSpec',
                        'NarrativeProperties',
                        'NarrativeSpec',
+                       'RunVariable',
                        'BrowserState',
                        'TimelineEntry',
                        'NarrativeParams',
@@ -3151,6 +3159,7 @@ class AnnotationSpec(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -3177,6 +3186,7 @@ class AnnotationSpec(ConfiguredBaseModel):
                        'AnnotationSpec',
                        'NarrativeProperties',
                        'NarrativeSpec',
+                       'RunVariable',
                        'BrowserState',
                        'TimelineEntry',
                        'NarrativeParams',
@@ -3368,6 +3378,7 @@ class NarrativeProperties(ConfiguredBaseModel):
                        'AnnotationSpec',
                        'NarrativeProperties',
                        'NarrativeSpec',
+                       'RunVariable',
                        'BrowserState',
                        'TimelineEntry',
                        'NarrativeParams',
@@ -3444,6 +3455,7 @@ class NarrativeSpec(ConfiguredBaseModel):
                        'AnnotationSpec',
                        'NarrativeProperties',
                        'NarrativeSpec',
+                       'RunVariable',
                        'BrowserState',
                        'TimelineEntry',
                        'NarrativeParams',
@@ -3572,6 +3584,7 @@ class SensorProperties(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -3990,6 +4003,7 @@ class SensorObservationsProperties(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -4101,6 +4115,7 @@ class InnerSchemaRef(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -4155,6 +4170,7 @@ class PayloadColumn(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -4508,6 +4524,7 @@ class NamedSet(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -4767,6 +4784,7 @@ class StacItemProperties(ConfiguredBaseModel):
     debrief_tags_changed: Optional[TagsChanged] = Field(default=None, alias="debrief:tags_changed", description="""Who last changed the item's tags, and when (BRW-42).""", json_schema_extra = { "linkml_meta": {'domain_of': ['StacItemProperties']} })
     debrief_item_kind: Optional[ItemKindEnum] = Field(default=None, alias="debrief:item_kind", description="""What the item is (CAP-26). Left out, it is a plot, as every item was before results could be saved.""", json_schema_extra = { "linkml_meta": {'domain_of': ['StacItemProperties']} })
     debrief_parents: Optional[list[ItemRef]] = Field(default=None, alias="debrief:parents", description="""A saved result's parents: each plot it was gathered from, by catalogue and item, at the revision it ran at (its content hash then), so the result is traced to exactly what produced it (CAP-26, CAP-27). Authoritative (SUB-23): a plot's children are found by walking the catalogues for items naming it here, never from a link it holds.""", json_schema_extra = { "linkml_meta": {'domain_of': ['StacItemProperties']} })
+    debrief_variables: Optional[list[RunVariable]] = Field(default=None, alias="debrief:variables", description="""The run's variables, as its source gives them in `;;VAR:` lines, in file order (CAP-39), so plots of one trial can be told apart, sorted and grouped, and a cross-plot result carries them (CAP-40). The source's, as the title is: catalogue metadata, not a step in the plot's history. No two of one name, ignoring case.""", json_schema_extra = { "linkml_meta": {'domain_of': ['StacItemProperties']} })
 
     @field_validator('datetime')
     def pattern_datetime(cls, v):
@@ -4886,6 +4904,86 @@ class StacItemProperties(ConfiguredBaseModel):
         return v
 
 
+class RunVariable(ConfiguredBaseModel):
+    """
+    One variable of a simulation run (CAP-39): its name and its value, a number when the source's value reads as one, text otherwise. Exactly one of number and text is given.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    name: str = Field(default=..., description="""As the source names it, 1 to 40 characters, no spaces at either end.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ParameterValue',
+                       'ToolRef',
+                       'AgentRef',
+                       'TrackProperties',
+                       'TmaRequest',
+                       'SourceTrackRef',
+                       'AnnotationProperties',
+                       'AnnotationSpec',
+                       'SensorProperties',
+                       'SensorObservationsProperties',
+                       'InnerSchemaRef',
+                       'PayloadColumn',
+                       'NamedSet',
+                       'RunVariable',
+                       'TrackCoverage',
+                       'ToolDeclaration',
+                       'ParameterDeclaration',
+                       'ResultColumn',
+                       'ToteRow',
+                       'ToteTrack',
+                       'CoveragePlatform',
+                       'CoverageSource',
+                       'TmaSensorRow',
+                       'TmaSolutionRow',
+                       'TmaOwnship',
+                       'SketchTrack',
+                       'EarlierRead',
+                       'PreviewCount',
+                       'PreviewSource',
+                       'NarrativePreview',
+                       'SensorInFile',
+                       'TrackListed',
+                       'SensorPreview',
+                       'NarrativeTally',
+                       'SensorRow',
+                       'MergeTracksParams']} })
+    number: Optional[float] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['RunVariable']} })
+    text: Optional[str] = Field(default=None, description="""The value as text, 1 character or more, no spaces at either end.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnnotationProperties',
+                       'AnnotationSpec',
+                       'NarrativeProperties',
+                       'NarrativeSpec',
+                       'RunVariable',
+                       'BrowserState',
+                       'TimelineEntry',
+                       'NarrativeParams',
+                       'NarrativeRow']} })
+
+    @field_validator('name')
+    def pattern_name(cls, v):
+        pattern=re.compile(r"^\S(.{0,38}\S)?$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid name format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid name format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+    @field_validator('text')
+    def pattern_text(cls, v):
+        pattern=re.compile(r"^\S(.*\S)?$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid text format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid text format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+
 class TagsChanged(ConfiguredBaseModel):
     """
     Who last changed an item's tags, and when (BRW-42).
@@ -4944,6 +5042,7 @@ class TrackCoverage(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -5316,6 +5415,7 @@ class ToolDeclaration(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -5423,6 +5523,7 @@ class ParameterDeclaration(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -5605,6 +5706,7 @@ class ResultColumn(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -5928,6 +6030,7 @@ class ToteRow(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -6104,6 +6207,7 @@ class ToteTrack(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -6543,6 +6647,7 @@ class CoveragePlatform(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -6671,6 +6776,7 @@ class CoverageSource(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -7646,6 +7752,7 @@ class TmaSensorRow(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -8119,6 +8226,7 @@ class TmaSolutionRow(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -8284,6 +8392,7 @@ class TmaOwnship(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -8835,6 +8944,7 @@ class SketchTrack(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -8940,6 +9050,7 @@ class BrowserState(ConfiguredBaseModel):
                        'AnnotationSpec',
                        'NarrativeProperties',
                        'NarrativeSpec',
+                       'RunVariable',
                        'BrowserState',
                        'TimelineEntry',
                        'NarrativeParams',
@@ -9011,6 +9122,7 @@ class CrossPlotRun(PlotInStore):
                        'CrossPlotRun',
                        'NarrativePreview',
                        'SensorPreview']} })
+    variables: Optional[list[RunVariable]] = Field(default=None, description="""The plot's run variables, from its item (CAP-39, CAP-40).""", json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotRun']} })
     result: Optional[ToolResult] = Field(default=None, description="""The tool's result on this plot; left out of a gathered result's provenance.""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot',
                        'CrossPlotRun',
                        'SavedResult',
@@ -9291,6 +9403,7 @@ class TimelineEntry(ConfiguredBaseModel):
                        'AnnotationSpec',
                        'NarrativeProperties',
                        'NarrativeSpec',
+                       'RunVariable',
                        'BrowserState',
                        'TimelineEntry',
                        'NarrativeParams',
@@ -14358,6 +14471,7 @@ class EarlierRead(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -14411,6 +14525,7 @@ class PreviewCount(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -14452,6 +14567,7 @@ class PreviewSource(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -14500,6 +14616,7 @@ class NarrativePreview(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -14765,6 +14882,7 @@ class SensorInFile(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -14907,6 +15025,7 @@ class TrackListed(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -14950,6 +15069,7 @@ class SensorPreview(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -16665,6 +16785,7 @@ class NarrativeParams(PlotParams):
                        'AnnotationSpec',
                        'NarrativeProperties',
                        'NarrativeSpec',
+                       'RunVariable',
                        'BrowserState',
                        'TimelineEntry',
                        'NarrativeParams',
@@ -16895,6 +17016,7 @@ class NarrativeRow(ConfiguredBaseModel):
                        'AnnotationSpec',
                        'NarrativeProperties',
                        'NarrativeSpec',
+                       'RunVariable',
                        'BrowserState',
                        'TimelineEntry',
                        'NarrativeParams',
@@ -16934,6 +17056,7 @@ class NarrativeTally(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -17249,6 +17372,7 @@ class SensorRow(ConfiguredBaseModel):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -17918,6 +18042,7 @@ class TmaCreateParams(PlotChangeParams, TmaRequest):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -18105,6 +18230,7 @@ class TmaSuggestParams(PlotParams, TmaRequest):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -18790,6 +18916,7 @@ class MergeTracksParams(PlotChangeParams):
                        'InnerSchemaRef',
                        'PayloadColumn',
                        'NamedSet',
+                       'RunVariable',
                        'TrackCoverage',
                        'ToolDeclaration',
                        'ParameterDeclaration',
@@ -21472,6 +21599,7 @@ DebriefFeatureCollection.model_rebuild()
 StacLink.model_rebuild()
 StacAsset.model_rebuild()
 StacItemProperties.model_rebuild()
+RunVariable.model_rebuild()
 TagsChanged.model_rebuild()
 TrackCoverage.model_rebuild()
 StacItem.model_rebuild()

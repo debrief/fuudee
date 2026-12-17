@@ -1838,6 +1838,16 @@
             "string",
             "null"
           ]
+        },
+        "variables": {
+          "description": "The plot's run variables, from its item (CAP-39, CAP-40).",
+          "items": {
+            "$ref": "#/$defs/RunVariable"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
         }
       },
       "required": [
@@ -8282,6 +8292,36 @@
       "title": "RunToolMessage",
       "type": "object"
     },
+    "RunVariable": {
+      "additionalProperties": false,
+      "description": "One variable of a simulation run (CAP-39): its name and its value, a number when the source's value reads as one, text otherwise. Exactly one of number and text is given.",
+      "properties": {
+        "name": {
+          "description": "As the source names it, 1 to 40 characters, no spaces at either end.",
+          "pattern": "^\\S(.{0,38}\\S)?$",
+          "type": "string"
+        },
+        "number": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "text": {
+          "description": "The value as text, 1 character or more, no spaces at either end.",
+          "pattern": "^\\S(.*\\S)?$",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "RunVariable",
+      "type": "object"
+    },
     "SaveAnnotationMessage": {
       "additionalProperties": false,
       "description": "Annotation form to host: add this annotation, or change the one named (annotation, and feature_id when changing one).",
@@ -11661,6 +11701,16 @@
             }
           ],
           "description": "Who last changed the item's tags, and when (BRW-42)."
+        },
+        "debrief:variables": {
+          "description": "The run's variables, as its source gives them in `;;VAR:` lines, in file order (CAP-39), so plots of one trial can be told apart, sorted and grouped, and a cross-plot result carries them (CAP-40). The source's, as the title is: catalogue metadata, not a step in the plot's history. No two of one name, ignoring case.",
+          "items": {
+            "$ref": "#/$defs/RunVariable"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
         },
         "description": {
           "type": [
@@ -16064,5 +16114,5 @@
   ],
   "title": "debrief",
   "type": "object",
-  "version": "0.0.26"
+  "version": "0.0.27"
 }

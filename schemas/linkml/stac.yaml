@@ -181,6 +181,32 @@ classes:
         range: ItemRef
         multivalued: true
         inlined_as_list: true
+      debrief_variables:
+        alias: "debrief:variables"
+        description: >-
+          The run's variables, as its source gives them in `;;VAR:` lines, in
+          file order (CAP-39), so plots of one trial can be told apart, sorted
+          and grouped, and a cross-plot result carries them (CAP-40). The
+          source's, as the title is: catalogue metadata, not a step in the
+          plot's history. No two of one name, ignoring case.
+        range: RunVariable
+        multivalued: true
+        inlined_as_list: true
+
+  RunVariable:
+    description: >-
+      One variable of a simulation run (CAP-39): its name and its value, a
+      number when the source's value reads as one, text otherwise. Exactly
+      one of number and text is given.
+    attributes:
+      name:
+        required: true
+        description: As the source names it, 1 to 40 characters, no spaces at either end.
+        pattern: "^\\S(.{0,38}\\S)?$"
+      number: {range: float}
+      text:
+        description: The value as text, 1 character or more, no spaces at either end.
+        pattern: "^\\S(.*\\S)?$"
 
   TagsChanged:
     description: Who last changed an item's tags, and when (BRW-42).
