@@ -38,6 +38,8 @@ Right-click a catalogue in Catalogues and choose **Import a folder of runs…**,
 
 In the playground, which can't read a folder from your browser, choose the runs' files together.
 
+To try it, the review copy has a sample *barrier trial*: 24 runs in `barrier-trial-runs`, beside an empty *Barrier trial* catalogue to import them into. `python -m debrief_sample runs FOLDER` writes the same runs anywhere.
+
 ## What's next
 
 A single REP file with a `;;MODE:` line is imported without the question too.

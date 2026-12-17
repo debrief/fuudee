@@ -33,6 +33,14 @@ Each plot holds:
 
 Everything but the AIS is fiction. The platform names are exercise designators, not real ships. The area was chosen because open AIS covers it, not for any naval use.
 
+## The barrier trial
+
+```bash
+uv run python -m debrief_sample runs OUT_DIR             # 24 REP files, seed 1995
+```
+
+A simulated trial to import as a folder of runs (CAP-35): RED ONE (submarine, 20 m) crosses the exercise area on one course and speed, passing 1.5 nmi north-west of its centre an hour in, while BLUE ONE patrols the centre at 6 kn. RED ONE's courses (200°, 225°, 250°) and speeds (4 and 8 kn) by BLUE ONE's patterns (north-south racetrack, east-west racetrack, box, drifting at 1 kn) make 24 runs, `run-01.rep` to `run-24.rep`, each two hours from 17 Jun 2023 08:00Z, one fix a minute for each platform, in time order as a simulator writes them. Each starts with a `;;TITLE:` line naming its variables, such as *Barrier trial, run 07: RED ONE 200° at 8 kn, BLUE ONE box*, and has no `;;MODE:` line, so a folder import plots it over the ground. Closest approaches range from about 0.2 to 1.8 nmi. The same seed gives the same files.
+
 ## Provenance
 
 Each plot's history records, in order:
