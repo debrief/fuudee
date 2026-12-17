@@ -21,8 +21,9 @@ Lines starting with ';;' are comments and carry no data, except a title line,
 ';;TITLE: <text>', which names the plot made from the file (the first one
 wins), and a plotting line, ';;MODE: DR' or ';;MODE: OTG', which says how
 every track in the file is plotted (CAP-01) when it comes before the first
-position. Legacy Debrief reads both as comments, so a file carrying them still
-opens there. Narrative lines
+position, and run variable lines, ';;VAR: <name>=<value>', the run's variables
+(CAP-39), a number where the value reads as one. Legacy Debrief reads all three
+as comments, so a file carrying them still opens there. Narrative lines
 (;NARRATIVE:, ;NARRATIVE2:) and sensor lines (;SENSOR:, ;SENSOR2:, ;SENSOR3:,
 parse_sensor; a .dsf file from the acoustic replay application is these alone)
 are read. Other lines starting with ';' are other record types (annotations,
@@ -143,6 +144,10 @@ class RepFile:
     mode: str | None = None
     # ';;MODE:' lines not used, each with why, for the import's notes.
     mode_problems: list[str] = field(default_factory=list)
+    # The run's variables from ';;VAR:' lines, in file order: a number or text (CAP-39).
+    variables: list[tuple[str, float | str]] = field(default_factory=list)
+    # ';;VAR:' lines not used, each with why, for the import's notes.
+    variable_problems: list[str] = field(default_factory=list)
 
 
 def colour_for(symbology: str) -> str:
@@ -522,6 +527,8 @@ _RECORD_TYPE = re.compile(r";\S*")
 _TITLE = re.compile(r";;\s*TITLE:(.*)", re.IGNORECASE)
 _MODE = re.compile(r";;\s*MODE:(.*)", re.IGNORECASE)
 REP_MODES = ("otg", "dr")
+_VAR = re.compile(r";;\s*VAR:(.*)", re.IGNORECASE)
+VARIABLE_NAME_MAX = 40
 
 
 def title_line(line: str) -> str | None:
@@ -537,6 +544,45 @@ def mode_line(line: str) -> str | None:
     right); None for any other line."""
     match = _MODE.fullmatch(line.strip())
     return None if match is None else match.group(1).strip().lower()
+
+
+def variable_line(line: str) -> str | None:
+    """The text of a ';;VAR:' line after the colon, trimmed; None for any other line."""
+    match = _VAR.fullmatch(line.strip())
+    return None if match is None else match.group(1).strip()
+
+
+def variable_value(text: str) -> float | str:
+    """A run variable's value: a number if it reads as one (finite), else the text."""
+    try:
+        number = float(text)
+    except ValueError:
+        return text
+    return number if math.isfinite(number) else text
+
+
+def _read_variable(result: RepFile, said: str, number: int) -> None:
+    """A ';;VAR: name=value' line (CAP-39): used unless it is malformed or names a variable
+    given before, ignoring case (the first wins, as for the title)."""
+    name, equals, value = said.partition("=")
+    name, value = name.strip(), value.strip()
+    problem = None
+    if not equals:
+        problem = "has no '=' between the name and the value"
+    elif not name:
+        problem = "has no name before its '='"
+    elif not value:
+        problem = f"gives {name!r} no value"
+    elif len(name) > VARIABLE_NAME_MAX:
+        problem = f"names a variable with more than {VARIABLE_NAME_MAX} characters"
+    elif any(held.casefold() == name.casefold() for held, _ in result.variables):
+        problem = f"gives {name!r} a second time"
+    if problem:
+        result.variable_problems.append(
+            f"Line {number}'s run variable line {problem}, so it was not used."
+        )
+    else:
+        result.variables.append((name, variable_value(value)))
 
 
 def rep_title(text: str) -> str | None:
@@ -576,6 +622,8 @@ def parse_rep(text: str) -> RepFile:
                 result.titles.append(title)
             elif (mode := mode_line(line)) is not None:
                 _read_mode(result, mode, number)
+            elif (said := variable_line(line)) is not None:
+                _read_variable(result, said, number)
             else:
                 result.comments += 1
             continue

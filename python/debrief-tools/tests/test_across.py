@@ -98,3 +98,54 @@ def test_tables_of_different_titles_stay_apart_and_results_are_not_kept_per_plot
     assert [t.table.title for t in result.tables] == ["Range", "Speed"]
     assert all(p.result is None for p in result.plots)
     assert describe(result) == "Range ran on 1 of 2 plots, 1 skipped."
+
+
+def varied(item: str, *values: tuple[str, float | str], rows: int = 1) -> models.CrossPlotRun:
+    """A run whose plot holds these run variables (CAP-39), giving rows ranges."""
+    held = run(item, table("Range", "table", Range=[float(n) for n in range(1, rows + 1)]))
+    return held.model_copy(
+        update={
+            "variables": [
+                models.RunVariable(name=n, number=v)
+                if isinstance(v, float)
+                else models.RunVariable(name=n, text=v)
+                for n, v in values
+            ]
+        }
+    )
+
+
+def test_each_run_variable_is_a_column_after_the_plot_column() -> None:
+    result = gathered(
+        varied("one", ("RED speed", 4.0), ("BLUE patrol", "box"), rows=2),
+        varied("two", ("RED speed", 8.0), ("BLUE patrol", "drifting")),
+    )
+    columns = result.tables[0].table.columns
+    assert [c.name for c in columns] == [PLOT_COLUMN, "RED speed", "BLUE patrol", "Range"]
+    assert columns[1].numbers == [4.0, 4.0, 8.0]
+    assert columns[2].strings == ["box", "box", "drifting"]
+    # The runs listed keep their variables, so a saved result says which run was which.
+    assert [v.name for v in result.plots[0].variables] == ["RED speed", "BLUE patrol"]
+
+
+def test_a_variable_some_plots_lack_or_hold_as_text_is_a_column_of_text() -> None:
+    result = gathered(
+        varied("one", ("RED speed", 4.0), ("Sea state", 3.0)),
+        varied("two", ("red SPEED", "fast")),
+    )
+    columns = {c.name: c for c in result.tables[0].table.columns}
+    assert columns["RED speed"].strings == ["4", "fast"]
+    assert columns["Sea state"].strings == ["3", ""]
+
+
+def test_variables_of_plots_that_did_not_contribute_add_no_column() -> None:
+    skipped = varied("two", ("Sea state", 3.0)).model_copy(
+        update={"outcome": "skipped", "result": None, "content_hash": None}
+    )
+    result = gathered(varied("one", ("RED speed", 4.0)), skipped)
+    assert [c.name for c in result.tables[0].table.columns] == [PLOT_COLUMN, "RED speed", "Range"]
+
+
+def test_without_variables_the_table_is_as_before() -> None:
+    result = gathered(run("one", table("Range", "table", Range=[1.0])))
+    assert [c.name for c in result.tables[0].table.columns] == [PLOT_COLUMN, "Range"]
