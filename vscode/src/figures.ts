@@ -25,6 +25,7 @@ export const LEAVES_PLOT = new Set([
   "debrief/figure_id",
   "debrief/find_image_source",
   "debrief/find_jumps",
+  "debrief/folder_runs",
   "debrief/history",
   "debrief/host_answer",
   "debrief/host_poll",
