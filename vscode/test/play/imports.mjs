@@ -1,5 +1,5 @@
 // Importing in the playground (play.mjs plays it, after collation and export): a legacy .dpf plot, what was
-// not imported said and shown; a Debrief plot file with its history; a REP file with no tracks refused.
+// not imported said and shown; a Debrief plot file with its history; a folder of runs; a REP file with no tracks refused.
 // Then a narrow page: the tool form under the map, not beside it.
 import assert from "node:assert/strict";
 import path from "node:path";
@@ -76,6 +76,30 @@ export async function playImports(ctx) {
   await shot("play-07b-plot-file-added");
   // Back to the plot open before, so what follows starts as it did.
   if (existsSync(dpf)) await page.selectOption("#plots", "shapes");
+  // A folder of simulation runs (EXT-01): a browser can't read a folder, so the runs' REP files are
+  // chosen together. Each becomes a plot titled by its ;;TITLE: line; a junk file is listed, not fatal;
+  // choosing the same runs again imports none of them.
+  const fix = (m, kn) => `951212 05${m}000.000 NELSON @C 50 20 00.00 N 004 0${7 - m} 00.00 W 090.0 ${kn}.0 0\n`;
+  const runFiles = [1, 2].map((n) => ({ name: `run-0${n}.rep`, mimeType: "text/plain", buffer: Buffer.from(`;;TITLE: Trial run ${n}, target at ${n * 4} kn\n${n === 2 ? ";;MODE: DR\n" : ""}${fix(0, n * 4)}${fix(1, n * 4)}`) }));
+  const importRunsFrom = async (files) => {
+    await showPanel(page, "catalogue");
+    await page.locator('#items li[data-key="catalogue:play"] > .row').click({ button: "right" });
+    await page.locator(".context-menu [role=menuitem]", { hasText: "Import a folder of runs…" }).click();
+    await page.locator("#pick-file").setInputFiles(files);
+  };
+  await importRunsFrom([...runFiles, { name: "run-03.rep", mimeType: "text/plain", buffer: Buffer.from("this is junk\n") }]);
+  // Nothing asked: each run's ;;MODE: line says how its tracks are plotted, else over the ground.
+  const runsSaid = page.locator(".toast", { hasText: /^Imported \d+ runs?\./ });
+  await runsSaid.waitFor({ timeout: 60000 });
+  assert.match(await runsSaid.innerText(), /^Imported 2 runs\. 1 file could not be imported\./);
+  await runsSaid.getByRole("button", { name: "Show what was not imported" }).click();
+  await page.locator(".omitted-panel li", { hasText: "run-03.rep" }).waitFor();
+  await page.locator(".side-bar button", { hasText: "Close" }).click();
+  await page.locator('#items li[data-key="plot:play:run-02"]', { hasText: "Trial run 2, target at 8 kn" }).waitFor();
+  await shot("play-07c-runs-imported");
+  await importRunsFrom(runFiles);
+  await page.locator(".toast", { hasText: "Imported 0 runs. 2 runs were already in the catalogue." }).waitFor({ timeout: 60000 });
+  await showPanel(page, "outline");
   // A REP file with no tracks is refused, quoting what it couldn't read.
   await page.locator("#file").setInputFiles({ name: "junk.rep", mimeType: "text/plain", buffer: Buffer.from("this is junk\n") });
   await page.locator(".toast", { hasText: "no tracks could be read" }).waitFor({ timeout: 60000 });
