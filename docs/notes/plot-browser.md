@@ -40,6 +40,10 @@ The sample in the mock-up is fiction: an exercise *CASTLE 26* (a read-only, shar
 - **Saving a set is tagging.** There are no saved searches or collections (decision 4). A saved set is a tag, gathered again by choosing it; reproducibility of a run rests on CAP-27's content hashes, not the tag.
 - **One browser tab, home page by default.** It opens by itself when a workspace with catalogues starts with no plot open, which gives new analysts an obvious place to start (decision 12).
 
+## Home page in the playground
+
+The playground always opens a plot as it starts, so BRW-33's home page could not be seen there. **Close plot** in the top bar closes it, as closing the plot's editor tab does in VS Code: the open plot, selection, time and side panel are cleared, the map is hidden and the browser's element moves into the map's place (`showHome` in `vscode/play/host.ts`), back to its tab when a plot is shown again. Moving the element keeps the browser's filters and scroll, as VS Code keeps the one tab (BRW-35). Python is not told: the next plot opened replaces what it holds. Decision, product owner, 17 Dec 2026.
+
 ## Without Python in the playground
 
 The playground's catalogue is Python's, in the page (Pyodide). When WebAssembly is turned off or Python cannot be downloaded, `vscode/play/samplecatalogue.ts` reads the sample from the site's own files instead: `catalog.json`, then each item its child links name, summarised by `summariseItem` as VS Code's reader does. The catalogue is then read-only (tagging says so, as for a read-only catalogue), sketches read the plot asset directly, and opening a plot shows it from its files, as the first plot is shown while Python starts. Nothing is written without Python, so there is still one writer. Decision, product owner, 17 Dec 2026.

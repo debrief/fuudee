@@ -6,7 +6,8 @@
 // is chosen with Ctrl-click and Select all, saved as a tag (BRW-25, BRW-28), and that tag renamed
 // across the catalogue (BRW-22). A tool is run on the set, on a track named once for every plot
 // (BRW-26, BRW-27), its gathered result opening in the results panel, a row's plot opened from it
-// (CAP-30).
+// (CAP-30). The plot closed, the browser takes the map's place as the home page (BRW-33), until a
+// plot is opened from it.
 import assert from "node:assert/strict";
 import { showPanel } from "./dock.mjs";
 import { choose, form } from "./questions.mjs";
@@ -123,6 +124,21 @@ export async function playBrowser(page, shot) {
   // A row's plot opened from the result (CAP-30).
   await page.frameLocator(".frame-results").locator("td a.plot-link", { hasText: "Serial 1" }).first().click();
   await page.waitForFunction(() => document.querySelector("#plots")?.value === "serial-1", undefined, { timeout: 60000 });
+
+  // Closed: no plot open, so the browser is in the map's place, as Debrief's home page (BRW-33).
+  await page.locator("#close-plot").click();
+  await page.locator("main.home #browser").waitFor();
+  assert.ok(await page.locator(".frame-map").isHidden(), "the map is out of sight with no plot open");
+  assert.equal(await page.locator("#plots").inputValue(), "");
+  assert.equal(await browser.locator(".brw-open-mark").count(), 0);
+  assert.ok(await page.locator("#close-plot").isDisabled());
+  await shot("browser-06-home");
+  // A plot opened from it: the map back, the browser in its panel again.
+  await row("Serial 3").click();
+  await browser.locator(".brw-open-plot").click();
+  await page.waitForFunction(() => document.querySelector("#plots")?.value === "serial-3", undefined, { timeout: 60000 });
+  await page.locator("#body-browser #browser").waitFor({ state: "attached" });
+  assert.ok(await page.locator(".frame-map").isVisible(), "the map is back");
 }
 
 export const plays = [{ name: "browser", start: "arranged", cost: 40, play: ({ page, shot }) => playBrowser(page, shot) }];
