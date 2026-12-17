@@ -1,0 +1,156 @@
+/* The Plot browser (browsercontrol.ts; docs/notes/plot-browser.md). Interface colours only from
+   the theme (CON-06, DEV-07). Marks never rely on colour alone: a star filled or hollow, words for
+   read-only and open. Wide: filters, list, and the map with the details beneath it, side by side;
+   narrow: one column. */
+.brw {
+  --brw-cols: 32px minmax(160px, 2.2fr) minmax(80px, 1fr) minmax(80px, 1.2fr) minmax(70px, 1fr) minmax(160px, 2.6fr);
+  /* Laid out by its own width, not the window's: a panel in the playground, a tab beside a plot in VS Code. */
+  container-type: inline-size;
+  height: 100%;
+  min-height: 0;
+  font-size: 13px;
+  color: var(--vscode-foreground);
+  background: var(--vscode-editor-background);
+}
+.brw-grid {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 320px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0 12px;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 8px;
+}
+.brw-folded .brw-grid { grid-template-columns: 40px minmax(0, 1fr) 320px; }
+.brw p { margin: 0; }
+.brw h2 { margin: 0 0 6px; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.brw h3 { margin: 10px 0 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--vscode-descriptionForeground); }
+.brw ul { list-style: none; margin: 0; padding: 0; }
+.brw button { font: inherit; min-height: 24px; min-width: 24px; padding: 0 8px; color: var(--vscode-button-secondaryForeground); background: var(--vscode-button-secondaryBackground); border: 1px solid var(--vscode-button-border, transparent); border-radius: 2px; cursor: pointer; }
+.brw button:hover { background: var(--vscode-button-secondaryHoverBackground); }
+.brw button:focus-visible, .brw input:focus-visible, .brw-body:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 1px; }
+.brw [hidden] { display: none !important; }
+.brw-quiet { color: var(--vscode-descriptionForeground); }
+.brw-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Filters: catalogues, tags, favourites; folded to a strip. */
+.brw-filters { grid-row: 1; overflow: auto; min-height: 0; padding-right: 4px; border-right: 1px solid var(--vscode-widget-border, var(--vscode-panel-border, transparent)); }
+.brw-filters li { padding: 2px 0; }
+.brw-filters label { display: flex; align-items: baseline; gap: 6px; cursor: pointer; }
+.brw-facet { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.brw-fold { width: 100%; }
+.brw-folded .brw-fold { writing-mode: vertical-rl; min-height: 90px; padding: 8px 0; }
+.brw-badge { display: inline-block; min-width: 16px; padding: 0 4px; border-radius: 8px; font-size: 11px; text-align: center; color: var(--vscode-badge-foreground); background: var(--vscode-badge-background); }
+
+/* The toolbar, notes and the list. */
+.brw-main { grid-row: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; }
+.brw-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.brw-search { flex: 1 1 220px; min-width: 0; min-height: 26px; padding: 0 6px; font: inherit; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, transparent); }
+.brw-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.brw-chip { color: var(--vscode-badge-foreground) !important; background: var(--vscode-badge-background) !important; border-radius: 10px !important; }
+.brw-setbar { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.brw-picked { font-variant-numeric: tabular-nums; }
+.brw-focus { margin-left: auto; }
+.brw-focus[aria-pressed="true"] { outline: 1px solid var(--vscode-focusBorder); }
+.brw-filters li { display: flex; align-items: baseline; gap: 4px; }
+.brw-filters li > label { flex: 1; min-width: 0; }
+.brw-rename { padding: 0 4px !important; opacity: .7; }
+.brw-rename:hover, .brw-rename:focus { opacity: 1; }
+.brw-renaming { flex-direction: column; align-items: stretch !important; }
+.brw-rename-buttons { display: flex; flex-wrap: wrap; gap: 4px; }
+.brw-count { color: var(--vscode-descriptionForeground); font-variant-numeric: tabular-nums; }
+.brw-notes { display: flex; flex-direction: column; gap: 2px; }
+.brw-problem { color: var(--vscode-editorWarning-foreground); }
+.brw-list { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border, transparent)); }
+.brw-head, .brw-row { display: grid; grid-template-columns: var(--brw-cols); align-items: center; }
+.brw-head { border-bottom: 1px solid var(--vscode-widget-border, var(--vscode-panel-border, transparent)); background: var(--vscode-sideBar-background, var(--vscode-editor-background)); }
+.brw-head button { width: 100%; text-align: left; background: transparent; border: none; color: var(--vscode-foreground); font-weight: 600; }
+.brw-head .brw-c-time { position: relative; display: flex; flex-direction: column; }
+.brw-days { position: relative; height: 22px; overflow: hidden; }
+.brw-day { position: absolute; top: 0; min-width: 0 !important; overflow: hidden; text-overflow: clip; text-align: left; min-height: 22px !important; padding: 0 3px !important; font-size: 11px !important; font-weight: normal !important; white-space: nowrap; border-left: 1px solid var(--vscode-descriptionForeground) !important; color: var(--vscode-descriptionForeground) !important; }
+.brw-body { position: relative; flex: 1; min-height: 0; overflow: auto; }
+.brw-spacer { position: relative; }
+.brw-row { position: absolute; left: 0; right: 0; height: 44px; box-sizing: border-box; border-bottom: 1px solid var(--vscode-widget-border, transparent); cursor: default; }
+.brw-row.brw-hovered { background: var(--vscode-list-hoverBackground); }
+.brw-row.brw-current { outline: 1px solid var(--vscode-list-focusOutline, var(--vscode-focusBorder)); outline-offset: -1px; }
+.brw-row.brw-selected { color: var(--vscode-list-activeSelectionForeground, var(--vscode-foreground)); background: var(--vscode-list-activeSelectionBackground); }
+.brw-cell { min-width: 0; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.brw-c-title { display: flex; flex-direction: column; }
+.brw-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.brw-sub { font-size: 11px; color: var(--vscode-descriptionForeground); overflow: hidden; text-overflow: ellipsis; }
+.brw-selected .brw-sub, .brw-selected .brw-quiet { color: inherit; opacity: .85; }
+.brw-open-mark { font-weight: normal; font-size: 11px; padding: 0 4px; border: 1px solid currentColor; border-radius: 2px; }
+.brw-result-mark { font-weight: normal; font-size: 11px; padding: 0 4px; border: 1px dashed currentColor; border-radius: 2px; }
+.brw-c-fav { padding: 0; text-align: center; text-overflow: clip; }
+.brw-star { background: transparent !important; border: none !important; padding: 0 !important; font-size: 15px; color: var(--vscode-foreground) !important; }
+.brw-star[aria-pressed="true"] { color: var(--vscode-charts-yellow, var(--vscode-foreground)) !important; }
+.brw-tag { display: inline-block; max-width: 100%; padding: 0 5px; border-radius: 2px; font-size: 11px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; color: var(--vscode-badge-foreground); background: var(--vscode-badge-background); }
+.brw-row .brw-c-time { position: relative; height: 100%; }
+.brw-bar { position: absolute; top: 15px; height: 12px; min-width: 3px; border-radius: 2px; background: var(--vscode-charts-blue, var(--vscode-focusBorder)); }
+.brw-selected .brw-bar { background: var(--vscode-list-activeSelectionForeground, var(--vscode-foreground)); }
+.brw-empty { padding: 16px; color: var(--vscode-descriptionForeground); }
+
+/* Beside the list: the map, the details beneath it (BRW-40). */
+.brw-side { grid-row: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; overflow-y: auto; padding-left: 8px; border-left: 1px solid var(--vscode-widget-border, var(--vscode-panel-border, transparent)); }
+.brw-map-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
+.brw-map-fold { background: transparent !important; border: none !important; padding: 0 !important; font-weight: 600; color: var(--vscode-foreground) !important; }
+.brw-switch { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+.brw-map-box { display: flex; flex-direction: column; gap: 2px; flex: 1 1 55%; min-height: 200px; }
+.brw-map { flex: 1; min-height: 180px; border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border, transparent)); }
+/* Filter to map view on: the map edged in the accent colour, and said in words by the switch and a chip (BRW-13). */
+.brw-map-filtering .brw-map { border: 2px solid var(--vscode-focusBorder); }
+.brw-map .leaflet-container, .brw-map.leaflet-container { font: inherit; background: var(--vscode-editor-background); }
+.brw-map .leaflet-bar a, .brw-map .leaflet-bar a:hover { background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); border-bottom-color: var(--vscode-widget-border, transparent); }
+.brw-map .leaflet-tooltip { background: var(--vscode-editorHoverWidget-background); color: var(--vscode-editorHoverWidget-foreground); border-color: var(--vscode-editorHoverWidget-border); }
+/* Outlines and sketches take the theme's chart colours; selected is heavier and solid, hovered dashed, so neither relies on colour alone. */
+.brw-map path.brw-outline { stroke: var(--vscode-charts-blue, var(--vscode-focusBorder)); fill: var(--vscode-charts-blue, var(--vscode-focusBorder)); }
+.brw-map path.brw-outline-hovered { stroke-width: 2.5px; stroke-dasharray: 5 3; }
+.brw-map path.brw-outline-selected { stroke-width: 3px; stroke-dasharray: none; fill-opacity: .14; }
+.brw-map path.brw-sketch { stroke: var(--vscode-charts-orange, var(--vscode-foreground)); fill: none; }
+.brw-map path.brw-sketch-point { fill: var(--vscode-charts-orange, var(--vscode-foreground)); }
+.brw-map-note { min-height: 16px; font-size: 11px; }
+
+/* Details: one plot, whole. */
+/* Never squeezed to nothing under the map: in a short pane the column scrolls instead, the details whole. */
+.brw-details { flex: 0 0 auto; min-height: 0; overflow-wrap: anywhere; }
+/* Not the host's section heading (the playground's side column capitalises its h2s): a plot's title as written. */
+.brw .brw-d-title { display: block; margin: 0 0 6px; font-size: 15px; font-weight: 600; letter-spacing: normal; text-transform: none; color: inherit; }
+.brw-details dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; }
+.brw-details dt { color: var(--vscode-descriptionForeground); }
+.brw-details dd { margin: 0; min-width: 0; }
+.brw-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px !important; }
+.brw-tags li { display: flex; align-items: center; gap: 2px; }
+.brw-untag { padding: 0 4px !important; min-width: 24px; }
+.brw-adder { display: flex; flex-direction: column; gap: 4px; }
+.brw-tag-input { min-height: 24px; padding: 0 6px; font: inherit; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, var(--vscode-focusBorder)); }
+.brw-suggest { display: flex; flex-wrap: wrap; gap: 4px; }
+.brw-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.brw-open-plot { color: var(--vscode-button-foreground) !important; background: var(--vscode-button-background) !important; }
+.brw-open-plot:hover { background: var(--vscode-button-hoverBackground) !important; }
+.brw-status { grid-column: 1 / -1; grid-row: 2; min-height: 18px; padding-top: 4px; color: var(--vscode-descriptionForeground); }
+
+/* Narrow (beside a plot editor, about 800 px): one column: the filters above the list, the map
+   below it (folding away), then the details; the catalogue and platform columns left to the title's
+   line and the details. */
+@container (max-width: 1000px) {
+  .brw-grid, .brw-folded .brw-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(240px, 1fr) auto auto; }
+  .brw-filters { grid-row: 1; max-height: 40cqh; border-right: none; border-bottom: 1px solid var(--vscode-widget-border, transparent); }
+  .brw-folded .brw-fold { writing-mode: horizontal-tb; min-height: 24px; width: auto; }
+  .brw-main { grid-row: 2; }
+  .brw-side { grid-row: 3; padding: 8px 0 0; border-left: none; border-top: 1px solid var(--vscode-widget-border, transparent); }
+  .brw-map-box { flex: none; height: 260px; }
+  .brw-side { overflow-y: visible; }
+  .brw-details { max-height: 35vh; overflow: auto; }
+  .brw-status { grid-row: 4; }
+  .brw-grid { --brw-cols: 32px minmax(140px, 2fr) 0 0 minmax(60px, 1fr) minmax(120px, 2fr); overflow: auto; }
+  .brw-c-cat, .brw-c-plat { padding: 0; visibility: hidden; }
+}
+/* Very narrow (a phone, a slim panel): the tags column goes too, to the details, so nothing scrolls sideways. */
+@container (max-width: 420px) {
+  .brw-grid { --brw-cols: 32px minmax(0, 2fr) 0 0 0 minmax(60px, 1fr); }
+  .brw-c-tags { padding: 0; visibility: hidden; }
+}
+@media (pointer: coarse) {
+  .brw button { min-height: 32px; }
+}
