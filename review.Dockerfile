@@ -35,10 +35,16 @@ RUN uv export --frozen --no-dev --no-editable --no-hashes \
 COPY --from=extension /debrief.vsix /opt/review/debrief.vsix
 COPY deploy/review/settings.json /opt/review/seed/user-data/User/settings.json
 COPY deploy/review/start.sh /opt/review/start.sh
+# Beside it, the barrier trial's runs and an empty catalogue for them, so a reviewer can try
+# Import a folder of runs (CAP-35).
 RUN /opt/debrief/bin/python -m debrief_sample build /opt/review/seed/workspace/exercise \
+ && /opt/debrief/bin/python -m debrief_sample runs /opt/review/seed/workspace/barrier-trial-runs \
+ && /opt/debrief/bin/python -c "from pathlib import Path; from debrief_stac import Catalogue; \
+Catalogue.create(Path('/opt/review/seed/workspace/barrier-trial'), 'barrier-trial', 'Barrier trial', \
+'The barrier trial: one plot a run.')" \
  && /opt/debrief/bin/python -c "from pathlib import Path; from debrief_config import add_store, update_config; \
-update_config(lambda c: add_store(c, title='Sample exercise', location='/tmp/debrief-review/workspace/exercise')[0], \
-Path('/opt/review/seed/config.json'))" \
+update_config(lambda c: add_store(add_store(c, title='Sample exercise', location='/tmp/debrief-review/workspace/exercise')[0], \
+title='Barrier trial', location='/tmp/debrief-review/workspace/barrier-trial')[0], Path('/opt/review/seed/config.json'))" \
  && code-server --extensions-dir /opt/review/seed/extensions --install-extension /opt/review/debrief.vsix \
  && chmod -R a+rX /opt/review /opt/debrief /opt/python
 
