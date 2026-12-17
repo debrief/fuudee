@@ -25,6 +25,8 @@ from debrief_io.rep import (
     parse_rep,
     parse_sensor,
     parse_time,
+    rep_title,
+    title_line,
 )
 from debrief_io.sensor_import import (
     HostNeeded,
@@ -72,4 +74,6 @@ __all__ = [
     "parse_time",
     "preview_narrative",
     "read_document",
+    "rep_title",
+    "title_line",
 ]
