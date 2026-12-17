@@ -2,7 +2,9 @@
 // plot of the catalogue listed with its period, a plot found by searching, tagged from its details
 // (the tag offered again as a suggestion, and kept only while the tab is open, BRW-32), made a
 // favourite by its star, then opened from the browser (BRW-09); its map outlines the plots,
-// sketches the tracks of the one under the pointer and, switched on, filters to its view.
+// sketches the tracks of the one under the pointer and, switched on, filters to its view. A set
+// is chosen with Ctrl-click and Select all, saved as a tag (BRW-25, BRW-28), and that tag renamed
+// across the catalogue (BRW-22).
 import assert from "node:assert/strict";
 import { showPanel } from "./dock.mjs";
 
@@ -67,6 +69,27 @@ export async function playBrowser(page, shot) {
   await shot("browser-03-map");
   await browser.locator('.brw-chip[data-chip="area"]').click();
   assert.equal(await browser.locator(".brw-map-filter").isChecked(), false);
+
+  // A set: Serial 1 and, Ctrl-clicked, Serial 3; then every plot shown with Select all.
+  await row("Serial 1").locator(".brw-c-title").click();
+  await row("Serial 3").locator(".brw-c-title").click({ modifiers: ["Control"] });
+  assert.equal(await browser.locator(".brw-d-title").innerText(), "2 plots selected");
+  await browser.locator(".brw-select-all").click();
+  const shown = await browser.locator(".brw-row").count();
+  assert.equal(await browser.locator(".brw-row[aria-selected='true']").count(), shown);
+  // Saved as a tag: every plot of the set gets it, so the set can be gathered again by choosing it.
+  await browser.locator(".brw-details .brw-add").click();
+  await browser.locator(".brw-tag-input").fill("Exercise set");
+  await browser.locator(".brw-tag-input").press("Enter");
+  await browser.locator('.brw-filters [data-tag="Exercise set"]').waitFor({ timeout: 60000 });
+  await shot("browser-04-set");
+  // Renamed across the catalogue, the panel first saying how many plots it changes.
+  await browser.locator('[data-rename="Exercise set"]').click();
+  await browser.locator(".brw-rename-input").fill("Gathered");
+  assert.match(await browser.locator(".brw-rename-do").innerText(), /^Rename on \d+ plots$/);
+  await browser.locator(".brw-rename-do").click();
+  await browser.locator('.brw-filters [data-tag="Gathered"]').waitFor({ timeout: 60000 });
+  assert.equal(await browser.locator('.brw-filters [data-tag="Exercise set"]').count(), 0);
 }
 
-export const plays = [{ name: "browser", start: "arranged", cost: 30, play: ({ page, shot }) => playBrowser(page, shot) }];
+export const plays = [{ name: "browser", start: "arranged", cost: 40, play: ({ page, shot }) => playBrowser(page, shot) }];

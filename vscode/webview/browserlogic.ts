@@ -305,3 +305,38 @@ export function sketchOf(plot: PlotInStore, features: readonly SketchFeature[]):
   }
   return { store: plot.store, item: plot.item, tracks };
 }
+
+// --- Sets of plots (BRW-25, BRW-28) and renaming a tag (BRW-22) -----------------------------------
+
+/** The plots' keys from one row to another, inclusive, in the list's order (Shift-click, Shift+arrow). */
+export function rangeOf(rows: readonly BrowserPlot[], from: string | undefined, to: string): string[] {
+  const keys = rows.map(plotKey);
+  const end = keys.indexOf(to);
+  if (end < 0) return [];
+  const start = from === undefined ? -1 : keys.indexOf(from);
+  if (start < 0) return [to];
+  return keys.slice(Math.min(start, end), Math.max(start, end) + 1);
+}
+
+/** Whether tags can be written to the plot's catalogue (BRW-21). */
+export function taggable(plot: PlotInStore, catalogues: readonly BrowserCatalogue[]): boolean {
+  const catalogue = catalogues.find((c) => c.store === plot.store);
+  return !!catalogue && !catalogue.read_only && !catalogue.problem;
+}
+
+/** What a set of plots is, in words: how many, and how many tagging would leave out (BRW-21, BRW-28). */
+export function describeSet(plots: readonly BrowserPlot[], catalogues: readonly BrowserCatalogue[]): { title: string; leftOut?: string } {
+  const fixed = plots.filter((p) => !taggable(p, catalogues)).length;
+  return {
+    title: `${count(plots.length, "plot")} selected`,
+    ...(fixed && { leftOut: fixed === plots.length ? "Their catalogues are read-only: their tags cannot be changed here." : `${count(fixed, "plot")} in read-only catalogues will be left out of tagging.` }),
+  };
+}
+
+/** How many plots renaming or removing a tag would change, and how many hold it but are read-only (BRW-22). */
+export function renameReach(view: BrowserView, tag: string): { changes: number; fixed: number } {
+  const key = tagKey(tag);
+  const holding = view.plots.filter((p) => (p.tags ?? []).some((t) => tagKey(t) === key));
+  const changes = holding.filter((p) => taggable(p, view.catalogues)).length;
+  return { changes, fixed: holding.length - changes };
+}

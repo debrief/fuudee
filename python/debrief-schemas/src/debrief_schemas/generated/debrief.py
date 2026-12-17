@@ -1222,6 +1222,8 @@ class WebviewMessageKindEnum(str, Enum):
     tags_asked = "tags_asked"
     favourite_asked = "favourite_asked"
     sketch_asked = "sketch_asked"
+    tag_rename_asked = "tag_rename_asked"
+    focus_asked = "focus_asked"
 
 
 class StepStateEnum(str, Enum):
@@ -11957,7 +11959,7 @@ class TmaMadeMessage(WebviewMessageBase):
 
 class ShowPlotsMessage(WebviewMessageBase):
     """
-    Host to Plot browser: every plot of the analyst's catalogues as one set (browser), and the view the analyst left it in (browser_state), the first time; or, with message alone, what became of what the analyst asked (tags left out, and why), leaving what is shown (BRW-02, BRW-21); or, with sketch alone, the tracks of the plot it asked for (BRW-07).
+    Host to Plot browser: every plot of the analyst's catalogues as one set (browser), and the view the analyst left it in (browser_state), the first time; or, with message alone, what became of what the analyst asked (tags left out, and why), leaving what is shown (BRW-02, BRW-21); or, with sketch alone, the tracks of the plot it asked for (BRW-07); browser_focus, whether Focus is on (VS Code, BRW-37).
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief',
          'slot_usage': {'kind': {'equals_string': 'show_plots', 'name': 'kind'}}})
@@ -11975,6 +11977,7 @@ class ShowPlotsMessage(WebviewMessageBase):
                        'ShowPlotsMessage',
                        'TakeNewDataReply']} })
     sketch: Optional[PlotSketch] = Field(default=None, description="""A plot's tracks, simplified, for the Plot browser's map (BRW-07).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ShowPlotsMessage']} })
+    browser_focus: Optional[bool] = Field(default=None, description="""Whether the Plot browser's Focus is on: its editor group maximised, the Side Bar and Panel hidden (show_plots; VS Code, BRW-37).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ShowPlotsMessage']} })
     kind: Literal["show_plots"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'AgentRef',
                        'TrackProperties',
@@ -12137,6 +12140,59 @@ class SketchAskedMessage(WebviewMessageBase):
                        'ListedStep',
                        'HostRequest'],
          'equals_string': 'sketch_asked'} })
+
+
+class TagRenameAskedMessage(WebviewMessageBase):
+    """
+    Plot browser to host: rename this tag (tag_name) to tag_renamed_to, or remove it if that is left out, in every plot of the writable catalogues, ignoring case, once the analyst agreed to how many it changes (BRW-22). Not a step in any plot's history (BRW-18). The host answers with show_plots, and with message saying what changed.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief',
+         'slot_usage': {'kind': {'equals_string': 'tag_rename_asked', 'name': 'kind'},
+                        'tag_name': {'name': 'tag_name', 'required': True}}})
+
+    tag_name: str = Field(default=..., description="""A tag, as the analyst spelt it (tag_rename_asked).""", json_schema_extra = { "linkml_meta": {'domain_of': ['TagRenameAskedMessage']} })
+    tag_renamed_to: Optional[str] = Field(default=None, description="""A tag's new name; left out, the tag is removed (tag_rename_asked).""", json_schema_extra = { "linkml_meta": {'domain_of': ['TagRenameAskedMessage']} })
+    kind: Literal["tag_rename_asked"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'AgentRef',
+                       'TrackProperties',
+                       'AnnotationProperties',
+                       'NarrativeProperties',
+                       'SensorProperties',
+                       'SensorCutProperties',
+                       'SensorObservationsProperties',
+                       'PlotProperties',
+                       'ParameterDeclaration',
+                       'KnownStore',
+                       'TimelineEntry',
+                       'WebviewMessageBase',
+                       'ListedStep',
+                       'HostRequest'],
+         'equals_string': 'tag_rename_asked'} })
+
+
+class FocusAskedMessage(WebviewMessageBase):
+    """
+    Plot browser to host (VS Code): give the browser the whole window, maximising its editor group and hiding the Side Bar and Panel, or, pressed again, bring them back; no setting changed (BRW-37).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief',
+         'slot_usage': {'kind': {'equals_string': 'focus_asked', 'name': 'kind'}}})
+
+    kind: Literal["focus_asked"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'AgentRef',
+                       'TrackProperties',
+                       'AnnotationProperties',
+                       'NarrativeProperties',
+                       'SensorProperties',
+                       'SensorCutProperties',
+                       'SensorObservationsProperties',
+                       'PlotProperties',
+                       'ParameterDeclaration',
+                       'KnownStore',
+                       'TimelineEntry',
+                       'WebviewMessageBase',
+                       'ListedStep',
+                       'HostRequest'],
+         'equals_string': 'focus_asked'} })
 
 
 class PlotHistory(ConfiguredBaseModel):
@@ -20330,6 +20386,8 @@ PlotOpenAskedMessage.model_rebuild()
 TagsAskedMessage.model_rebuild()
 FavouriteAskedMessage.model_rebuild()
 SketchAskedMessage.model_rebuild()
+TagRenameAskedMessage.model_rebuild()
+FocusAskedMessage.model_rebuild()
 PlotHistory.model_rebuild()
 HistoryStep.model_rebuild()
 Delta.model_rebuild()
@@ -20559,6 +20617,8 @@ class WebviewMessage(
                 TagsAskedMessage,
                 FavouriteAskedMessage,
                 SketchAskedMessage,
+                TagRenameAskedMessage,
+                FocusAskedMessage,
             ],
             Field(discriminator="kind"),
         ]

@@ -35,6 +35,8 @@ export interface BrowserHost extends FlowHost {
   setFavourite(favourite: Favourite, on: boolean): Promise<void>;
   /** Add and remove tags (debrief/set_tags, or Python in the playground): which changed and which were left out. */
   setTags(plots: PlotInStore[], add: string[], remove: string[]): Promise<TagsReply>;
+  /** Rename a tag, or remove it when `to` is left out, in every writable catalogue (debrief/rename_tag; Python in the playground). */
+  renameTag(tag: string, to: string | undefined): Promise<TagsReply>;
   /** Read the catalogues again and show the browser the plots as they are now. */
   refreshBrowser(): Promise<void>;
   /** Bring the browser forward, opening it if it is not, with these filters set if given (BRW-35). */
@@ -115,6 +117,26 @@ export async function tagPlots(host: BrowserHost, plots: PlotInStore[], add: str
   let said: string | undefined;
   try {
     said = describeTagging(await host.setTags(plots, add, remove), plots.length);
+  } catch (error) {
+    said = (error as Error).message;
+  }
+  await host.refreshBrowser();
+  return said;
+}
+
+/** What renaming or removing a tag did, in words (BRW-22): the plots changed and those left out, and why. */
+export function describeRenaming(reply: TagsReply, tag: string, to: string | undefined): string {
+  const done = to === undefined ? `Tag ${tag} removed from ${count(reply.changed.length, "plot")}.` : `Tag ${tag} renamed ${to} on ${count(reply.changed.length, "plot")}.`;
+  const left = describeTagging({ changed: [], left_out: reply.left_out }, 0);
+  return left ? `${done} ${left}` : done;
+}
+
+/** A tag renamed, or removed, across the writable catalogues, as the browser asked once the analyst agreed (BRW-22): the plots shown again, and what to say. */
+export async function renameTag(host: BrowserHost, tag: string, to: string | undefined): Promise<string> {
+  if (!host.serviceReady()) return "Renaming a tag needs Debrief's tool service. Run 'Debrief: Restart tool service'.";
+  let said: string;
+  try {
+    said = describeRenaming(await host.renameTag(tag, to), tag, to);
   } catch (error) {
     said = (error as Error).message;
   }

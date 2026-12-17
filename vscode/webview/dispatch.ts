@@ -66,7 +66,7 @@ export const SENT: Record<Component, readonly MessageKind[]> = {
   form: ["ready", "cancel", "run_tool"],
   annotation: ["ready", "cancel", "save_annotation", "delete_annotation"],
   results: ["ready"],
-  browser: ["ready", "plot_open_asked", "tags_asked", "favourite_asked", "browser_state_changed", "sketch_asked"],
+  browser: ["ready", "plot_open_asked", "tags_asked", "favourite_asked", "browser_state_changed", "sketch_asked", "tag_rename_asked", "focus_asked"],
 };
 
 /** A component's receiver: each message checked, one its page never sends refused, the rest handled. Resolves when the handler has. */
@@ -120,6 +120,8 @@ export interface BrowserHandlers {
   favourite(plot: PlotInStore, favourite: boolean): unknown;
   stateChanged(state: BrowserState): unknown;
   sketch(plot: PlotInStore): unknown;
+  renameTag(tag: string, to: string | undefined): unknown;
+  focus(): unknown;
 }
 /** The Plot browser's callbacks as messages (docs/plot-browser-srd.md). */
 export const browserEvents = (send: Send): PlotBrowserHost => ({
@@ -128,6 +130,8 @@ export const browserEvents = (send: Send): PlotBrowserHost => ({
   favourite: (plot, favourite) => send({ kind: "favourite_asked", plot_in_store: plot, favourite }),
   stateChanged: (state) => send({ kind: "browser_state_changed", browser_state: state }),
   sketch: (plot) => send({ kind: "sketch_asked", plot_in_store: plot }),
+  renameTag: (tag, to) => send({ kind: "tag_rename_asked", tag_name: tag, ...(to !== undefined && { tag_renamed_to: to }) }),
+  focus: () => send({ kind: "focus_asked" }),
 });
 export const receiveBrowser = (h: BrowserHandlers, check: Check, refused: Refused) =>
   receiver(
@@ -139,6 +143,8 @@ export const receiveBrowser = (h: BrowserHandlers, check: Check, refused: Refuse
       favourite_asked: (m) => h.favourite(m.plot_in_store, m.favourite === true),
       browser_state_changed: (m) => h.stateChanged(m.browser_state),
       sketch_asked: (m) => h.sketch(m.plot_in_store),
+      tag_rename_asked: (m) => h.renameTag(m.tag_name, m.tag_renamed_to ?? undefined),
+      focus_asked: () => h.focus(),
     },
     check,
     refused,

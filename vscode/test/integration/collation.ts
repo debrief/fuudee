@@ -310,6 +310,24 @@ export function collation(): void {
       await waitFor("the favourite shown", () => shown()?.favourite || undefined);
     });
 
+    test("renames a tag across the catalogue, not as a step (BRW-22)", async () => {
+      await api.browserMessage({ kind: "tag_rename_asked", tag_name: "browser TEST", tag_renamed_to: "Browser renamed" });
+      await waitFor("the tag renamed", () => shown()?.tags?.includes("Browser renamed") || undefined);
+      const item = JSON.parse(readFileSync(path.join(sample.location, "serial-1", "serial-1.json"), "utf8")) as { properties: Record<string, unknown> };
+      assert.deepEqual(item.properties["debrief:tags"], ["Browser renamed"]);
+      assert.equal((await steps()).length, before, "renaming a tag is not a step (BRW-18)");
+    });
+
+    test("Focus gives the browser the window, and pressed again gives it back, no setting changed (BRW-37)", async () => {
+      const settings = JSON.stringify(vscode.workspace.getConfiguration("workbench"));
+      await api.browserMessage({ kind: "focus_asked" });
+      await waitFor("Focus on", () => api.browserShown().focused || undefined);
+      await screenshot("61-plot-browser-focus");
+      await api.browserMessage({ kind: "focus_asked" });
+      await waitFor("Focus off", () => !api.browserShown().focused || undefined);
+      assert.equal(JSON.stringify(vscode.workspace.getConfiguration("workbench")), settings);
+    });
+
     test("opens a plot from the browser, marked open there", async () => {
       await api.browserMessage({ kind: "plot_open_asked", plot_in_store: { store: sample.id, item: "serial-2" } });
       await waitFor("the map to show it", () => api.mapShowing() === "serial-2" || undefined, 60000);
@@ -317,7 +335,7 @@ export function collation(): void {
     });
 
     suiteTeardown(async () => {
-      await api.browserMessage({ kind: "tags_asked", plots: [serial1], tags_removed: ["Browser test"] });
+      await api.browserMessage({ kind: "tags_asked", plots: [serial1], tags_removed: ["Browser test", "Browser renamed"] });
       await api.browserMessage({ kind: "favourite_asked", plot_in_store: serial1, favourite: false });
       await vscode.commands.executeCommand("workbench.action.closeAllEditors");
       // The plot opened beside the browser left a second column: one again, as the next suite expects.

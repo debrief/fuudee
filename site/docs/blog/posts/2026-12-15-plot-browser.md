@@ -39,6 +39,18 @@ A tag is kept in the plot's catalogue, so everyone using that catalogue sees it.
 
 A favourite is yours alone: press a plot's star (or F on the selected row). Favourites are kept in your own Debrief settings, not in a catalogue. If a favourite's plot is ever removed, the browser counts it rather than leaving a gap.
 
+## Sets of plots
+
+Click a plot to select it, Ctrl-click (Cmd-click on macOS) to add another or take one away, and Shift-click to take every plot in between; from the keyboard, Shift with the arrow keys does the same and Ctrl+A takes them all. **Select all**, beside the count, takes every plot your filters match, so *all the CPA runs from 4 November* is a filter and one press.
+
+With more than one plot selected, the details are the set's: how many, the tags they hold and how many hold each, with a button to take a tag off them all. **Save set as tag** gives every plot in the set the tag you type, so you can gather the set again later by choosing that tag. Plots in a read-only catalogue are left out, and the browser says so before you start and after.
+
+![The Plot browser filtered to the CPA tag, all 8 matching plots selected: the details say 8 plots selected, with CPA and Trial K each held by 8 of 8 and a field for Save set as tag; in the filter panel the tag Trial K is being renamed Trial K 2026, with Rename on 24 plots, Remove from 24 plots and Cancel](images/phase-4/plot-browser-set.png)
+
+Tags drift: *Serial3* in one catalogue, *serial 3* in another. Press ✎ beside a tag in the filter panel to rename it, or remove it, in every catalogue you can change. The buttons say how many plots it will change, and how many in read-only catalogues will keep the old name, before you press them.
+
+In VS Code, **Focus** gives the browser the whole window, hiding the Side Bar and Panel; **Leave focus** brings them back. None of your settings change.
+
 ## Where to find it
 
 In VS Code the browser is an editor tab. It opens by itself when you start VS Code in a workspace with catalogues and no plot open, as Debrief's home page; to turn that off, search Settings for *Plot browser* and clear **Open at start**. Open it at any time with **Browse plots** on the Catalogues view's title bar or in the Command Palette, or with **Browse this catalogue** on a catalogue's menu, which shows that catalogue alone. There is only ever one tab: asking again brings it forward with your filters kept. A plot you open from it opens beside it, so the browser stays where you left it.
@@ -53,4 +65,4 @@ In the playground and the web demo it is the **Plot browser** panel, beside the 
 
 ## What is next
 
-Choosing a set of plots by hand or *all matching*, running a tool on the whole set, and saving the set as a tag to gather it again.
+Running a tool on a whole set, with progress and Cancel, comes with cross-plot analysis: one result for the set, naming every plot that contributed.

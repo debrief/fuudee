@@ -14,7 +14,7 @@ import { host, onMessage } from "./vscode.js";
 const root = document.getElementById("root")!;
 import "leaflet/dist/leaflet.css";
 
-const control = new PlotBrowserControl(root, browserEvents((m) => host.postMessage(m)), { land: document.body.dataset.land });
+const control = new PlotBrowserControl(root, browserEvents((m) => host.postMessage(m)), { land: document.body.dataset.land, focus: true });
 
 onMessage((message) => {
   if (message.kind !== "show_plots") return;
@@ -23,6 +23,7 @@ onMessage((message) => {
     pageShown(message.browser.plots.length > 0);
   }
   if (message.sketch) control.sketched(message.sketch);
+  if (message.browser_focus !== undefined && message.browser_focus !== null) control.focused(message.browser_focus);
   if (message.message !== undefined && message.message !== null) control.say(message.message);
 });
 pageReady();

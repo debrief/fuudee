@@ -3065,6 +3065,21 @@
       "title": "FixMarkChanges",
       "type": "object"
     },
+    "FocusAskedMessage": {
+      "additionalProperties": false,
+      "description": "Plot browser to host (VS Code): give the browser the whole window, maximising its editor group and hiding the Side Bar and Panel, or, pressed again, bring them back; no setting changed (BRW-37).",
+      "properties": {
+        "kind": {
+          "const": "focus_asked",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "FocusAskedMessage",
+      "type": "object"
+    },
     "FolderRun": {
       "additionalProperties": false,
       "description": "A REP file in the folder, and the item already holding it as a source, if any.",
@@ -9929,7 +9944,7 @@
     },
     "ShowPlotsMessage": {
       "additionalProperties": false,
-      "description": "Host to Plot browser: every plot of the analyst's catalogues as one set (browser), and the view the analyst left it in (browser_state), the first time; or, with message alone, what became of what the analyst asked (tags left out, and why), leaving what is shown (BRW-02, BRW-21); or, with sketch alone, the tracks of the plot it asked for (BRW-07).",
+      "description": "Host to Plot browser: every plot of the analyst's catalogues as one set (browser), and the view the analyst left it in (browser_state), the first time; or, with message alone, what became of what the analyst asked (tags left out, and why), leaving what is shown (BRW-02, BRW-21); or, with sketch alone, the tracks of the plot it asked for (BRW-07); browser_focus, whether Focus is on (VS Code, BRW-37).",
       "properties": {
         "browser": {
           "anyOf": [
@@ -9941,6 +9956,13 @@
             }
           ],
           "description": "Every plot the Plot browser shows, and what it says of them (show_plots)."
+        },
+        "browser_focus": {
+          "description": "Whether the Plot browser's Focus is on: its editor group maximised, the Side Bar and Panel hidden (show_plots; VS Code, BRW-37).",
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
         "browser_state": {
           "anyOf": [
@@ -11299,6 +11321,33 @@
         "stores"
       ],
       "title": "StoresReply",
+      "type": "object"
+    },
+    "TagRenameAskedMessage": {
+      "additionalProperties": false,
+      "description": "Plot browser to host: rename this tag (tag_name) to tag_renamed_to, or remove it if that is left out, in every plot of the writable catalogues, ignoring case, once the analyst agreed to how many it changes (BRW-22). Not a step in any plot's history (BRW-18). The host answers with show_plots, and with message saying what changed.",
+      "properties": {
+        "kind": {
+          "const": "tag_rename_asked",
+          "type": "string"
+        },
+        "tag_name": {
+          "description": "A tag, as the analyst spelt it (tag_rename_asked).",
+          "type": "string"
+        },
+        "tag_renamed_to": {
+          "description": "A tag's new name; left out, the tag is removed (tag_rename_asked).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "tag_name",
+        "kind"
+      ],
+      "title": "TagRenameAskedMessage",
       "type": "object"
     },
     "TaggedPlot": {
@@ -15275,6 +15324,12 @@
         },
         {
           "$ref": "#/$defs/SketchAskedMessage"
+        },
+        {
+          "$ref": "#/$defs/TagRenameAskedMessage"
+        },
+        {
+          "$ref": "#/$defs/FocusAskedMessage"
         }
       ],
       "title": "WebviewMessage"
@@ -15371,7 +15426,9 @@
         "plot_open_asked",
         "tags_asked",
         "favourite_asked",
-        "sketch_asked"
+        "sketch_asked",
+        "tag_rename_asked",
+        "focus_asked"
       ],
       "title": "WebviewMessageKindEnum",
       "type": "string"

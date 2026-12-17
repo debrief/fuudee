@@ -28,6 +28,8 @@ export const OPEN_AT_START = "plotBrowser.openAtStart";
 export interface BrowserActions {
   open(plot: PlotInStore): unknown;
   tags(plots: PlotInStore[], add: string[], remove: string[]): Promise<string | undefined>;
+  /** Rename a tag, or remove it, across the writable catalogues (BRW-22). */
+  renameTag(tag: string, to: string | undefined): Promise<string>;
   favourite(plot: PlotInStore, on: boolean): Promise<string | undefined>;
   /** The browser's page is showing: it wants the plots. */
   wanted(): void;
@@ -35,8 +37,18 @@ export interface BrowserActions {
   sketch(plot: PlotInStore): Promise<PlotSketch>;
 }
 
+/**
+ * Focus (BRW-37): the browser's editor group maximised and the Side Bars hidden, then the Panel
+ * closed; pressed again, the groups evened out and Debrief's Side Bar and the Panel shown. Only
+ * commands are run, so no setting changes and the Activity Bar stays. VS Code does not tell an
+ * extension whether the Side Bar or Panel was showing, so leaving Focus shows both.
+ */
+export const FOCUS_ON = ["workbench.action.maximizeEditorHideSidebar", "workbench.action.closePanel"] as const;
+export const FOCUS_OFF = ["workbench.action.evenEditorWidths", "workbench.view.extension.debrief", "workbench.action.togglePanel"] as const;
+
 export class PlotBrowserPanel {
   private readonly host: WebviewHost<vscode.WebviewPanel>;
+  private focusOn = false;
   private view?: BrowserView;
   /** The view to give the page when it is ready: the one kept, or one asked for (Browse this catalogue). */
   private pending?: BrowserState;
@@ -68,6 +80,25 @@ export class PlotBrowserPanel {
   /** What the browser shows now, for tests and agents. */
   get shown(): BrowserView | undefined {
     return this.view;
+  }
+
+  /** Whether Focus is on (BRW-37), for tests and agents. */
+  get focused(): boolean {
+    return this.focusOn;
+  }
+
+  /** Focus on, or off again (BRW-37): the browser brought forward first, so its group is the one maximised. */
+  async toggleFocus(): Promise<void> {
+    const on = !this.focusOn;
+    try {
+      if (on) this.host.target?.reveal(undefined, false);
+      for (const command of on ? FOCUS_ON : FOCUS_OFF) await vscode.commands.executeCommand(command);
+      this.focusOn = on;
+      if (!on) this.host.target?.reveal(undefined, false);
+    } catch (error) {
+      this.say(`Focus could not be ${on ? "turned on" : "turned off"}: ${(error as Error).message}`);
+    }
+    this.post({ kind: "show_plots", browser_focus: this.focusOn });
   }
 
   /** The analyst's view as kept for the workspace. */
@@ -115,7 +146,7 @@ export class PlotBrowserPanel {
       ready: () => {
         this.host.readied();
         this.actions.wanted();
-        if (this.view) this.post({ kind: "show_plots", browser: this.view, browser_state: this.pending ?? this.state });
+        if (this.view) this.post({ kind: "show_plots", browser: this.view, browser_state: this.pending ?? this.state, browser_focus: this.focusOn });
         this.pending = undefined;
       },
       open: (plot) => this.actions.open(plot),
@@ -129,6 +160,8 @@ export class PlotBrowserPanel {
       },
       stateChanged: (state) => void this.memento.update(BROWSER_STATE_KEY, state),
       sketch: async (plot) => this.post({ kind: "show_plots", sketch: await this.actions.sketch(plot) }),
+      renameTag: async (tag, to) => this.say(await this.actions.renameTag(tag, to)),
+      focus: () => this.toggleFocus(),
     },
     checkMessage,
     (panel) => this.log(`webview_message_refused panel=${panel}`),
