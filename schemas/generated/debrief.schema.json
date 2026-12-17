@@ -3065,6 +3065,63 @@
       "title": "FixMarkChanges",
       "type": "object"
     },
+    "FolderRun": {
+      "additionalProperties": false,
+      "description": "A REP file in the folder, and the item already holding it as a source, if any.",
+      "properties": {
+        "item": {
+          "description": "The item already holding this file's contents: it is not imported again.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "FolderRun",
+      "type": "object"
+    },
+    "FolderRunsParams": {
+      "additionalProperties": false,
+      "description": "",
+      "properties": {
+        "folder": {
+          "description": "A folder of REP files, one for each simulation run.",
+          "type": "string"
+        },
+        "store": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "store",
+        "folder"
+      ],
+      "title": "FolderRunsParams",
+      "type": "object"
+    },
+    "FolderRunsReply": {
+      "additionalProperties": false,
+      "description": "",
+      "properties": {
+        "runs": {
+          "items": {
+            "$ref": "#/$defs/FolderRun"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "runs"
+      ],
+      "title": "FolderRunsReply",
+      "type": "object"
+    },
     "FormBusyMessage": {
       "additionalProperties": false,
       "description": "Host to form: the tool is running (message).",
@@ -7543,6 +7600,13 @@
       "additionalProperties": false,
       "description": "",
       "properties": {
+        "mode": {
+          "description": "otg or dr, when the file's ;;MODE: line says how its tracks are plotted: the host does not ask.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "tracks": {
           "items": {
             "type": "string"

@@ -38,8 +38,8 @@ export interface ImportHost extends FlowHost {
   chooseCatalogue(purpose: "import" | "add", given?: string): Promise<string | { problem: string } | undefined>;
   /** What a Word or PDF document holds: narrative, or (fixes) positions of one platform. */
   previewDocument(file: PickedFile): Promise<NarrativePreview | undefined>;
-  /** The tracks a REP file would import, to ask how each is plotted. */
-  repTracks(file: PickedFile): Promise<string[]>;
+  /** The tracks a REP file would import, to ask how each is plotted, and how its ;;MODE: line says they are, if it does: then nothing is asked. */
+  repTracks(file: PickedFile): Promise<{ tracks: string[]; mode?: PlottingMode }>;
   /** The choice remembered for future imports (debrief-config's, VS Code's Settings), or "ask". */
   importMode(): Promise<TrackImportMode>;
   setImportMode(mode: TrackImportMode): Promise<void>;
@@ -118,6 +118,7 @@ export async function importPlot(host: ImportHost, given: ImportGiven = {}): Pro
   try {
     // How each track is plotted (CAP-01): a legacy plot says; a REP file's tracks are asked about.
     let options: ImportOptions = {};
+    let fileSays = false;
     if (given.modes) options = { modes: given.modes };
     else if (isDocument(file.name)) {
       // A document: narrative, which has no tracks to ask about; or ASW data, a track, which legacy Debrief asked a name for.
@@ -131,10 +132,14 @@ export async function importPlot(host: ImportHost, given: ImportGiven = {}): Pro
         }
       }
     } else if (!isLegacyPlot(file.name)) {
-      const tracks = await host.repTracks(file);
-      const asked = await chooseModes(tracks, await host.importMode(), (track, index, of) => askMode(host, track, index, of), (mode) => host.setImportMode(mode));
-      if (!asked) return stopped();
-      options = { modes: asked.modes, ...(asked.remembered && { remembered: host.rememberedNote }) };
+      const { tracks, mode } = await host.repTracks(file);
+      // The file says how its tracks are plotted (its ;;MODE: line): the importer reads it, and nothing is asked.
+      if (mode) fileSays = true;
+      else {
+        const asked = await chooseModes(tracks, await host.importMode(), (track, index, of) => askMode(host, track, index, of), (mode) => host.setImportMode(mode));
+        if (!asked) return stopped();
+        options = { modes: asked.modes, ...(asked.remembered && { remembered: host.rememberedNote }) };
+      }
     }
     let report: ImportReport;
     try {
@@ -150,7 +155,8 @@ export async function importPlot(host: ImportHost, given: ImportGiven = {}): Pro
     if (report.narrative_entries) parts.push(count(report.narrative_entries, "narrative entry", "narrative entries"));
     // A remembered choice is said, with how to change it (CAP-01).
     const remembered = options.remembered ? ` ${report.notes?.at(-1) ?? ""}` : "";
-    const summary = `Imported ${parts.join(", ")}.${remembered}`;
+    const said = fileSays ? ` ${report.notes?.find((n) => n.startsWith("The file's plotting line")) ?? ""}`.trimEnd() : "";
+    const summary = `Imported ${parts.join(", ")}.${remembered}${said}`;
     const done = { item: report.item, notes: report.notes ?? [], omitted: report.omitted };
     if (given.quiet) {
       void host.message("info", summary);

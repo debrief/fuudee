@@ -17,7 +17,12 @@ tested against their cases. A fix line is:
   hemisphere may be run together with the longitude degrees ("N021").
 - Course is true degrees, speed knots, depth metres or NaN.
 
-Lines starting with ';;' are comments and carry no data. Narrative lines
+Lines starting with ';;' are comments and carry no data, except a title line,
+';;TITLE: <text>', which names the plot made from the file (the first one
+wins), and a plotting line, ';;MODE: DR' or ';;MODE: OTG', which says how
+every track in the file is plotted (CAP-01) when it comes before the first
+position. Legacy Debrief reads both as comments, so a file carrying them still
+opens there. Narrative lines
 (;NARRATIVE:, ;NARRATIVE2:) and sensor lines (;SENSOR:, ;SENSOR2:, ;SENSOR3:,
 parse_sensor; a .dsf file from the acoustic replay application is these alone)
 are read. Other lines starting with ';' are other record types (annotations,
@@ -132,6 +137,12 @@ class RepFile:
     errors: list[tuple[int, str]] = field(default_factory=list)
     # Comment lines (';;'), which hold no data.
     comments: int = 0
+    # The text of each ';;TITLE:' line, in file order; the first names the plot.
+    titles: list[str] = field(default_factory=list)
+    # How every track is plotted, 'otg' or 'dr', from a ';;MODE:' line before the first fix.
+    mode: str | None = None
+    # ';;MODE:' lines not used, each with why, for the import's notes.
+    mode_problems: list[str] = field(default_factory=list)
 
 
 def colour_for(symbology: str) -> str:
@@ -508,6 +519,48 @@ def parse_sensor(line: str, number: int = 0) -> RepSensorCut:
 
 
 _RECORD_TYPE = re.compile(r";\S*")
+_TITLE = re.compile(r";;\s*TITLE:(.*)", re.IGNORECASE)
+_MODE = re.compile(r";;\s*MODE:(.*)", re.IGNORECASE)
+REP_MODES = ("otg", "dr")
+
+
+def title_line(line: str) -> str | None:
+    """The text of a ';;TITLE:' line, trimmed; None for any other line or an empty title."""
+    match = _TITLE.fullmatch(line.strip())
+    if match is None:
+        return None
+    return match.group(1).strip() or None
+
+
+def mode_line(line: str) -> str | None:
+    """The text of a ';;MODE:' line, trimmed and in lower case (otg or dr if it is
+    right); None for any other line."""
+    match = _MODE.fullmatch(line.strip())
+    return None if match is None else match.group(1).strip().lower()
+
+
+def rep_title(text: str) -> str | None:
+    """The plot title a REP file gives itself: its first ';;TITLE:' line, if it has one."""
+    for raw in text.splitlines():
+        if (title := title_line(raw)) is not None:
+            return title
+    return None
+
+
+def _read_mode(result: RepFile, mode: str, number: int) -> None:
+    """A ';;MODE:' line: used if it is the first, says otg or dr, and comes before any fix."""
+    if mode not in REP_MODES:
+        result.mode_problems.append(
+            f"Line {number}'s plotting line says {mode!r}, not OTG or DR, so it was not used."
+        )
+    elif result.fixes:
+        result.mode_problems.append(
+            f"Line {number}'s plotting line comes after the first position, so it was not used."
+        )
+    elif result.mode is not None:
+        result.mode_problems.append(f"Line {number} is a second plotting line, so it was not used.")
+    else:
+        result.mode = mode
 
 
 def parse_rep(text: str) -> RepFile:
@@ -519,7 +572,12 @@ def parse_rep(text: str) -> RepFile:
         if not line:
             continue
         if line.startswith(";;"):
-            result.comments += 1
+            if (title := title_line(line)) is not None:
+                result.titles.append(title)
+            elif (mode := mode_line(line)) is not None:
+                _read_mode(result, mode, number)
+            else:
+                result.comments += 1
             continue
         if line.startswith(";"):
             record = _RECORD_TYPE.match(line).group(0)
