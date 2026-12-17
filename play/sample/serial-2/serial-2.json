@@ -39,9 +39,9 @@
     "start_datetime": "2023-06-15T12:00:00.000Z",
     "end_datetime": "2023-06-15T17:00:00.000Z",
     "title": "Serial 2",
-    "debrief:schema_version": "0.0.24",
+    "debrief:schema_version": "0.0.25",
     "created": "2026-10-11T00:00:00.000Z",
-    "debrief:revision": "sha256:7e4349e6680307921cc394f8583681d6a5cb0dfb1297c923a9d162d61affc2b2",
+    "debrief:revision": "sha256:d7f18d418062bed55303501f5166fe2f0c62cc4ad95e40a20561854940a7417e",
     "debrief:coverage": [
       {
         "track": "track-blue-one",
@@ -177,9 +177,9 @@
       }
     ],
     "debrief:imported": false,
-    "debrief:origin": "sha256:9ccd5882d6f04e95b4e978b15cc78ca9aeb3b573e82afbafff297303454704f9",
+    "debrief:origin": "sha256:60646035518a587c9d0836d74f79ad1f0775c3c9b52a64784c7d80fc2a0b5707",
     "debrief:revisions": [
-      "FS1MKSK80C3S4763"
+      "TZRRTGC0CAZDAMR3"
     ],
     "datetime": null
   },
