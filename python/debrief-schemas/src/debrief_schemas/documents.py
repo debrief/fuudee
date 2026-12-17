@@ -1098,6 +1098,7 @@ def _stac_item_problems(item: g.StacItem, raw: dict[str, Any]) -> list[str]:
         if tag.casefold() in tags:
             problems.append(f"debrief:tags: {tag!r} is given twice, ignoring case (BRW-19)")
         tags.add(tag.casefold())
+    problems += _variables_problems("debrief:variables", props.debrief_variables)
     kinds = {str(a.debrief_asset_kind) for a in item.assets.values()}
     if str(props.debrief_item_kind) == "result":
         if not props.debrief_parents:
@@ -1110,6 +1111,19 @@ def _stac_item_problems(item: g.StacItem, raw: dict[str, Any]) -> list[str]:
             problems.append("a result item has no plot asset: it is not a plot")
     elif props.debrief_parents:
         problems.append("only a result item has debrief:parents")
+    return problems
+
+
+def _variables_problems(where: str, variables: list[g.RunVariable] | None) -> list[str]:
+    """A run's variables (CAP-39): each a number or text, not both; no name twice."""
+    problems = []
+    names: set[str] = set()
+    for variable in variables or []:
+        if (variable.number is None) == (variable.text is None):
+            problems.append(f"{where}: {variable.name!r} needs a number or text, not both")
+        if variable.name.casefold() in names:
+            problems.append(f"{where}: {variable.name!r} is given twice, ignoring case (CAP-39)")
+        names.add(variable.name.casefold())
     return problems
 
 
@@ -1131,6 +1145,7 @@ def _saved_result_problems(saved: g.SavedResult, raw: dict[str, Any]) -> list[st
             )
     seen: set[tuple[str, str]] = set()
     for run in saved.result.plots:
+        problems += _variables_problems(f"plot {run.store}/{run.item}", run.variables)
         if (run.store, run.item) in seen:
             problems.append(f"plot {run.store}/{run.item} is listed twice")
         seen.add((run.store, run.item))

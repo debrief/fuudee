@@ -19,7 +19,7 @@ function plotFile(agent: string, at: string, colour = "#00a000"): string {
   const record = { id: `edit-${at}`, kind: "edit", started_at: at, ended_at: at, agent: { kind: "person", name: agent }, notes: ["Colour of RED ONE set to green"] };
   return JSON.stringify({
     type: "FeatureCollection",
-    schema_version: "0.0.26",
+    schema_version: "0.0.27",
     features: [
       { type: "Feature", id: "track-red-one", properties: { kind: "track", name: "RED ONE", colour }, geometry: { type: "LineString", coordinates: [[-75.5, 37.1], [-75.4, 37.2]] } },
       { type: "Feature", id: "plot", properties: { kind: "plot", title: "Serial 1", view: { context_tracks: "faint" } }, geometry: null },

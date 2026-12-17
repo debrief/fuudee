@@ -1,6 +1,6 @@
 {
   "type": "FeatureCollection",
-  "schema_version": "0.0.26",
+  "schema_version": "0.0.27",
   "features": [
     {
       "type": "Feature",
@@ -100,7 +100,7 @@
   ],
   "history": {
     "current": 4,
-    "head_hash": "sha256:f81d2a6cbd1b1126e3d6ace7a01022e21c714907a5185d3c01f26a3bb646d0d4",
+    "head_hash": "sha256:2b34c6b55dde890e8c4bc84b1c38377ac84d67c7eb78ed9e17f8ed9c290895cd",
     "steps": [
       {
         "seq": 1,
@@ -160,8 +160,8 @@
             }
           }
         ],
-        "result_hash": "sha256:bc4b98344b879e7f1ed6aac23cef85bf63af0939053f6589ae7ea5b0b50b0ae8",
-        "step_hash": "sha256:ee458e1bb60d2e5a5ad9e4e8dea3c733cf318833fd871aa7834e1de7f3a60520"
+        "result_hash": "sha256:6a5bde3fe2aa9a1846de4c0ff2a910ce8348c180477206d6a6b8215e3064c6cf",
+        "step_hash": "sha256:1c3b0e1f95a3e84a6f6924401fbf8284f0fef4c703d1fe9ed69b0b02251bb18e"
       },
       {
         "seq": 2,
@@ -195,8 +195,8 @@
             "geometry": null
           }
         ],
-        "result_hash": "sha256:0913455c12c7d09878de046f1883413828ae76162152c9c637848afe143248b8",
-        "step_hash": "sha256:868da30fa355b4f7600a28d18aa61ff27830d8e4b0b1dbeafceadc0d0dc5b027"
+        "result_hash": "sha256:408d4b50ef413a10155a901903ad1295df312cc5efa38a12e4bfe2613ff4c5af",
+        "step_hash": "sha256:7014a0ceb1bab43aac4e88905923380ac659552436be03560ab82c4144273ce7"
       },
       {
         "seq": 3,
@@ -230,8 +230,8 @@
             "geometry": null
           }
         ],
-        "result_hash": "sha256:641600daa0976f3fd7cf419f63c1af03c86cd6320790c8c8f9286fa7f52ab8f5",
-        "step_hash": "sha256:e3185fc5126ed0c967f5b9c2e247b355c26172d3b6970c7c78f75cf767185db7"
+        "result_hash": "sha256:ca4abdbd742b9f879b049e1590f18aaf77c8bb2f5eb990e01bc7e27fc60a963e",
+        "step_hash": "sha256:57c7a924fac5fc9ea824891759b4d07318995e7f3d69964d8939e6fc4cf1613b"
       },
       {
         "seq": 4,
@@ -282,8 +282,8 @@
             }
           }
         ],
-        "result_hash": "sha256:de73c5a27ba9910834f886e6a428ba0dc178bad502b17abdb22bc121b220d99c",
-        "step_hash": "sha256:0f8babf6932d8842d6cb67b3d3758ba5cddd305f9b12f7666696346f26863ea4"
+        "result_hash": "sha256:3c0bede32758d844c6ce0e84931609b0c19ad2caaa6f0c0ee0526061982271be",
+        "step_hash": "sha256:1aeed7e6927b6e7fee1b79ccc68de51b03bb6e3953420f9655872131083fb677"
       },
       {
         "seq": 5,
@@ -307,8 +307,8 @@
         "deleted_ids": [
           "note-1"
         ],
-        "result_hash": "sha256:d437e0774d9cb3398a57db00603b0a77eb4b7315dd02d8116b0e4850dc441ca1",
-        "step_hash": "sha256:f81d2a6cbd1b1126e3d6ace7a01022e21c714907a5185d3c01f26a3bb646d0d4"
+        "result_hash": "sha256:d16c1ca67775868c7a4e4923731eb13ce15a3f392e9a80ba9445a82d05ef68ff",
+        "step_hash": "sha256:2b34c6b55dde890e8c4bc84b1c38377ac84d67c7eb78ed9e17f8ed9c290895cd"
       }
     ]
   }

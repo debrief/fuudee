@@ -7,7 +7,7 @@
   "properties": {
     "datetime": "2026-12-16T08:00:00.000Z",
     "title": "Track summary, 2 of 3 plots",
-    "debrief:schema_version": "0.0.26",
+    "debrief:schema_version": "0.0.27",
     "debrief:item_kind": "result",
     "debrief:tags": [
       "Trial K"

@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.0.26",
+  "schema_version": "0.0.27",
   "result": {
     "tool": "core.track_summary",
     "tool_title": "Track summary",
