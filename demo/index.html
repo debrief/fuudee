@@ -28,6 +28,7 @@
       <label for="plots" class="topbar-label">Plot</label>
       <select id="plots" aria-label="Plot" disabled><option>Loading…</option></select>
       <span id="plot-title" class="detail topbar-title"></span>
+      <button type="button" id="close-plot" title="Close the plot: the Plot browser takes the map's place, as Debrief's home page" disabled>Close plot</button>
     </div>
     <div class="topbar-actions">
       <button type="button" id="open-import" class="menu-button" aria-expanded="false" aria-controls="panel-import" title="Import a REP file, a legacy plot, a narrative or a Debrief plot file: read in your browser, never uploaded">Import…</button>
@@ -88,6 +89,7 @@
     <section class="panel" id="panel-browser">
       <h2><button type="button" class="fold" aria-expanded="true" aria-controls="body-browser"><span class="arrow" aria-hidden="true"></span>Plot browser</button></h2>
       <div class="panel-body" id="body-browser">
+        <div id="browser-home" class="detail" hidden>No plot is open, so the Plot browser is in the map's place, as Debrief's home page. Open a plot to bring it back here.</div>
         <div id="browser"></div>
       </div>
     </section>
