@@ -492,7 +492,8 @@ export type WebviewMessage =
   | BrowserStateChangedMessage
   | PlotOpenAskedMessage
   | TagsAskedMessage
-  | FavouriteAskedMessage;
+  | FavouriteAskedMessage
+  | SketchAskedMessage;
 /**
  * Every webview message's kind. Each has one class below, which says what the message is for and which members it carries.
  *
@@ -574,7 +575,8 @@ export type WebviewMessageKindEnum =
   | "browser_state_changed"
   | "plot_open_asked"
   | "tags_asked"
-  | "favourite_asked";
+  | "favourite_asked"
+  | "sketch_asked";
 
 export interface DebriefSchemaDefinitions {}
 /**
@@ -1045,6 +1047,18 @@ export interface SourceRef {
   href: string;
 }
 /**
+ * An area of the map, in WGS84 degrees: the area filter (BRW-13).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "BrowserArea".
+ */
+export interface BrowserArea {
+  east: number;
+  north: number;
+  south: number;
+  west: number;
+}
+/**
  * A catalogue as the browser lists it, or names it with why it cannot be read (BRW-04).
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -1132,12 +1146,24 @@ export interface TagsChanged {
  * via the `definition` "BrowserState".
  */
 export interface BrowserState {
+  /**
+   * Only plots whose outline meets this area: the map's view while Filter to map view is on (BRW-13).
+   */
+  area?: BrowserArea | null;
   descending?: boolean | null;
   favourites_only?: boolean | null;
   /**
    * The filter panel folded to its strip; open by default (BRW-16).
    */
   filters_folded?: boolean | null;
+  /**
+   * Filter to map view is on: panning and zooming set the area (BRW-13).
+   */
+  map_filter?: boolean | null;
+  /**
+   * The map folded away (a narrow pane).
+   */
+  map_folded?: boolean | null;
   period?: BrowserPeriod | null;
   /**
    * Only plots with any of these platforms (BRW-12).
@@ -4357,6 +4383,40 @@ export interface PlotReply {
   recovered: string[];
 }
 /**
+ * A simplified sketch of a plot's tracks, read from its plot file, drawn on the browser's map for the plot under the pointer or selected (BRW-07, BRW-30). A few hundred points a track at most.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "PlotSketch".
+ */
+export interface PlotSketch {
+  /**
+   * The plot's id.
+   */
+  item: string;
+  /**
+   * Why the plot file could not be read, for the analyst.
+   */
+  problem?: string | null;
+  /**
+   * The store's id in the analyst's configuration.
+   */
+  store: string;
+  tracks: SketchTrack[];
+}
+/**
+ * One track of a sketch.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "SketchTrack".
+ */
+export interface SketchTrack {
+  name: string;
+  /**
+   * Its positions, simplified: longitude then latitude, WGS84 degrees, in turn.
+   */
+  points: number[];
+}
+/**
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
  * via the `definition` "PreviewNarrativeParams".
  */
@@ -5371,7 +5431,7 @@ export interface ShowPlotMessage {
   viewport?: Viewport | null;
 }
 /**
- * Host to Plot browser: every plot of the analyst's catalogues as one set (browser), and the view the analyst left it in (browser_state), the first time; or, with message alone, what became of what the analyst asked (tags left out, and why), leaving what is shown (BRW-02, BRW-21).
+ * Host to Plot browser: every plot of the analyst's catalogues as one set (browser), and the view the analyst left it in (browser_state), the first time; or, with message alone, what became of what the analyst asked (tags left out, and why), leaving what is shown (BRW-02, BRW-21); or, with sketch alone, the tracks of the plot it asked for (BRW-07).
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
  * via the `definition` "ShowPlotsMessage".
@@ -5387,6 +5447,10 @@ export interface ShowPlotsMessage {
   browser_state?: BrowserState | null;
   kind: "show_plots";
   message?: string | null;
+  /**
+   * A plot's tracks, simplified, for the Plot browser's map (BRW-07).
+   */
+  sketch?: PlotSketch | null;
 }
 /**
  * Host to results: show a tool's result (tool, result_title, result).
@@ -5897,6 +5961,19 @@ export interface ToteRow {
    */
   track: string;
   values?: MeasureValue[] | null;
+}
+/**
+ * Plot browser to host: sketch this plot's tracks (plot_in_store), read from its plot file, for the map (BRW-07). The host answers with show_plots carrying sketch; the browser keeps it (BRW-30).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "SketchAskedMessage".
+ */
+export interface SketchAskedMessage {
+  kind: "sketch_asked";
+  /**
+   * One plot, by its store and item.
+   */
+  plot_in_store: PlotInStore;
 }
 /**
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema

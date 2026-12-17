@@ -8,7 +8,7 @@
  * plot file (BRW-15).
  */
 import { DEFAULT_SETTINGS, formatTime } from "@debrief/kernel";
-import type { BrowserCatalogue, BrowserPlot, BrowserSortEnum, BrowserState, BrowserView, PlotInStore } from "@debrief/schemas";
+import type { BrowserArea, BrowserCatalogue, BrowserPlot, BrowserSortEnum, BrowserState, BrowserView, PlotInStore, PlotSketch, SketchTrack } from "@debrief/schemas";
 import { count, describePeriod } from "../src/format.js";
 
 /** A plot's key, its store and item: unique across the catalogues shown. */
@@ -46,6 +46,7 @@ export function matches(plot: BrowserPlot, state: BrowserState): boolean {
     if (!(plot.platforms ?? []).some((p) => wanted.has(platformKey(p)))) return false;
   }
   if (state.favourites_only && !plot.favourite) return false;
+  if (state.area && !meets(plot.bbox ?? undefined, state.area)) return false;
   const filter = state.period;
   if (filter && (filter.start || filter.end)) {
     const period = periodOf(plot);
@@ -123,12 +124,13 @@ export function chips(state: BrowserState, catalogues: readonly BrowserCatalogue
   if (state.favourites_only) out.push({ key: "favourites", label: "Favourites only", without: { ...state, favourites_only: false } });
   const period = describeFilterPeriod(state.period);
   if (period) out.push({ key: "period", label: `Period: ${period}`, without: { ...state, period: undefined } });
+  if (state.area) out.push({ key: "area", label: "In map view", without: { ...state, area: undefined, map_filter: undefined } });
   return out;
 }
 
 /** The state with every filter cleared, keeping the sort and layout (Clear filters). */
 export function cleared(state: BrowserState): BrowserState {
-  return { sort: state.sort, descending: state.descending, filters_folded: state.filters_folded };
+  return { sort: state.sort, descending: state.descending, filters_folded: state.filters_folded, map_folded: state.map_folded };
 }
 
 /** How many of the plots are shown: "42 of 310 plots", or "310 plots" when all are. */
@@ -234,4 +236,72 @@ export function describePlotPeriod(plot: BrowserPlot): string {
 export function describeTagsChanged(plot: BrowserPlot): string | undefined {
   const changed = plot.tags_changed;
   return changed ? `Tags last changed by ${changed.by}, ${describePeriod(changed.at)}` : undefined;
+}
+
+// --- The map (BRW-07, BRW-13) -------------------------------------------------------------
+
+/** Longitude spans of a box, as one or two ranges where it crosses the antimeridian (west > east). */
+function spans(west: number, east: number): [number, number][] {
+  return west <= east ? [[west, east]] : [[west, 180], [-180, east]];
+}
+
+/**
+ * Whether a plot's outline meets the area (the map's view while Filter to map view is on, BRW-13).
+ * A plot with no outline is not in any area: it is listed only while the area filter is off.
+ */
+export function meets(bbox: readonly number[] | undefined, area: BrowserArea): boolean {
+  if (!bbox || bbox.length < 4) return false;
+  const [west, south, east, north] = bbox.length >= 6 ? [bbox[0], bbox[1], bbox[3], bbox[4]] : bbox;
+  if (north < area.south || south > area.north) return false;
+  // A view wider than the world meets every longitude.
+  if (area.east - area.west >= 360) return true;
+  const wrap = (x: number) => ((((x + 180) % 360) + 360) % 360) - 180;
+  const view = spans(wrap(area.west), wrap(area.east));
+  return spans(west, east).some(([a, b]) => view.some(([c, d]) => a <= d && b >= c));
+}
+
+/** How many of the plots shown have no outline to draw, in words, or nothing when all have (BRW-07). */
+export function describeUnmapped(plots: readonly BrowserPlot[]): string | undefined {
+  const missing = plots.filter((p) => !p.bbox || p.bbox.length < 4).length;
+  return missing ? `${count(missing, "plot")} with no area ${missing === 1 ? "is" : "are"} not drawn.` : undefined;
+}
+
+/** The most tracks a sketch draws, and the most points each keeps (BRW-30). */
+export const SKETCH_TRACKS = 300;
+export const SKETCH_POINTS = 200;
+
+interface SketchFeature {
+  geometry?: { type: string; coordinates?: unknown } | null;
+  properties?: { kind?: string; name?: string | null } | null;
+}
+
+/** Positions kept evenly, the first and last always, at most `most` of them. */
+function thinned(points: readonly (readonly number[])[], most: number): number[] {
+  const out: number[] = [];
+  if (!points.length) return out;
+  const step = Math.max(1, (points.length - 1) / Math.max(1, most - 1));
+  for (let at = 0; at < points.length - 1; at += step) {
+    const p = points[Math.round(at)];
+    out.push(p[0], p[1]);
+  }
+  const last = points[points.length - 1];
+  out.push(last[0], last[1]);
+  return out;
+}
+
+/**
+ * A plot's tracks, simplified for the browser's map (BRW-07, BRW-30): each track's positions thinned
+ * to SKETCH_POINTS at most, and SKETCH_TRACKS tracks at most. Read from the plot file by either host.
+ */
+export function sketchOf(plot: PlotInStore, features: readonly SketchFeature[]): PlotSketch {
+  const tracks: SketchTrack[] = [];
+  for (const feature of features) {
+    if (tracks.length >= SKETCH_TRACKS) break;
+    if (feature.properties?.kind !== "track" || !feature.geometry) continue;
+    const { type, coordinates } = feature.geometry;
+    const lines = (type === "LineString" || type === "MultiPoint" ? [coordinates] : type === "MultiLineString" ? (coordinates as unknown[]) : []) as (readonly number[])[][];
+    const points = lines.flat().filter((p) => Array.isArray(p) && p.length >= 2);
+    if (points.length) tracks.push({ name: feature.properties.name ?? "Track", points: thinned(points, SKETCH_POINTS) });
+  }
+  return { store: plot.store, item: plot.item, tracks };
 }

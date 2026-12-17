@@ -59,6 +59,8 @@ cpSync("webview/tote.css", path.join(out, "tote.css"));
 cpSync("webview/timeline.css", path.join(out, "timeline.css"));
 cpSync("webview/coverage.css", path.join(out, "coverage.css"));
 cpSync("webview/browser.css", path.join(out, "browser.css"));
+// Leaflet's own styles, for the Plot browser's map on the page itself (the plot map has them in its frame).
+cpSync("node_modules/leaflet/dist/leaflet.css", path.join(out, "leaflet.css"));
 cpSync("webview/tma.css", path.join(out, "tma.css"));
 cpSync("media/land.geojson", path.join(out, "land.geojson"));
 // The walkthroughs' pictures, the same as VS Code's Get Started page shows (CAP-25).

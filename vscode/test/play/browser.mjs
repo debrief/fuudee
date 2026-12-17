@@ -1,7 +1,8 @@
 // The Plot browser in the playground (docs/plot-browser-srd.md), played as a reader would: every
 // plot of the catalogue listed with its period, a plot found by searching, tagged from its details
 // (the tag offered again as a suggestion, and kept only while the tab is open, BRW-32), made a
-// favourite by its star, then opened from the browser (BRW-09).
+// favourite by its star, then opened from the browser (BRW-09); its map outlines the plots,
+// sketches the tracks of the one under the pointer and, switched on, filters to its view.
 import assert from "node:assert/strict";
 import { showPanel } from "./dock.mjs";
 
@@ -53,6 +54,19 @@ export async function playBrowser(page, shot) {
   await page.waitForFunction(() => document.querySelector("#plots")?.value === "serial-2", undefined, { timeout: 60000 });
   await row("Serial 2").locator(".brw-open-mark").waitFor();
   await shot("browser-02-opened");
+
+  // The map (BRW-07, BRW-13): an outline a plot, and the tracks of the plot under the pointer,
+  // read by Python from its plot file.
+  assert.ok((await browser.locator(".brw-map path.brw-outline").count()) >= 4, "the serials outlined");
+  await row("Serial 3").hover();
+  await browser.locator(".brw-map path.brw-sketch").first().waitFor({ timeout: 30000 });
+  // Filter to map view: the view becomes the area filter, said by a chip that turns it off.
+  await browser.locator(".brw-map-filter").check();
+  await browser.locator('.brw-chip[data-chip="area"]').waitFor();
+  assert.ok(await browser.locator(".brw-map-box.brw-map-filtering").count());
+  await shot("browser-03-map");
+  await browser.locator('.brw-chip[data-chip="area"]').click();
+  assert.equal(await browser.locator(".brw-map-filter").isChecked(), false);
 }
 
-export const plays = [{ name: "browser", start: "arranged", cost: 25, play: ({ page, shot }) => playBrowser(page, shot) }];
+export const plays = [{ name: "browser", start: "arranged", cost: 30, play: ({ page, shot }) => playBrowser(page, shot) }];

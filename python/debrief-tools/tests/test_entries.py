@@ -120,3 +120,14 @@ def test_the_playground_tags_plots_as_the_service_does(plot, monkeypatch):
     assert json.loads(play.set_tags(json.dumps(again)))["changed"] == []
     long_tag = {"plots": [{"store": "play", "item": item}], "add": ["x" * 41], "remove": []}
     assert "error" in json.loads(play.set_tags(json.dumps(long_tag)))
+
+
+def test_the_playground_reads_a_plots_features_for_the_browsers_sketch(plot, monkeypatch):
+    """BRW-07: the tracks' positions from the plot file; a plot not there says why."""
+    play = _play()
+    catalogue, item = plot
+    monkeypatch.setattr(play, "catalogue", catalogue)
+    features = json.loads(play.plot_features(item))["features"]
+    tracks = [f for f in features if f["properties"].get("kind") == "track"]
+    assert tracks and all(f["geometry"]["coordinates"] for f in tracks)
+    assert "error" in json.loads(play.plot_features("gone"))

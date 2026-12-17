@@ -66,6 +66,14 @@
     },
     "sort": "period",
     "descending": true,
-    "filters_folded": false
+    "filters_folded": false,
+    "area": {
+      "west": -6.5,
+      "south": 49.8,
+      "east": -3.0,
+      "north": 51.2
+    },
+    "map_filter": true,
+    "map_folded": false
   }
 }

@@ -1221,6 +1221,7 @@ class WebviewMessageKindEnum(str, Enum):
     plot_open_asked = "plot_open_asked"
     tags_asked = "tags_asked"
     favourite_asked = "favourite_asked"
+    sketch_asked = "sketch_asked"
 
 
 class StepStateEnum(str, Enum):
@@ -1562,6 +1563,7 @@ class ParameterValue(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -1820,6 +1822,7 @@ class ToolRef(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -1879,6 +1882,7 @@ class AgentRef(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -2131,6 +2135,7 @@ class TrackProperties(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -2308,6 +2313,7 @@ class TmaRequest(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -2445,6 +2451,7 @@ class SourceTrackRef(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -2909,6 +2916,7 @@ class AnnotationProperties(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -3088,6 +3096,7 @@ class AnnotationSpec(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -3508,6 +3517,7 @@ class SensorProperties(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -3925,6 +3935,7 @@ class SensorObservationsProperties(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -4031,6 +4042,7 @@ class InnerSchemaRef(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -4084,6 +4096,7 @@ class PayloadColumn(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -4432,6 +4445,7 @@ class NamedSet(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -4853,6 +4867,7 @@ class TrackCoverage(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -5221,6 +5236,7 @@ class ToolDeclaration(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -5319,6 +5335,7 @@ class ParameterDeclaration(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -5494,6 +5511,7 @@ class ResultColumn(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -5810,6 +5828,7 @@ class ToteRow(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -5985,6 +6004,7 @@ class ToteTrack(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -6051,6 +6071,7 @@ class NarrativeImportAnswers(ConfiguredBaseModel):
     within_period: Optional[bool] = Field(default=None, description="""Only the entries within the plot's tracks' period.""", json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers', 'NewDataMark', 'NarrativeChoices']} })
     tracks: Optional[list[PlatformTrack]] = Field(default=None, description="""The track the analyst said each platform is, by the track's name.""", json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers',
                        'CoverageItem',
+                       'PlotSketch',
                        'NarrativeChoices',
                        'ImportReply',
                        'RepTracksReply',
@@ -6414,6 +6435,7 @@ class CoveragePlatform(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -6540,6 +6562,7 @@ class CoverageSource(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -6761,6 +6784,7 @@ class CoverageItem(ConfiguredBaseModel):
                        'OpenRevisionReply']} })
     tracks: Optional[list[TrackCoverage]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers',
                        'CoverageItem',
+                       'PlotSketch',
                        'NarrativeChoices',
                        'ImportReply',
                        'RepTracksReply',
@@ -7495,6 +7519,7 @@ class TmaSensorRow(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -7967,6 +7992,7 @@ class TmaSolutionRow(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -8131,6 +8157,7 @@ class TmaOwnship(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -8405,7 +8432,10 @@ class BrowserCatalogue(ConfiguredBaseModel):
                        'BrowserCatalogue',
                        'StoreListed',
                        'OpenParams']} })
-    problem: Optional[str] = Field(default=None, description="""Why it cannot be read, for the analyst.""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserCatalogue', 'ImageSources', 'HostAnswerParams']} })
+    problem: Optional[str] = Field(default=None, description="""Why it cannot be read, for the analyst.""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserCatalogue',
+                       'PlotSketch',
+                       'ImageSources',
+                       'HostAnswerParams']} })
 
 
 class BrowserPlot(PlotInStore):
@@ -8557,6 +8587,121 @@ class BrowserView(ConfiguredBaseModel):
     starting: Optional[bool] = Field(default=None, description="""The catalogues are still being read.""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView']} })
 
 
+class PlotSketch(PlotInStore):
+    """
+    A simplified sketch of a plot's tracks, read from its plot file, drawn on the browser's map for the plot under the pointer or selected (BRW-07, BRW-30). A few hundred points a track at most.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    tracks: list[SketchTrack] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers',
+                       'CoverageItem',
+                       'PlotSketch',
+                       'NarrativeChoices',
+                       'ImportReply',
+                       'RepTracksReply',
+                       'SensorPreview']} })
+    problem: Optional[str] = Field(default=None, description="""Why the plot file could not be read, for the analyst.""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserCatalogue',
+                       'PlotSketch',
+                       'ImageSources',
+                       'HostAnswerParams']} })
+    store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
+                       'PlotParams',
+                       'CreateCatalogueReply',
+                       'ImportParams',
+                       'AddPlotFileParams',
+                       'FolderRunsParams',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ToteParams',
+                       'ReviewFlagListed',
+                       'FigureIdParams',
+                       'ExportImageParams',
+                       'OpenRevisionParams',
+                       'HostRequest']} })
+    item: str = Field(default=..., description="""The plot's id.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
+                       'SourceTrackRef',
+                       'TrackSupply',
+                       'ItemRevision',
+                       'FavouritePlot',
+                       'CoverageReport',
+                       'CoverageSource',
+                       'CoverageItem',
+                       'ReviewFlag',
+                       'FigureSource',
+                       'LoggedExport',
+                       'PlotInStore',
+                       'PlotParams',
+                       'ImportReply',
+                       'AddPlotFileReply',
+                       'FolderRun',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ToteParams',
+                       'ItemAsked',
+                       'FigureIdParams',
+                       'ExportImageParams',
+                       'OpenRevisionParams',
+                       'HostRequest']} })
+
+
+class SketchTrack(ConfiguredBaseModel):
+    """
+    One track of a sketch.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    name: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ParameterValue',
+                       'ToolRef',
+                       'AgentRef',
+                       'TrackProperties',
+                       'TmaRequest',
+                       'SourceTrackRef',
+                       'AnnotationProperties',
+                       'AnnotationSpec',
+                       'SensorProperties',
+                       'SensorObservationsProperties',
+                       'InnerSchemaRef',
+                       'PayloadColumn',
+                       'NamedSet',
+                       'TrackCoverage',
+                       'ToolDeclaration',
+                       'ParameterDeclaration',
+                       'ResultColumn',
+                       'ToteRow',
+                       'ToteTrack',
+                       'CoveragePlatform',
+                       'CoverageSource',
+                       'TmaSensorRow',
+                       'TmaSolutionRow',
+                       'TmaOwnship',
+                       'SketchTrack',
+                       'EarlierRead',
+                       'PreviewCount',
+                       'PreviewSource',
+                       'NarrativePreview',
+                       'SensorInFile',
+                       'TrackListed',
+                       'SensorPreview',
+                       'NarrativeTally',
+                       'SensorRow',
+                       'MergeTracksParams']} })
+    points: list[float] = Field(default=..., description="""Its positions, simplified: longitude then latitude, WGS84 degrees, in turn.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SketchTrack']} })
+
+
+class BrowserArea(ConfiguredBaseModel):
+    """
+    An area of the map, in WGS84 degrees: the area filter (BRW-13).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    west: float = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserArea']} })
+    south: float = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserArea']} })
+    east: float = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserArea']} })
+    north: float = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserArea']} })
+
+
 class BrowserPeriod(ConfiguredBaseModel):
     """
     The period filter, either end open.
@@ -8647,6 +8792,9 @@ class BrowserState(ConfiguredBaseModel):
                        'SmoothTrackParams',
                        'MarkFixParams',
                        'SetSourcePreferenceParams']} })
+    area: Optional[BrowserArea] = Field(default=None, description="""Only plots whose outline meets this area: the map's view while Filter to map view is on (BRW-13).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
+    map_filter: Optional[bool] = Field(default=None, description="""Filter to map view is on: panning and zooming set the area (BRW-13).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
+    map_folded: Optional[bool] = Field(default=None, description="""The map folded away (a narrow pane).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
     sort: Optional[BrowserSortEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
     descending: Optional[bool] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
     filters_folded: Optional[bool] = Field(default=None, description="""The filter panel folded to its strip; open by default (BRW-16).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
@@ -11809,7 +11957,7 @@ class TmaMadeMessage(WebviewMessageBase):
 
 class ShowPlotsMessage(WebviewMessageBase):
     """
-    Host to Plot browser: every plot of the analyst's catalogues as one set (browser), and the view the analyst left it in (browser_state), the first time; or, with message alone, what became of what the analyst asked (tags left out, and why), leaving what is shown (BRW-02, BRW-21).
+    Host to Plot browser: every plot of the analyst's catalogues as one set (browser), and the view the analyst left it in (browser_state), the first time; or, with message alone, what became of what the analyst asked (tags left out, and why), leaving what is shown (BRW-02, BRW-21); or, with sketch alone, the tracks of the plot it asked for (BRW-07).
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief',
          'slot_usage': {'kind': {'equals_string': 'show_plots', 'name': 'kind'}}})
@@ -11826,6 +11974,7 @@ class ShowPlotsMessage(WebviewMessageBase):
                        'TmaMadeMessage',
                        'ShowPlotsMessage',
                        'TakeNewDataReply']} })
+    sketch: Optional[PlotSketch] = Field(default=None, description="""A plot's tracks, simplified, for the Plot browser's map (BRW-07).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ShowPlotsMessage']} })
     kind: Literal["show_plots"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'AgentRef',
                        'TrackProperties',
@@ -11880,7 +12029,9 @@ class PlotOpenAskedMessage(WebviewMessageBase):
          'slot_usage': {'kind': {'equals_string': 'plot_open_asked', 'name': 'kind'},
                         'plot_in_store': {'name': 'plot_in_store', 'required': True}}})
 
-    plot_in_store: PlotInStore = Field(default=..., description="""One plot, by its store and item.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotOpenAskedMessage', 'FavouriteAskedMessage']} })
+    plot_in_store: PlotInStore = Field(default=..., description="""One plot, by its store and item.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotOpenAskedMessage',
+                       'FavouriteAskedMessage',
+                       'SketchAskedMessage']} })
     kind: Literal["plot_open_asked"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'AgentRef',
                        'TrackProperties',
@@ -11937,7 +12088,9 @@ class FavouriteAskedMessage(WebviewMessageBase):
                         'kind': {'equals_string': 'favourite_asked', 'name': 'kind'},
                         'plot_in_store': {'name': 'plot_in_store', 'required': True}}})
 
-    plot_in_store: PlotInStore = Field(default=..., description="""One plot, by its store and item.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotOpenAskedMessage', 'FavouriteAskedMessage']} })
+    plot_in_store: PlotInStore = Field(default=..., description="""One plot, by its store and item.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotOpenAskedMessage',
+                       'FavouriteAskedMessage',
+                       'SketchAskedMessage']} })
     favourite: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'FavouriteAskedMessage']} })
     kind: Literal["favourite_asked"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'AgentRef',
@@ -11955,6 +12108,35 @@ class FavouriteAskedMessage(WebviewMessageBase):
                        'ListedStep',
                        'HostRequest'],
          'equals_string': 'favourite_asked'} })
+
+
+class SketchAskedMessage(WebviewMessageBase):
+    """
+    Plot browser to host: sketch this plot's tracks (plot_in_store), read from its plot file, for the map (BRW-07). The host answers with show_plots carrying sketch; the browser keeps it (BRW-30).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief',
+         'slot_usage': {'kind': {'equals_string': 'sketch_asked', 'name': 'kind'},
+                        'plot_in_store': {'name': 'plot_in_store', 'required': True}}})
+
+    plot_in_store: PlotInStore = Field(default=..., description="""One plot, by its store and item.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotOpenAskedMessage',
+                       'FavouriteAskedMessage',
+                       'SketchAskedMessage']} })
+    kind: Literal["sketch_asked"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'AgentRef',
+                       'TrackProperties',
+                       'AnnotationProperties',
+                       'NarrativeProperties',
+                       'SensorProperties',
+                       'SensorCutProperties',
+                       'SensorObservationsProperties',
+                       'PlotProperties',
+                       'ParameterDeclaration',
+                       'KnownStore',
+                       'TimelineEntry',
+                       'WebviewMessageBase',
+                       'ListedStep',
+                       'HostRequest'],
+         'equals_string': 'sketch_asked'} })
 
 
 class PlotHistory(ConfiguredBaseModel):
@@ -12796,6 +12978,7 @@ class NarrativeChoices(ConfiguredBaseModel):
     within_period: Optional[bool] = Field(default=None, description="""Only entries within the plot's tracks' period.""", json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers', 'NewDataMark', 'NarrativeChoices']} })
     tracks: Optional[NameMap] = Field(default=None, description="""A platform's track: its id, or null for none.""", json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers',
                        'CoverageItem',
+                       'PlotSketch',
                        'NarrativeChoices',
                        'ImportReply',
                        'RepTracksReply',
@@ -12864,6 +13047,7 @@ class ImportParams(NarrativeChoices):
     within_period: Optional[bool] = Field(default=None, description="""Only entries within the plot's tracks' period.""", json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers', 'NewDataMark', 'NarrativeChoices']} })
     tracks: Optional[NameMap] = Field(default=None, description="""A platform's track: its id, or null for none.""", json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers',
                        'CoverageItem',
+                       'PlotSketch',
                        'NarrativeChoices',
                        'ImportReply',
                        'RepTracksReply',
@@ -12901,6 +13085,7 @@ class ImportReply(ConfiguredBaseModel):
                        'HostRequest']} })
     tracks: list[str] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers',
                        'CoverageItem',
+                       'PlotSketch',
                        'NarrativeChoices',
                        'ImportReply',
                        'RepTracksReply',
@@ -13045,6 +13230,7 @@ class RepTracksReply(ConfiguredBaseModel):
 
     tracks: list[str] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers',
                        'CoverageItem',
+                       'PlotSketch',
                        'NarrativeChoices',
                        'ImportReply',
                        'RepTracksReply',
@@ -13230,6 +13416,7 @@ class EarlierRead(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -13282,6 +13469,7 @@ class PreviewCount(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -13322,6 +13510,7 @@ class PreviewSource(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -13369,6 +13558,7 @@ class NarrativePreview(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -13623,6 +13813,7 @@ class SensorInFile(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -13764,6 +13955,7 @@ class TrackListed(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -13806,6 +13998,7 @@ class SensorPreview(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -13833,6 +14026,7 @@ class SensorPreview(ConfiguredBaseModel):
                        'SensorPreview']} })
     tracks: list[TrackListed] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers',
                        'CoverageItem',
+                       'PlotSketch',
                        'NarrativeChoices',
                        'ImportReply',
                        'RepTracksReply',
@@ -15252,6 +15446,7 @@ class ImportNarrativeParams(NarrativeChoices, PlotChangeParams):
     within_period: Optional[bool] = Field(default=None, description="""Only entries within the plot's tracks' period.""", json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers', 'NewDataMark', 'NarrativeChoices']} })
     tracks: Optional[NameMap] = Field(default=None, description="""A platform's track: its id, or null for none.""", json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers',
                        'CoverageItem',
+                       'PlotSketch',
                        'NarrativeChoices',
                        'ImportReply',
                        'RepTracksReply',
@@ -15659,6 +15854,7 @@ class NarrativeTally(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -15967,6 +16163,7 @@ class SensorRow(ConfiguredBaseModel):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -16601,6 +16798,7 @@ class TmaCreateParams(PlotChangeParams, TmaRequest):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -16780,6 +16978,7 @@ class TmaSuggestParams(PlotParams, TmaRequest):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -17430,6 +17629,7 @@ class MergeTracksParams(PlotChangeParams):
                        'TmaSensorRow',
                        'TmaSolutionRow',
                        'TmaOwnship',
+                       'SketchTrack',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -19565,7 +19765,10 @@ class ImageSources(ConfiguredBaseModel):
 
     images: list[TracedImage] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ImageSources']} })
     skipped: Optional[list[SkippedPicture]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ImageSources']} })
-    problem: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserCatalogue', 'ImageSources', 'HostAnswerParams']} })
+    problem: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserCatalogue',
+                       'PlotSketch',
+                       'ImageSources',
+                       'HostAnswerParams']} })
 
 
 class OpenRevisionParams(ConfiguredBaseModel):
@@ -19928,7 +20131,10 @@ class HostAnswerParams(ConfiguredBaseModel):
                        'HostRequest',
                        'HostAnswerParams']} })
     result: Optional[ExportedImage] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ShowResultsMessage', 'HostAnswerParams']} })
-    problem: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserCatalogue', 'ImageSources', 'HostAnswerParams']} })
+    problem: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserCatalogue',
+                       'PlotSketch',
+                       'ImageSources',
+                       'HostAnswerParams']} })
 
 
 # Model rebuild
@@ -20041,6 +20247,9 @@ PlotInStore.model_rebuild()
 BrowserCatalogue.model_rebuild()
 BrowserPlot.model_rebuild()
 BrowserView.model_rebuild()
+PlotSketch.model_rebuild()
+SketchTrack.model_rebuild()
+BrowserArea.model_rebuild()
 BrowserPeriod.model_rebuild()
 BrowserState.model_rebuild()
 TimelineEntry.model_rebuild()
@@ -20120,6 +20329,7 @@ BrowserStateChangedMessage.model_rebuild()
 PlotOpenAskedMessage.model_rebuild()
 TagsAskedMessage.model_rebuild()
 FavouriteAskedMessage.model_rebuild()
+SketchAskedMessage.model_rebuild()
 PlotHistory.model_rebuild()
 HistoryStep.model_rebuild()
 Delta.model_rebuild()
@@ -20348,6 +20558,7 @@ class WebviewMessage(
                 PlotOpenAskedMessage,
                 TagsAskedMessage,
                 FavouriteAskedMessage,
+                SketchAskedMessage,
             ],
             Field(discriminator="kind"),
         ]

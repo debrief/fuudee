@@ -16,6 +16,10 @@
  *   period beneath, platforms, its first tag and "+N", and the timeline column (BRW-08), a bar on
  *   one time axis for the plots shown, whose heading's days set the period filter. Each heading
  *   sorts; again, the other way. The open plot is marked with an icon and the word Open (BRW-09).
+ * - **Map** (BRW-05, BRW-07, BRW-13; browsermap.ts): the outlines of the plots the list shows, the
+ *   one under the pointer or selected also as a sketch of its tracks, asked of the host and kept
+ *   (BRW-30). Filter to map view makes its view the area filter, edging it in the accent colour.
+ *   Beside the list when wide, the details beneath it; below the list when narrow, folding away.
  * - **Details** (BRW-40, BRW-41): the plot under the pointer, or else the one selected, whole: title,
  *   catalogue, period, platforms and tags, each tag with a remove button, + Add tag (Enter adds,
  *   Escape closes, the tags already used offered as one-press choices), Favourite and Open plot.
@@ -24,7 +28,8 @@
  * - Marks never rely on colour alone: the star is a filled or hollow star and says so; read-only and
  *   open are words.
  */
-import type { BrowserCatalogue, BrowserPlot, BrowserSortEnum, BrowserState, BrowserView, PlotInStore } from "@debrief/schemas";
+import type { BrowserCatalogue, BrowserPlot, BrowserSortEnum, BrowserState, BrowserView, PlotInStore, PlotSketch } from "@debrief/schemas";
+import { BrowserMap } from "./browsermap.js";
 import {
   axisOf,
   barOf,
@@ -35,6 +40,7 @@ import {
   describeNothing,
   describePlotPeriod,
   describeTagsChanged,
+  describeUnmapped,
   plotKey,
   shown,
   tagFacets,
@@ -52,7 +58,18 @@ export interface PlotBrowserHost {
   favourite(plot: PlotInStore, favourite: boolean): void;
   /** The analyst's view changed: kept by the host for the workspace (BRW-16). */
   stateChanged(state: BrowserState): void;
+  /** Sketch this plot's tracks for the map (BRW-07): the host answers with sketched(). */
+  sketch(plot: PlotInStore): void;
 }
+
+/** What a host gives the browser beyond its messages. */
+export interface PlotBrowserOptions {
+  /** The land, as the plot map draws it: a GeoJSON file's URL. */
+  land?: string;
+}
+
+/** How long the pointer rests on a plot before its tracks are asked for: moving on abandons the ask (BRW-30). */
+export const SKETCH_DELAY = 150;
 
 const escape = (text: string) => text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -92,10 +109,20 @@ export class PlotBrowserControl {
   private readonly empty: HTMLElement;
   private readonly details: HTMLElement;
   private readonly status: HTMLElement;
+  private readonly mapBox: HTMLElement;
+  private readonly mapHead: HTMLElement;
+  private readonly mapNote: HTMLElement;
+  private readonly map: BrowserMap;
+  /** Sketches the host has sent, by plot key (BRW-30). */
+  private readonly sketches = new Map<string, PlotSketch>();
+  private sketchTimer?: ReturnType<typeof setTimeout>;
+  /** The view was fitted to the area kept from before, once. */
+  private placed = false;
 
   constructor(
     private readonly element: HTMLElement,
     private readonly host: PlotBrowserHost,
+    options: PlotBrowserOptions = {},
   ) {
     element.classList.add("brw");
     element.setAttribute("role", "group");
@@ -116,7 +143,11 @@ export class PlotBrowserControl {
     <p class="brw-empty" hidden></p>
   </div>
 </section>
-<aside class="brw-details" aria-label="Plot details"></aside>
+<section class="brw-side">
+  <div class="brw-map-head"></div>
+  <div class="brw-map-box"><div class="brw-map" role="img" aria-label="Map of the plots' areas: the list is the keyboard route to them"></div><p class="brw-map-note brw-quiet"></p></div>
+  <aside class="brw-details" aria-label="Plot details"></aside>
+</section>
 <p class="brw-status" aria-live="polite"></p>
 </div>`;
     this.filters = element.querySelector(".brw-filters")!;
@@ -131,6 +162,28 @@ export class PlotBrowserControl {
     this.empty = element.querySelector(".brw-empty")!;
     this.details = element.querySelector(".brw-details")!;
     this.status = element.querySelector(".brw-status")!;
+    this.mapBox = element.querySelector(".brw-map-box")!;
+    this.mapHead = element.querySelector(".brw-map-head")!;
+    this.mapNote = element.querySelector(".brw-map-note")!;
+    this.map = new BrowserMap(element.querySelector(".brw-map")!, options.land, {
+      select: (key) => {
+        const plot = this.find(key);
+        if (!plot) return;
+        this.select(plot);
+        this.scrollTo(this.rows.indexOf(plot));
+      },
+      hover: (key) => this.hover(key),
+      moved: (area) => {
+        if (this.state.map_filter) this.change({ ...this.state, area });
+      },
+    });
+    this.mapHead.addEventListener("click", (event) => {
+      if ((event.target as HTMLElement).closest(".brw-map-fold")) this.change({ ...this.state, map_folded: !this.state.map_folded });
+    });
+    this.mapHead.addEventListener("change", (event) => {
+      const on = (event.target as HTMLInputElement).checked;
+      this.change(on ? { ...this.state, map_filter: true, area: this.map.area } : { ...this.state, map_filter: undefined, area: undefined });
+    });
 
     this.search.addEventListener("input", () => this.change({ ...this.state, text: this.search.value || undefined }));
     this.clear.addEventListener("click", () => this.change(cleared(this.state)));
@@ -165,8 +218,28 @@ export class PlotBrowserControl {
     this.view = view;
     if (state) this.state = { ...state };
     if (this.selected && !view.plots.some((p) => plotKey(p) === this.selected)) this.selected = undefined;
+    // The open plot may have been saved since its sketch was made.
+    if (view.open) this.sketches.delete(plotKey(view.open));
     this.status.textContent = "";
+    if (!this.placed && this.state.area && this.state.map_filter) {
+      this.placed = true;
+      this.map.fitQuietly(this.state.area);
+    }
     this.draw();
+  }
+
+  /** A plot's tracks, as the host read them: kept, and drawn if that plot is still the one wanted (BRW-30). */
+  sketched(sketch: PlotSketch): void {
+    const key = plotKey(sketch);
+    this.sketches.set(key, sketch);
+    if (key !== this.sketchWanted) return;
+    this.map.sketch(sketch);
+    if (sketch.problem) this.say(sketch.problem);
+  }
+
+  /** The plots outlined on the map, by key, for tests and agents. */
+  get outlined(): string[] {
+    return this.map.outlined;
   }
 
   /** What became of what the analyst asked: tags left out and why (BRW-21), say. */
@@ -195,6 +268,7 @@ export class PlotBrowserControl {
     this.adding = false;
     this.drawRows();
     this.drawDetails();
+    this.markMap();
   }
 
   /** Set the analyst's view, as a filter changed by hand does: told to the host to keep. */
@@ -231,6 +305,47 @@ export class PlotBrowserControl {
     this.spacer.style.height = `${this.rows.length * ROW_HEIGHT}px`;
     this.drawRows();
     this.drawDetails();
+    this.drawMap();
+  }
+
+  /** The map's heading (the switch, the fold), its outlines and what it cannot draw. */
+  private drawMap(): void {
+    const folded = !!this.state.map_folded;
+    const filtering = !!this.state.map_filter;
+    this.element.classList.toggle("brw-map-folded", folded);
+    this.mapHead.innerHTML = `<button type="button" class="brw-map-fold" aria-expanded="${!folded}">${folded ? "Show map" : "Map"}</button>
+<label class="brw-switch"><input type="checkbox" role="switch" class="brw-map-filter"${filtering ? " checked" : ""}> Filter to map view</label>`;
+    this.mapBox.classList.toggle("brw-map-filtering", filtering);
+    this.mapBox.hidden = folded;
+    const open = this.view.open ? plotKey(this.view.open) : undefined;
+    this.map.show(this.rows, this.selected, this.hovered, open);
+    this.mapNote.textContent = describeUnmapped(this.rows) ?? "";
+    if (!folded) this.map.resized();
+    this.askSketch();
+  }
+
+  /** The plot whose tracks the map sketches: under the pointer, or else the one selected. */
+  private get sketchWanted(): string | undefined {
+    return this.find(this.hovered) ? this.hovered : this.find(this.selected) ? this.selected : undefined;
+  }
+
+  /** Outlines marked and the sketch shown for the plots now hovered and selected. */
+  private markMap(): void {
+    this.map.mark(this.selected, this.hovered, this.view.open ? plotKey(this.view.open) : undefined);
+    this.askSketch();
+  }
+
+  /** Draw the wanted plot's sketch if kept; else ask for it once the pointer rests, abandoned if it moves on (BRW-30). */
+  private askSketch(): void {
+    clearTimeout(this.sketchTimer);
+    const key = this.sketchWanted;
+    const kept = key && this.sketches.get(key);
+    this.map.sketch(kept || undefined);
+    if (!key || kept || this.state.map_folded) return;
+    this.sketchTimer = setTimeout(() => {
+      const plot = this.find(key);
+      if (plot && key === this.sketchWanted && !this.sketches.has(key)) this.host.sketch({ store: plot.store, item: plot.item });
+    }, SKETCH_DELAY);
   }
 
   private drawNotes(): void {
@@ -393,6 +508,7 @@ export class PlotBrowserControl {
     // The details follow the pointer unless the analyst is typing a tag there; drawn again only when
     // they would show another plot, so the pointer leaving a row does not move what is under it.
     if (!this.adding && this.detailsShown !== before) this.drawDetails();
+    this.markMap();
   }
 
   /** What the details show, as a key: drawn again only when it changes. */

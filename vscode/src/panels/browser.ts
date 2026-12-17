@@ -11,7 +11,7 @@
  * workspace's state, never in a catalogue, and given back when the tab opens again (BRW-16).
  */
 import * as vscode from "vscode";
-import type { BrowserState, BrowserView, MessageOf, PlotInStore } from "@debrief/schemas";
+import type { BrowserState, BrowserView, MessageOf, PlotInStore, PlotSketch } from "@debrief/schemas";
 import { checkMessage } from "../messages.js";
 import { receiveBrowser } from "../../webview/dispatch.js";
 import { startup } from "../startup.js";
@@ -31,6 +31,8 @@ export interface BrowserActions {
   favourite(plot: PlotInStore, on: boolean): Promise<string | undefined>;
   /** The browser's page is showing: it wants the plots. */
   wanted(): void;
+  /** A plot's tracks, simplified, read from its plot file, for the map (BRW-07). */
+  sketch(plot: PlotInStore): Promise<PlotSketch>;
 }
 
 export class PlotBrowserPanel {
@@ -126,6 +128,7 @@ export class PlotBrowserPanel {
         if (said) this.say(said);
       },
       stateChanged: (state) => void this.memento.update(BROWSER_STATE_KEY, state),
+      sketch: async (plot) => this.post({ kind: "show_plots", sketch: await this.actions.sketch(plot) }),
     },
     checkMessage,
     (panel) => this.log(`webview_message_refused panel=${panel}`),

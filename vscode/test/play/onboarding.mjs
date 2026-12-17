@@ -648,7 +648,12 @@ export async function playTours(page, shot, root) {
       const overNow = () => page.evaluate(() =>
         ["#side", ".dock-panel:has(#panel-tour)", "#body-tour", "#tour", ".tour-steps", ".tour-pick", ".tour-ahead", "#body-import", ...[...document.querySelectorAll(".tour-body")].map((_, i) => `.tour-step:nth-child(${i + 1}) .tour-body`)].flatMap((s) => {
           const el = document.querySelector(s);
-          return el && el.offsetParent && el.scrollWidth > el.clientWidth + 1 ? [`${s} ${el.scrollWidth}/${el.clientWidth}`] : [];
+          if (!(el && el.offsetParent && el.scrollWidth > el.clientWidth + 1)) return [];
+          // Said with what reaches past its edge, the deepest few, so a failure names its cause.
+          const edge = el.getBoundingClientRect().left + el.clientWidth + 1;
+          const past = [...el.querySelectorAll("*")].filter((e) => e.getClientRects().length && e.getBoundingClientRect().right > edge && !e.closest(".leaflet-container *"));
+          const named = past.slice(-3).map((e) => `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ""}.${String(e.className).split(" ")[0]}`);
+          return [`${s} ${el.scrollWidth}/${el.clientWidth}${named.length ? ` (${named.join(", ")})` : ""}`];
         }),
       );
       // Polled: a panel being laid out again (a canvas, the plots in Bearings) may be wider for a frame or two.

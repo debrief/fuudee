@@ -12,7 +12,9 @@ import { browserEvents } from "./dispatch.js";
 import { host, onMessage } from "./vscode.js";
 
 const root = document.getElementById("root")!;
-const control = new PlotBrowserControl(root, browserEvents((m) => host.postMessage(m)));
+import "leaflet/dist/leaflet.css";
+
+const control = new PlotBrowserControl(root, browserEvents((m) => host.postMessage(m)), { land: document.body.dataset.land });
 
 onMessage((message) => {
   if (message.kind !== "show_plots") return;
@@ -20,6 +22,7 @@ onMessage((message) => {
     control.show(message.browser, message.browser_state ?? undefined);
     pageShown(message.browser.plots.length > 0);
   }
+  if (message.sketch) control.sketched(message.sketch);
   if (message.message !== undefined && message.message !== null) control.say(message.message);
 });
 pageReady();

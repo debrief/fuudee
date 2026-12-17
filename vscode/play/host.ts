@@ -73,7 +73,7 @@ import { fillCatalogues } from "./cataloguelist.js";
 import { bearingsEvents, browserEvents, coverageEvents, receiveAnnotation, receiveBrowser, receiveBearings, receiveCoverage, receiveForm, receiveMap, receiveResults, receiveTime, receiveTimeline, receiveTote, timeEvents, timelineEvents, toteEvents } from "../webview/dispatch.js";
 import { checkMessage } from "./messagecheck.js";
 import { undoRedo } from "../src/views/historyrows.js";
-import type { BrowserState, ListedStep, TagsReply } from "@debrief/schemas";
+import type { BrowserState, ListedStep, PlotInStore, TagsReply } from "@debrief/schemas";
 import { ToolsModel, type ToolsRow, type Unavailable } from "../webview/panels/tools.js";
 import { HistoryModel, NEEDS_SERVICE } from "../webview/panels/history.js";
 import { fillTools } from "./toolslist.js";
@@ -89,6 +89,7 @@ import { registerCuts } from "../webview/panels/flows/cuts.js";
 import { registerArrayOffset } from "../webview/panels/flows/arrayoffset.js";
 import { registerTime } from "../webview/panels/flows/time.js";
 import { PlotBrowserControl } from "../webview/browsercontrol.js";
+import { sketchOf } from "../webview/browserlogic.js";
 import { browserView, DEMO_NOTE, favouritePlot, registerBrowser, tagPlots, type BrowserHost, type Favourite } from "../webview/panels/flows/browser.js";
 import { collate as collateFlow, registerCollation, sayReviewFlags, type CollationHost } from "../webview/panels/flows/collation.js";
 import { importPlot, registerImportPlot, type ImportHost, type ImportOptions, type ImportReport } from "../webview/panels/flows/importplot.js";
@@ -3354,11 +3355,17 @@ const fromBrowser = receiveBrowser(
     tags: (plots, add, remove) => void tagPlots(browserHost, plots, add, remove).then(sayBrowsed),
     favourite: (plot, on) => void favouritePlot(browserHost, plot, on).then(sayBrowsed),
     stateChanged: (state) => void (browserState = state),
+    sketch: (plot) => void sketchPlot(plot),
   },
   checkMessage,
   refused,
 );
-const browserControl = new PlotBrowserControl($("browser"), browserEvents(local(fromBrowser)));
+const browserControl = new PlotBrowserControl($("browser"), browserEvents(local(fromBrowser)), { land: "land.geojson" });
+/** A plot's tracks for the browser's map, read by Python from its plot file and thinned as VS Code thins them (BRW-07). */
+async function sketchPlot(plot: PlotInStore): Promise<void> {
+  const read = await pythonJson<{ features?: []; error?: string }>("plot_features", plot.item);
+  browserControl.sketched(read.error ? { ...plot, tracks: [], problem: `Its tracks could not be read: ${read.error}` } : sketchOf(plot, read.features ?? []));
+}
 registerBrowser(playHost, browserHost);
 (window as unknown as { debriefBrowser: () => unknown }).debriefBrowser = () => ({ shown: browserControl.shownPlots, state: browserControl.viewState });
 /** What the browser shows now: the catalogue as last read, with the open plot marked. */

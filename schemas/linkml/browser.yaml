@@ -66,6 +66,34 @@ classes:
         description: "What the host says of where tags and favourites are kept, such as the web demo's: only for this tab (BRW-32)."
       starting: {range: boolean, description: "The catalogues are still being read."}
 
+  PlotSketch:
+    description: >-
+      A simplified sketch of a plot's tracks, read from its plot file, drawn
+      on the browser's map for the plot under the pointer or selected
+      (BRW-07, BRW-30). A few hundred points a track at most.
+    is_a: PlotInStore
+    attributes:
+      tracks: {range: SketchTrack, multivalued: true, inlined_as_list: true, required: true}
+      problem: {description: "Why the plot file could not be read, for the analyst."}
+
+  SketchTrack:
+    description: One track of a sketch.
+    attributes:
+      name: {required: true}
+      points:
+        description: "Its positions, simplified: longitude then latitude, WGS84 degrees, in turn."
+        range: float
+        multivalued: true
+        required: true
+
+  BrowserArea:
+    description: "An area of the map, in WGS84 degrees: the area filter (BRW-13)."
+    attributes:
+      west: {range: float, required: true}
+      south: {range: float, required: true}
+      east: {range: float, required: true}
+      north: {range: float, required: true}
+
   BrowserPeriod:
     description: The period filter, either end open.
     attributes:
@@ -84,6 +112,9 @@ classes:
       platforms: {multivalued: true, description: "Only plots with any of these platforms (BRW-12)."}
       favourites_only: {range: boolean}
       period: {range: BrowserPeriod, inlined: true}
+      area: {range: BrowserArea, inlined: true, description: "Only plots whose outline meets this area: the map's view while Filter to map view is on (BRW-13)."}
+      map_filter: {range: boolean, description: "Filter to map view is on: panning and zooming set the area (BRW-13)."}
+      map_folded: {range: boolean, description: "The map folded away (a narrow pane)."}
       sort: {range: BrowserSortEnum}
       descending: {range: boolean}
       filters_folded: {range: boolean, description: "The filter panel folded to its strip; open by default (BRW-16)."}

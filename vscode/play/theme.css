@@ -9,6 +9,9 @@
   --vscode-font-size: 13px;
   --vscode-editor-font-family: ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace;
   --vscode-foreground: #cccccc;
+  --vscode-charts-blue: #3794ff; /* the Plot browser's bars and outlines */
+  --vscode-charts-orange: #d18616; /* the Plot browser's track sketch */
+  --vscode-charts-yellow: #cca700; /* a favourite's star */
   --vscode-descriptionForeground: #9d9d9d;
   --vscode-errorForeground: #f85149;
   --vscode-editorWarning-foreground: #cca700;
@@ -76,6 +79,9 @@
 :root.light {
   color-scheme: light;
   --vscode-foreground: #3b3b3b;
+  --vscode-charts-blue: #1a85ff;
+  --vscode-charts-orange: #d18616;
+  --vscode-charts-yellow: #bf8803;
   --vscode-descriptionForeground: #6b6b6b;
   --vscode-errorForeground: #f85149;
   --vscode-editorWarning-foreground: #bf8803;
