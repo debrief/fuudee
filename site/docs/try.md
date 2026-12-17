@@ -28,6 +28,7 @@ New to Debrief? Start with **Walkthroughs**, picked out in the theme's link colo
 - **Crash part-way through a save.** Under **Try**, this stops a save after the new plot file is written but before it replaces the old one, as a power cut would. **Reopen the plot**: it is exactly as it was before that save, and Debrief says a save was interrupted.
 - **Add a plot file.** Under **Import…**, choose a Debrief plot file (`.geojson`), such as one a colleague sent you. Its whole history comes with it: undo, redo and going back to a step work on what they did.
 - **Work alongside a colleague.** Under **Try**, **A colleague changes the plot** shows what happens when someone else saves a change: Debrief shows the latest and tells you. **…while your next tool runs**, then run a tool: Debrief asks whether to combine the changes or save yours as a new plot. It never overwrites theirs.
+- **Start with no plot open.** **Close plot**, beside the plot list in the top bar, closes the plot: the **Plot browser** takes the map's place, as it opens in VS Code when Debrief starts with no plot open. Find a plot by its title, period or tracks and open it to bring the map back.
 - **Import your own file.** **Import…**, in the top bar: choose a REP file, a legacy Debrief `.dpf` plot, or a Word or PDF narrative. It's read and imported in your browser, and everything that couldn't be imported is listed.
 
 ## Measuring on the real Earth

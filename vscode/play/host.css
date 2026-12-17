@@ -188,6 +188,10 @@ dialog::backdrop { background: color-mix(in srgb, var(--vscode-editor-background
 #timeline { height: min(440px, 60vh); }
 /* The Plot browser (webview/browser.css): its list draws only the rows in sight, in a panel of its own height. */
 #browser { height: min(560px, 75vh); }
+/* No plot open: the Plot browser in the map's place, as Debrief's home page (BRW-33), and the map out of sight. */
+main.home .frame-map, main.home .map-title { display: none; }
+main.home #browser { flex: 1; min-width: 0; height: 100%; }
+main.home { padding-top: 0; }
 /* No lists in Bearings (product owner, 27 Oct 2026): in the one column, as tall as the plot needs. */
 #bearings { height: min(480px, 75vh); }
 /* Cleaning tracks: the jumps found, the fix list and what to do to the fix chosen. */

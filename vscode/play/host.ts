@@ -490,6 +490,7 @@ async function saveViewNow(change: Partial<PlotView>, what: string): Promise<voi
 
 function showPlot(): void {
   if (!opened) return;
+  showHome(false);
   post(map, {
     kind: "show_plot",
     plot: displayed(opened.plot), // hidden features left out (SUB-22)
@@ -503,6 +504,54 @@ function showPlot(): void {
   narrativeShown = undefined;
   narrativeToMap();
 }
+
+/**
+ * Close the plot, as closing its editor tab does in VS Code: nothing is open, and the Plot browser
+ * takes the map's place as Debrief's home page (BRW-33), so the reader can see it as an analyst
+ * starting with no plot open would. Opening a plot puts the map back and the browser in its panel.
+ */
+function closePlot(): void {
+  if (!opened) return;
+  closeSide();
+  opened = undefined;
+  selection = [];
+  outlinePicks = [];
+  toteRequests.reset();
+  toteChoosing = undefined;
+  tmaShown = undefined;
+  bearingsView.show(undefined);
+  savedWindow = undefined;
+  showTime(undefined);
+  $("plot-title").textContent = "";
+  $("plot-title").classList.remove("read-only");
+  showHome(true);
+  renderOutline();
+  renderTimeline();
+  renderTools();
+  renderHistory();
+  showTote();
+  needsPlot();
+  renderCatalogues();
+  void refreshCollation();
+}
+/** The Plot browser in the map's place while no plot is open, or back in its own panel. */
+function showHome(home: boolean): void {
+  const plots = $<HTMLSelectElement>("plots");
+  plots.querySelector("option[value='']")?.remove();
+  if (home) {
+    const none = new Option("No plot open", "", true, true);
+    none.hidden = true;
+    plots.prepend(none);
+  }
+  $<HTMLButtonElement>("close-plot").disabled = home;
+  if ($("main").classList.contains("home") === home) return;
+  $("main").classList.toggle("home", home);
+  $("browser-home").hidden = !home;
+  if (home) $("main").append($("browser"));
+  else $("body-browser").append($("browser"));
+  showBrowserView();
+}
+$("close-plot").onclick = closePlot;
 
 async function openPlot(item: string, keep = false): Promise<void> {
   const previousTime = keep ? time : undefined;
@@ -3175,6 +3224,7 @@ async function refreshPlots(): Promise<void> {
   picker.replaceChildren(...plots.map((p) => new Option(p.title, p.id)));
   picker.disabled = false;
   if (opened) picker.value = opened.item.id;
+  else if ($("main").classList.contains("home")) showHome(true); // "No plot open" in the list again
   await refreshCatalogue();
 }
 
@@ -4512,6 +4562,7 @@ async function listWithoutPython(): Promise<void> {
   }
   $("plots").replaceChildren(...catalogue.plots.map((p) => new Option(p.title, p.id)));
   if (opened) $<HTMLSelectElement>("plots").value = opened.item.id;
+  else if ($("main").classList.contains("home")) showHome(true);
   renderCatalogues();
 }
 

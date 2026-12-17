@@ -39,6 +39,7 @@ How an analyst finds plots across their catalogues, tags them, marks favourites 
 13. **Focus** (VS Code). The browser's editor group is maximised and the Side Bar and Panel hidden; **Leave focus** shows Debrief's Side Bar and the Panel again. No setting is changed and the Activity Bar stays. VS Code does not tell Debrief whether the Side Bar or Panel was showing before, so leaving Focus shows both.
 14. **What is kept.** Filters (the map's area among them), sort, and the filter panel's and map's folding are kept for the workspace in VS Code and while the tab is open in the playground; never in a catalogue.
 15. **Without Python** (playground). When WebAssembly is turned off or Python cannot be downloaded, the sample's plots are still listed, read from the site's files: search, filters, outlines and sketches work, and a plot opens to look at. The catalogue is read-only, so tags cannot be changed and no tool runs; the browser says so above the list.
+16. **No plot open** (playground). **Close plot**, beside the plot list in the top bar, closes the plot as closing its editor tab does in VS Code. The Plot browser then takes the map's place, as Debrief's home page (BRW-33), and its own tab says where it went. Opening a plot from it, or choosing one from the list, brings the map back and puts the browser in its tab again.
 
 ```mermaid
 sequenceDiagram
