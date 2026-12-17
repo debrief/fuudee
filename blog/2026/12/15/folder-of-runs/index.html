@@ -1759,7 +1759,7 @@
                           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 20a8 8 0 0 0 8-8 8 8 0 0 0-8-8 8 8 0 0 0-8 8 8 8 0 0 0 8 8m0-18a10 10 0 0 1 10 10 10 10 0 0 1-10 10C6.47 22 2 17.5 2 12A10 10 0 0 1 12 2m.5 5v5.25l4.5 2.67-.75 1.23L11 13V7z"/></svg>
                           <span class="md-ellipsis">
                             
-                              2 min read
+                              3 min read
                             
                           </span>
                         </div>
@@ -1808,6 +1808,7 @@
 <li><strong>Overnight, without Debrief open:</strong> <code>python -m debrief_io import-runs FOLDER --catalogue CATALOGUE</code> does the same from the command line (<code>--mode dr</code> plots every run by dead reckoning, whatever the files say).</li>
 </ul>
 <p>In the playground, which can't read a folder from your browser, choose the runs' files together.</p>
+<p>To try it, the review copy has a sample <em>barrier trial</em>: 24 runs in <code>barrier-trial-runs</code>, beside an empty <em>Barrier trial</em> catalogue to import them into. <code>python -m debrief_sample runs FOLDER</code> writes the same runs anywhere.</p>
 <h2 id="whats-next">What's next<a class="headerlink" href="#whats-next" title="Permanent link">&para;</a></h2>
 <p>A single REP file with a <code>;;MODE:</code> line is imported without the question too.</p>
 <p>Each run is now an ordinary plot in the catalogue. The <a href="https://github.com/debrief/fuudee/blob/main/docs/plot-browser-srd.md">plot browser</a> will find them, and run a measurement across all of them at once. Recording each run's variables (the speed or depth it changed) for sorting and filtering will come once we've seen the analysts' own files.</p>
