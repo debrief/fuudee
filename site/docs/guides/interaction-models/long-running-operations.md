@@ -15,7 +15,7 @@ How Debrief shows and controls work that takes more than a moment.
 
 ## Model
 
-*Phase 2.*
+*Phase 2.* Until then, the one long operation built, importing a folder of runs ([collation](collation.md#importing-a-folder-of-runs)), is run by the host one run at a time: progress says which run of how many, and Stop (Cancel in VS Code) stops before the next run; each run is whole or not imported, and those not reached are listed.
 
 ## Reference implementation
 

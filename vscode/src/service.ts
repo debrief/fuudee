@@ -652,6 +652,11 @@ export class ToolService {
     return this.call("debrief/rep_tracks", { path });
   }
 
+  /** The REP files in a folder of simulation runs, each with the item already holding it, if any (EXT-01): changes nothing. */
+  folderRuns(store: string, folder: string): Promise<RpcReply<"debrief/folder_runs">> {
+    return this.call("debrief/folder_runs", { store, folder });
+  }
+
   /**
    * The plot's coverage (CAP-08 to CAP-12): its platforms and every catalogue item with
    * data for each, the items marked as new data for it, and whether it may need review.

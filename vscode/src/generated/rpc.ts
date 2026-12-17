@@ -24,6 +24,8 @@ import type {
   FigureIdReply,
   FindImageSourceParams,
   FindJumpsParams,
+  FolderRunsParams,
+  FolderRunsReply,
   GotoParams,
   HistoryParams,
   HistoryReply,
@@ -111,6 +113,7 @@ export interface RpcMethods {
   "debrief/import_rep": { params: ImportParams; reply: ImportReply };
   "debrief/add_plot_file": { params: AddPlotFileParams; reply: AddPlotFileReply };
   "debrief/rep_tracks": { params: RepTracksParams; reply: RepTracksReply };
+  "debrief/folder_runs": { params: FolderRunsParams; reply: FolderRunsReply };
   "debrief/preview_narrative": { params: PreviewNarrativeParams; reply: NarrativePreview };
   "debrief/preview_sensor": { params: PreviewSensorParams; reply: SensorPreview };
   "debrief/tote": { params: ToteParams; reply: ToteResult };
