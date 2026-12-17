@@ -159,6 +159,13 @@ export type CoverageItemRoleEnum = "this_plot" | "drawn_from" | "other";
  */
 export type CoverageLinkEnum = "plot" | "linked" | "proposed";
 /**
+ * What became of one plot of a cross-plot run (CAP-27).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "CrossPlotOutcomeEnum".
+ */
+export type CrossPlotOutcomeEnum = "contributed" | "skipped" | "failed" | "not_reached";
+/**
  * A track's labels, symbols or direction arrows explicitly turned off (CAP-32), rather than left to Debrief's default.
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -232,6 +239,11 @@ export type SensorCutKeptEnum = "bearing" | "ambiguous_bearing";
  * via the `definition` "NarrativeKindEnum".
  */
 export type NarrativeKindEnum = "narrative";
+/**
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "ResultPresentationEnum".
+ */
+export type ResultPresentationEnum = "number" | "table" | "graph";
 /**
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
  * via the `definition` "PlotKindEnum".
@@ -356,11 +368,6 @@ export type MeasureDisplayEnum = "quantity" | "range" | "bearing" | "relative_be
  * via the `definition` "MeasureSubjectEnum".
  */
 export type MeasureSubjectEnum = "relative" | "own";
-/**
- * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
- * via the `definition` "ResultPresentationEnum".
- */
-export type ResultPresentationEnum = "number" | "table" | "graph";
 /**
  * Parameter kinds Debrief can build a form for (TL-07).
  *
@@ -1569,69 +1576,96 @@ export interface CreateCatalogueReply {
   store: string;
 }
 /**
- * Map to host: the analyst asked for a cut's menu (feature_id, the cut), by right-clicking it or pressing and holding it on a touch screen: keep port, keep starboard, ambiguous again, or select it.
+ * A tool's results across a set of plots, gathered into one, with every plot of the set and what became of it (CAP-26, CAP-27).
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
- * via the `definition` "CutChosenMessage".
+ * via the `definition` "CrossPlotResult".
  */
-export interface CutChosenMessage {
+export interface CrossPlotResult {
+  agent: AgentRef;
+  ended: string;
+  parameters: ParameterValue[];
   /**
-   * The narrative entry the Timeline chose, changes or deletes, the annotation a form changes or deletes, the annotation or track the map asks to change, or the track whose fixes it rings or the analyst chose.
+   * Every plot of the set, in the order given, without its result.
    */
-  feature_id: string;
-  kind: "cut_chosen";
+  plots: CrossPlotRun[];
+  started: string;
+  tables: CrossPlotTable[];
+  /**
+   * The tool's name.
+   */
+  tool: string;
+  tool_title: string;
+  tool_version: string;
+  /**
+   * The tracks the tool worked on in every plot, by name, in the order given.
+   */
+  track_names: string[];
 }
 /**
+ * One plot of a cross-plot run, and what became of it (CAP-27). A plot that contributed has its content hash as it was read, and its result while the run's results are being gathered.
+ *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
- * via the `definition` "CutsParams".
+ * via the `definition` "CrossPlotRun".
  */
-export interface CutsParams {
+export interface CrossPlotRun {
   /**
-   * Who made the change, recorded in provenance (SUB-24).
+   * The plot's content hash when the tool read it (SUB-19).
    */
-  agent: AgentRef;
-  /**
-   * The analyst agreed to writing a newer schema into the catalogue (SUB-35).
-   */
-  allow_newer_schema?: boolean | null;
-  /**
-   * The base the caller last saw; left out, the change is not checked against one.
-   */
-  base?: PlotBase | null;
-  cut_ids: string[];
+  content_hash?: string | null;
   /**
    * The plot's id.
    */
   item: string;
+  outcome: CrossPlotOutcomeEnum;
+  /**
+   * Why it was skipped or failed, for the analyst.
+   */
+  reason?: string | null;
+  /**
+   * The tool's result on this plot; left out of a gathered result's provenance.
+   */
+  result?: ToolResult | null;
   /**
    * The store's id in the analyst's configuration.
    */
   store: string;
+  /**
+   * The plot's title, as its row names it.
+   */
+  title?: string | null;
 }
 /**
- * The unit of analysis (SUB-05), stored as an asset of a STAC item.
+ * What a tool run returns (TL-11). Any combination of parts may be present.
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
- * via the `definition` "DebriefFeatureCollection".
+ * via the `definition` "ToolResult".
  */
-export interface DebriefFeatureCollection {
-  features: (
-    | TrackFeature
-    | AnnotationFeature
-    | SensorObservationsFeature
-    | SensorFeature
-    | SensorCutFeature
-    | NarrativeFeature
-    | PlotFeature
-  )[];
-  /**
-   * The plot's whole history: every step, with its provenance and whether it is applied, undone or abandoned, and the current step (SUB-19, SUB-21, decision 13 Oct). A GeoJSON foreign member, so other tools still read the file as GeoJSON. Not content: left out of every content hash. Last in the file. A plot sent to a view or a tool never carries it.
-   */
-  history?: PlotHistory | null;
+export interface ToolResult {
+  deleted_feature_ids?: string[] | null;
+  modified_features?:
+    | (
+        | TrackFeature
+        | AnnotationFeature
+        | SensorObservationsFeature
+        | SensorFeature
+        | SensorCutFeature
+        | NarrativeFeature
+      )[]
+    | null;
   named_sets?: NamedSet[] | null;
-  provenance: ProvRecord[];
-  schema_version: string;
-  type: FeatureCollectionTypeEnum;
+  new_features?:
+    | (
+        | TrackFeature
+        | AnnotationFeature
+        | SensorObservationsFeature
+        | SensorFeature
+        | SensorCutFeature
+        | NarrativeFeature
+      )[]
+    | null;
+  non_spatial?: NonSpatialResult[] | null;
+  state_change?: SharedStateChange | null;
 }
 /**
  * A platform track. Per-position values are parallel arrays matching the geometry.
@@ -2123,6 +2157,167 @@ export interface NarrativeProperties {
   track_id?: string | null;
 }
 /**
+ * A saved, reusable selection (TL-11).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "NamedSet".
+ */
+export interface NamedSet {
+  feature_ids: string[];
+  id: string;
+  name: string;
+}
+/**
+ * A number, table or graph (TL-13), held column by column. A number is one column with one value; a graph plots its first column against the rest.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "NonSpatialResult".
+ */
+export interface NonSpatialResult {
+  columns: ResultColumn[];
+  presentation: ResultPresentationEnum;
+  title: string;
+}
+/**
+ * One column; exactly one of numbers or strings is given.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "ResultColumn".
+ */
+export interface ResultColumn {
+  name: string;
+  numbers?: number[] | null;
+  quantity_kind?: QuantityKindEnum | null;
+  strings?: string[] | null;
+  /**
+   * UCUM unit code, required when quantity_kind is given.
+   */
+  unit?: string | null;
+}
+/**
+ * A change to some or all of shared state, as set by a view or returned by a tool (TL-10, TL-11).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "SharedStateChange".
+ */
+export interface SharedStateChange {
+  /**
+   * From a tool whose purpose is to set the time window: save time's range as the plot's window. Honoured only when the analyst ran the tool by hand on this plot; otherwise, and without it, a range beyond the saved window is shown, never saved (CAP-28). Needs time.
+   */
+  save_window?: boolean | null;
+  selection?: Selection | null;
+  time?: TimeState | null;
+  viewport?: Viewport | null;
+}
+/**
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "Selection".
+ */
+export interface Selection {
+  feature_ids: string[];
+  /**
+   * Href of the plot the selection belongs to.
+   */
+  plot: string;
+}
+/**
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "TimeState".
+ */
+export interface TimeState {
+  current: string;
+  range: TimeRange;
+}
+/**
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "Viewport".
+ */
+export interface Viewport {
+  /**
+   * @minItems 4
+   * @maxItems 4
+   */
+  bbox: [number, number, number, number];
+}
+/**
+ * One of the tool's tables, gathered from every plot that contributed: a Plot column first, naming each row's plot, and the plot itself for each row, so an outlier leads to the plot that produced it (CAP-30).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "CrossPlotTable".
+ */
+export interface CrossPlotTable {
+  /**
+   * Each row's plot, in the table's order.
+   */
+  plots: PlotInStore[];
+  table: NonSpatialResult;
+}
+/**
+ * Map to host: the analyst asked for a cut's menu (feature_id, the cut), by right-clicking it or pressing and holding it on a touch screen: keep port, keep starboard, ambiguous again, or select it.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "CutChosenMessage".
+ */
+export interface CutChosenMessage {
+  /**
+   * The narrative entry the Timeline chose, changes or deletes, the annotation a form changes or deletes, the annotation or track the map asks to change, or the track whose fixes it rings or the analyst chose.
+   */
+  feature_id: string;
+  kind: "cut_chosen";
+}
+/**
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "CutsParams".
+ */
+export interface CutsParams {
+  /**
+   * Who made the change, recorded in provenance (SUB-24).
+   */
+  agent: AgentRef;
+  /**
+   * The analyst agreed to writing a newer schema into the catalogue (SUB-35).
+   */
+  allow_newer_schema?: boolean | null;
+  /**
+   * The base the caller last saw; left out, the change is not checked against one.
+   */
+  base?: PlotBase | null;
+  cut_ids: string[];
+  /**
+   * The plot's id.
+   */
+  item: string;
+  /**
+   * The store's id in the analyst's configuration.
+   */
+  store: string;
+}
+/**
+ * The unit of analysis (SUB-05), stored as an asset of a STAC item.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "DebriefFeatureCollection".
+ */
+export interface DebriefFeatureCollection {
+  features: (
+    | TrackFeature
+    | AnnotationFeature
+    | SensorObservationsFeature
+    | SensorFeature
+    | SensorCutFeature
+    | NarrativeFeature
+    | PlotFeature
+  )[];
+  /**
+   * The plot's whole history: every step, with its provenance and whether it is applied, undone or abandoned, and the current step (SUB-19, SUB-21, decision 13 Oct). A GeoJSON foreign member, so other tools still read the file as GeoJSON. Not content: left out of every content hash. Last in the file. A plot sent to a view or a tool never carries it.
+   */
+  history?: PlotHistory | null;
+  named_sets?: NamedSet[] | null;
+  provenance: ProvRecord[];
+  schema_version: string;
+  type: FeatureCollectionTypeEnum;
+}
+/**
  * The whole plot: its own details, and its view (the island). At most one per plot. Geometry is always null, so the plot file stays plain GeoJSON for other tools.
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -2244,14 +2439,6 @@ export interface ImageExport {
   width?: number | null;
 }
 /**
- * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
- * via the `definition` "TimeState".
- */
-export interface TimeState {
-  current: string;
-  range: TimeRange;
-}
-/**
  * Which tracks the Tote compares, and through which measure group: view state in the plot's island, like the time window, so it travels with the plot file but is never a step in its history and never undone (SUB-22; decision, 14 Oct 2026). Ids of tracks no longer in the plot are shown as missing, not refused, because a change to content never changes the island.
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -2274,17 +2461,6 @@ export interface ToteView {
    * The tracks measured from the primary, in the order shown.
    */
   secondaries?: string[] | null;
-}
-/**
- * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
- * via the `definition` "Viewport".
- */
-export interface Viewport {
-  /**
-   * @minItems 4
-   * @maxItems 4
-   */
-  bbox: [number, number, number, number];
 }
 /**
  * A plot's whole history, kept in its plot file as the top-level member history (decision 13 Oct). Steps are numbered from 1 with no gaps, in the order they were made.
@@ -2374,17 +2550,6 @@ export interface HistoryStep {
    * SHA-256 of this step's canonical JSON, without step_hash and state, followed by the previous step's step_hash (see the module description).
    */
   step_hash: string;
-}
-/**
- * A saved, reusable selection (TL-11).
- *
- * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
- * via the `definition` "NamedSet".
- */
-export interface NamedSet {
-  feature_ids: string[];
-  id: string;
-  name: string;
 }
 /**
  * Annotation form to host: delete this annotation (feature_id).
@@ -3084,6 +3249,29 @@ export interface FormatSettings {
    * IANA time zone for display, or UTC for Zulu time (SUB-01).
    */
   time_zone: string;
+}
+/**
+ * Each plot's run of a cross-plot run, gathered into one result with its provenance (CAP-26, CAP-27, CAP-30). Plots the run did not reach are listed as not_reached.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "GatherRunsParams".
+ */
+export interface GatherRunsParams {
+  /**
+   * Who ran it.
+   */
+  agent: AgentRef;
+  parameters?: ParameterValue[] | null;
+  runs: CrossPlotRun[];
+  /**
+   * When the run began.
+   */
+  started: string;
+  /**
+   * The tool's name.
+   */
+  tool: string;
+  track_names: string[];
 }
 /**
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -4091,33 +4279,6 @@ export interface NarrativeSavedMessage {
  */
 export interface NoParams {}
 /**
- * A number, table or graph (TL-13), held column by column. A number is one column with one value; a graph plots its first column against the rest.
- *
- * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
- * via the `definition` "NonSpatialResult".
- */
-export interface NonSpatialResult {
-  columns: ResultColumn[];
-  presentation: ResultPresentationEnum;
-  title: string;
-}
-/**
- * One column; exactly one of numbers or strings is given.
- *
- * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
- * via the `definition` "ResultColumn".
- */
-export interface ResultColumn {
-  name: string;
-  numbers?: number[] | null;
-  quantity_kind?: QuantityKindEnum | null;
-  strings?: string[] | null;
-  /**
-   * UCUM unit code, required when quantity_kind is given.
-   */
-  unit?: string | null;
-}
-/**
  * Host to Timeline: open the form to add a narrative entry, or to change the one named (feature_id), as a command or an agent asked.
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -4666,6 +4827,31 @@ export interface RevisionShown {
   step: number;
 }
 /**
+ * One plot of a cross-plot run (CAP-26): the tool run read-only on the tracks named, nothing written. Only a tool whose results are numbers, tables or graphs may run on a set.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "RunOnPlotParams".
+ */
+export interface RunOnPlotParams {
+  /**
+   * The plot's id.
+   */
+  item: string;
+  parameters?: ParameterValue[] | null;
+  /**
+   * The store's id in the analyst's configuration.
+   */
+  store: string;
+  /**
+   * The tool's name.
+   */
+  tool: string;
+  /**
+   * The tracks to run it on, by name (ignoring case), in the order the tool takes them.
+   */
+  track_names: string[];
+}
+/**
  * Form to host: run the tool with these values (tool_name, parameters).
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -4709,17 +4895,6 @@ export interface SaveNarrativeMessage {
    * A narrative entry as the Timeline's form describes it (save_narrative).
    */
   narrative: NarrativeSpec;
-}
-/**
- * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
- * via the `definition` "Selection".
- */
-export interface Selection {
-  feature_ids: string[];
-  /**
-   * Href of the plot the selection belongs to.
-   */
-  plot: string;
 }
 /**
  * Map to host: the analyst changed the selection (selection).
@@ -5279,21 +5454,6 @@ export interface SharedState {
   viewport: Viewport;
 }
 /**
- * A change to some or all of shared state, as set by a view or returned by a tool (TL-10, TL-11).
- *
- * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
- * via the `definition` "SharedStateChange".
- */
-export interface SharedStateChange {
-  /**
-   * From a tool whose purpose is to set the time window: save time's range as the plot's window. Honoured only when the analyst ran the tool by hand on this plot; otherwise, and without it, a range beyond the saved window is shown, never saved (CAP-28). Needs time.
-   */
-  save_window?: boolean | null;
-  selection?: Selection | null;
-  time?: TimeState | null;
-  viewport?: Viewport | null;
-}
-/**
  * Host to annotation form: add an annotation, or change the one given (annotation and feature_id); the plot's period (time_range) and current time if known.
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -5480,38 +5640,6 @@ export interface ShowResultsMessage {
   result: ToolResult;
   result_title: string;
   tool: ToolDeclaration;
-}
-/**
- * What a tool run returns (TL-11). Any combination of parts may be present.
- *
- * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
- * via the `definition` "ToolResult".
- */
-export interface ToolResult {
-  deleted_feature_ids?: string[] | null;
-  modified_features?:
-    | (
-        | TrackFeature
-        | AnnotationFeature
-        | SensorObservationsFeature
-        | SensorFeature
-        | SensorCutFeature
-        | NarrativeFeature
-      )[]
-    | null;
-  named_sets?: NamedSet[] | null;
-  new_features?:
-    | (
-        | TrackFeature
-        | AnnotationFeature
-        | SensorObservationsFeature
-        | SensorFeature
-        | SensorCutFeature
-        | NarrativeFeature
-      )[]
-    | null;
-  non_spatial?: NonSpatialResult[] | null;
-  state_change?: SharedStateChange | null;
 }
 /**
  * Host to time controller: current time, its range being the time window shown (time), the plot's whole period (time_range), the window as saved in the plot (saved_window), how tracks outside the window are drawn (context_tracks) and whether the analyst's setting shows faint as visible (minimum_context_contrast); none when no plot is open.
@@ -7289,6 +7417,10 @@ export interface ToolsForSelectionParams {
    * The selection's feature kinds.
    */
   kinds: string[];
+  /**
+   * Only the tools that can run on a set of plots, giving results and changing no plot (CAP-26).
+   */
+  set_of_plots?: boolean | null;
 }
 /**
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema

@@ -29,7 +29,7 @@ from debrief_schemas import (
     models,
 )
 from debrief_stac import Catalogue
-from debrief_tools import diagnostics
+from debrief_tools import across, diagnostics
 from debrief_tools.entries import unavailable_tools
 from debrief_tools.registry import Registry
 from debrief_tools.rpc import BASE_SHAPE, base_of
@@ -111,6 +111,48 @@ def _call(name: str, arguments: dict[str, Any], config_path: str | None) -> dict
     }
 
 
+def supplied(parameters: list[dict[str, Any]] | None) -> dict[str, Any]:
+    """Parameter values as a list of {name, value}, as the tool's form gives them, by name."""
+    return {str(p["name"]): p["value"] for p in parameters or []}
+
+
+def _run_on_plot(arguments: dict[str, Any], config_path: str | None) -> dict[str, Any]:
+    """One plot of a cross-plot run (CAP-26), read-only. Returns {"run"} or {"error"}."""
+    assert _registry is not None
+    try:
+        config = load_config(config_path) if config_path else load_config()
+        store = next((s for s in config.stores if s.id == arguments.get("store")), None)
+        if store is None:
+            raise ToolRunError(
+                f"There is no store {arguments.get('store')!r} in your Debrief configuration."
+            )
+        try:
+            catalogue = Catalogue.open(store.location)
+        except Exception as error:  # noqa: BLE001 - this plot fails; the set carries on
+            return {
+                "run": models.CrossPlotRun(
+                    store=store.id,
+                    item=str(arguments.get("item")),
+                    outcome="failed",
+                    reason=f"Its catalogue could not be read: {error}",
+                ).model_dump(mode="json", exclude_none=True)
+            }
+        run = across.run_on_plot(
+            _registry,
+            catalogue,
+            store.id,
+            str(arguments.get("item")),
+            str(arguments.get("tool")),
+            [str(n) for n in arguments.get("track_names") or []],
+            supplied(arguments.get("parameters")),
+        )
+    except ToolRunError as error:
+        return {"error": str(error)}
+    if run.outcome == "failed" and run.reason:
+        log.warning("cross_plot_failed tool=%s", arguments.get("tool"))
+    return {"run": json.loads(run.model_dump_json(exclude_none=True))}
+
+
 class ToolWorker:
     """One worker process, replaced whenever a call kills or outlives it."""
 
@@ -162,6 +204,25 @@ class ToolWorker:
                 "error": "The tool stopped unexpectedly. Nothing was saved.",
                 "failure": "crashed",
             }
+
+    def run_on_plot(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        """One plot of a cross-plot run; a tool that hangs or crashes fails this plot only."""
+        future = self._pool.submit(_run_on_plot, arguments, self.config_path)
+        try:
+            return future.result(timeout=self.timeout_s)
+        except FutureTimeout:
+            self._restart()
+            reason = f"The tool took longer than {self.timeout_s:g} seconds and was stopped."
+        except (BrokenProcessPool, SystemExit, Exception):  # noqa: BLE001 - as call's
+            self._restart()
+            reason = "The tool stopped unexpectedly."
+        run = models.CrossPlotRun(
+            store=str(arguments.get("store")),
+            item=str(arguments.get("item")),
+            outcome="failed",
+            reason=reason,
+        )
+        return {"run": json.loads(run.model_dump_json(exclude_none=True))}
 
     def close(self) -> None:
         self._restart()

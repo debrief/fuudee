@@ -1120,6 +1120,28 @@ class BrowserSortEnum(str, Enum):
     favourite = "favourite"
 
 
+class CrossPlotOutcomeEnum(str, Enum):
+    """
+    What became of one plot of a cross-plot run (CAP-27).
+    """
+    contributed = "contributed"
+    """
+    The tool ran on it, and its rows are in the result.
+    """
+    skipped = "skipped"
+    """
+    The tool could not apply to it: a named track missing, say.
+    """
+    failed = "failed"
+    """
+    The tool ran on it and failed, or its plot could not be read.
+    """
+    not_reached = "not_reached"
+    """
+    The run was cancelled before it reached this plot.
+    """
+
+
 class TimelineEntryKindEnum(str, Enum):
     """
     What a Timeline row is.
@@ -1740,13 +1762,18 @@ class ProvRecord(ConfiguredBaseModel):
     started_at: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord']} })
     ended_at: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord']} })
     tool: Optional[ToolRef] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'ShowFormMessage',
                        'ShowResultsMessage',
+                       'RunOnPlotParams',
+                       'GatherRunsParams',
                        'ListedStep']} })
     agent: AgentRef = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -1754,7 +1781,12 @@ class ProvRecord(ConfiguredBaseModel):
                        'ListedStep',
                        'ExportImageParams',
                        'HostRequest']} })
-    parameters: Optional[list[ParameterValue]] = Field(default=None, description="""Parameter values the operation ran with, so replay can repeat it (SUB-19).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord', 'ToolDeclaration', 'RunToolMessage']} })
+    parameters: Optional[list[ParameterValue]] = Field(default=None, description="""Parameter values the operation ran with, so replay can repeat it (SUB-19).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'ToolDeclaration',
+                       'CrossPlotResult',
+                       'RunToolMessage',
+                       'RunOnPlotParams',
+                       'GatherRunsParams']} })
     selected: Optional[list[str]] = Field(default=None, description="""Ids of the features the operation was applied to, in selection order, so replay can repeat it (SUB-19).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord']} })
     used: Optional[list[SourceRef]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord', 'TmaResidualRow']} })
     seed: Optional[int] = Field(default=None, description="""Random seed, for operations that use randomness (SUB-20).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord']} })
@@ -1906,7 +1938,11 @@ class SourceRef(ConfiguredBaseModel):
          'from_schema': 'https://debrief.info/schemas/debrief'})
 
     href: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SourceRef', 'PayloadRef', 'StacLink', 'StacAsset']} })
-    content_hash: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SourceRef', 'PayloadRef', 'NarrativePreview', 'SensorPreview']} })
+    content_hash: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SourceRef',
+                       'PayloadRef',
+                       'CrossPlotRun',
+                       'NarrativePreview',
+                       'SensorPreview']} })
 
     @field_validator('content_hash')
     def pattern_content_hash(cls, v):
@@ -1987,6 +2023,7 @@ class ItemRef(ConfiguredBaseModel):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -2539,6 +2576,7 @@ class TrackSupply(ConfiguredBaseModel):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -4001,7 +4039,11 @@ class PayloadRef(ConfiguredBaseModel):
     columns: list[PayloadColumn] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PayloadRef', 'NonSpatialResult']} })
     crs: str = Field(default=..., description="""Coordinate reference system of any positions in the payload.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PayloadRef']} })
     time_reference: str = Field(default=..., description="""Time scale of any times in the payload. Always UTC (SUB-01).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PayloadRef']} })
-    content_hash: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SourceRef', 'PayloadRef', 'NarrativePreview', 'SensorPreview']} })
+    content_hash: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SourceRef',
+                       'PayloadRef',
+                       'CrossPlotRun',
+                       'NarrativePreview',
+                       'SensorPreview']} })
 
     @field_validator('content_hash')
     def pattern_content_hash(cls, v):
@@ -4239,6 +4281,7 @@ class PlotProperties(ConfiguredBaseModel):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -4567,6 +4610,7 @@ class StacLink(ConfiguredBaseModel):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -4614,6 +4658,7 @@ class StacAsset(ConfiguredBaseModel):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -4663,6 +4708,7 @@ class StacItemProperties(ConfiguredBaseModel):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -5051,6 +5097,7 @@ class StacCatalog(ConfiguredBaseModel):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -5271,6 +5318,7 @@ class ToolDeclaration(ConfiguredBaseModel):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -5279,7 +5327,12 @@ class ToolDeclaration(ConfiguredBaseModel):
     applies_to: list[str] = Field(default=..., description="""Feature kinds from the taxonomy, or \"*\" for any (TL-06). Debrief offers a tool only if every selected item matches (TL-08).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ToolDeclaration']} })
     min_selected: Optional[int] = Field(default=1, ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['ToolDeclaration'], 'ifabsent': 'int(1)'} })
     max_selected: Optional[int] = Field(default=None, ge=1, json_schema_extra = { "linkml_meta": {'domain_of': ['ToolDeclaration']} })
-    parameters: Optional[list[ParameterDeclaration]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord', 'ToolDeclaration', 'RunToolMessage']} })
+    parameters: Optional[list[ParameterDeclaration]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'ToolDeclaration',
+                       'CrossPlotResult',
+                       'RunToolMessage',
+                       'RunOnPlotParams',
+                       'GatherRunsParams']} })
     outputs: list[ToolOutputKindEnum] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ToolDeclaration']} })
     uses_randomness: Optional[bool] = Field(default=None, description="""When true, Debrief records the seed (SUB-20).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ToolDeclaration']} })
 
@@ -5369,6 +5422,7 @@ class ParameterDeclaration(ConfiguredBaseModel):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -5476,6 +5530,7 @@ class NonSpatialResult(ConfiguredBaseModel):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -5635,6 +5690,7 @@ class MeasureDefinition(ConfiguredBaseModel):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -5728,6 +5784,7 @@ class MeasureGroup(ConfiguredBaseModel):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -6215,6 +6272,7 @@ class KnownStore(ConfiguredBaseModel):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -6331,6 +6389,7 @@ class CoverageReport(ConfiguredBaseModel):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -6596,6 +6655,7 @@ class CoverageSource(ConfiguredBaseModel):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -6739,6 +6799,7 @@ class CoverageItem(ConfiguredBaseModel):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -6959,6 +7020,7 @@ class ReviewFlag(ConfiguredBaseModel):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -7352,6 +7414,7 @@ class FigureSource(ConfiguredBaseModel):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -8248,6 +8311,7 @@ class TmaView(ConfiguredBaseModel):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -8426,6 +8490,7 @@ class BrowserCatalogue(ConfiguredBaseModel):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -8467,6 +8532,7 @@ class BrowserPlot(PlotInStore):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -8574,7 +8640,11 @@ class BrowserView(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
     catalogues: list[BrowserCatalogue] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView']} })
-    plots: list[BrowserPlot] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView', 'TagsAskedMessage', 'SetTagsParams']} })
+    plots: list[BrowserPlot] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView',
+                       'CrossPlotTable',
+                       'CrossPlotResult',
+                       'TagsAskedMessage',
+                       'SetTagsParams']} })
     open: Optional[PlotInStore] = Field(default=None, description="""The plot open in the plot editor (BRW-09).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView']} })
     missing_favourites: Optional[int] = Field(default=None, description="""How many favourites name a plot that can no longer be found (BRW-24).""", ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView']} })
     note: Optional[str] = Field(default=None, description="""What the host says of where tags and favourites are kept, such as the web demo's: only for this tab (BRW-32).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ToteRow',
@@ -8800,6 +8870,172 @@ class BrowserState(ConfiguredBaseModel):
     sort: Optional[BrowserSortEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
     descending: Optional[bool] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
     filters_folded: Optional[bool] = Field(default=None, description="""The filter panel folded to its strip; open by default (BRW-16).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
+
+
+class CrossPlotRun(PlotInStore):
+    """
+    One plot of a cross-plot run, and what became of it (CAP-27). A plot that contributed has its content hash as it was read, and its result while the run's results are being gathered.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    title: Optional[str] = Field(default=None, description="""The plot's title, as its row names it.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
+                       'TrackSupply',
+                       'PlotProperties',
+                       'StacLink',
+                       'StacAsset',
+                       'StacItemProperties',
+                       'StacCatalog',
+                       'ToolDeclaration',
+                       'ParameterDeclaration',
+                       'NonSpatialResult',
+                       'MeasureDefinition',
+                       'MeasureGroup',
+                       'KnownStore',
+                       'CoverageReport',
+                       'CoverageSource',
+                       'CoverageItem',
+                       'ReviewFlag',
+                       'FigureSource',
+                       'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
+                       'CrossPlotRun',
+                       'StoreListed',
+                       'CreateCatalogueParams',
+                       'AddPlotFileReply']} })
+    outcome: CrossPlotOutcomeEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotRun']} })
+    reason: Optional[str] = Field(default=None, description="""Why it was skipped or failed, for the analyst.""", json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotRun', 'PlotLeftOut']} })
+    content_hash: Optional[str] = Field(default=None, description="""The plot's content hash when the tool read it (SUB-19).""", json_schema_extra = { "linkml_meta": {'domain_of': ['SourceRef',
+                       'PayloadRef',
+                       'CrossPlotRun',
+                       'NarrativePreview',
+                       'SensorPreview']} })
+    result: Optional[ToolResult] = Field(default=None, description="""The tool's result on this plot; left out of a gathered result's provenance.""", json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotRun', 'ShowResultsMessage', 'HostAnswerParams']} })
+    store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
+                       'PlotParams',
+                       'CreateCatalogueReply',
+                       'ImportParams',
+                       'AddPlotFileParams',
+                       'FolderRunsParams',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ToteParams',
+                       'ReviewFlagListed',
+                       'FigureIdParams',
+                       'ExportImageParams',
+                       'OpenRevisionParams',
+                       'HostRequest']} })
+    item: str = Field(default=..., description="""The plot's id.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
+                       'SourceTrackRef',
+                       'TrackSupply',
+                       'ItemRevision',
+                       'FavouritePlot',
+                       'CoverageReport',
+                       'CoverageSource',
+                       'CoverageItem',
+                       'ReviewFlag',
+                       'FigureSource',
+                       'LoggedExport',
+                       'PlotInStore',
+                       'PlotParams',
+                       'ImportReply',
+                       'AddPlotFileReply',
+                       'FolderRun',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ToteParams',
+                       'ItemAsked',
+                       'FigureIdParams',
+                       'ExportImageParams',
+                       'OpenRevisionParams',
+                       'HostRequest']} })
+
+
+class CrossPlotTable(ConfiguredBaseModel):
+    """
+    One of the tool's tables, gathered from every plot that contributed: a Plot column first, naming each row's plot, and the plot itself for each row, so an outlier leads to the plot that produced it (CAP-30).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    table: NonSpatialResult = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotTable']} })
+    plots: list[PlotInStore] = Field(default=..., description="""Each row's plot, in the table's order.""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView',
+                       'CrossPlotTable',
+                       'CrossPlotResult',
+                       'TagsAskedMessage',
+                       'SetTagsParams']} })
+
+
+class CrossPlotResult(ConfiguredBaseModel):
+    """
+    A tool's results across a set of plots, gathered into one, with every plot of the set and what became of it (CAP-26, CAP-27).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    tool: str = Field(default=..., description="""The tool's name.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
+                       'ShowFormMessage',
+                       'ShowResultsMessage',
+                       'RunOnPlotParams',
+                       'GatherRunsParams',
+                       'ListedStep']} })
+    tool_title: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotResult']} })
+    tool_version: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotResult']} })
+    track_names: list[str] = Field(default=..., description="""The tracks the tool worked on in every plot, by name, in the order given.""", json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotResult', 'RunOnPlotParams', 'GatherRunsParams']} })
+    parameters: list[ParameterValue] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'ToolDeclaration',
+                       'CrossPlotResult',
+                       'RunToolMessage',
+                       'RunOnPlotParams',
+                       'GatherRunsParams']} })
+    agent: AgentRef = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
+                       'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
+                       'GatherRunsParams',
+                       'ImportParams',
+                       'AddPlotFileParams',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ListedStep',
+                       'ExportImageParams',
+                       'HostRequest']} })
+    started: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotResult', 'GatherRunsParams']} })
+    ended: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotResult']} })
+    tables: list[CrossPlotTable] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotResult']} })
+    plots: list[CrossPlotRun] = Field(default=..., description="""Every plot of the set, in the order given, without its result.""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView',
+                       'CrossPlotTable',
+                       'CrossPlotResult',
+                       'TagsAskedMessage',
+                       'SetTagsParams']} })
+
+    @field_validator('started')
+    def pattern_started(cls, v):
+        pattern=re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid started format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid started format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+    @field_validator('ended')
+    def pattern_ended(cls, v):
+        pattern=re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid ended format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid ended format: {v}"
+            raise ValueError(err_msg)
+        return v
 
 
 class TimelineEntry(ConfiguredBaseModel):
@@ -9372,8 +9608,11 @@ class ShowFormMessage(WebviewMessageBase):
                         'tool': {'name': 'tool', 'required': True}}})
 
     tool: ToolDeclaration = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'ShowFormMessage',
                        'ShowResultsMessage',
+                       'RunOnPlotParams',
+                       'GatherRunsParams',
                        'ListedStep']} })
     selected_names: list[str] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ShowFormMessage']} })
     time_range: Optional[TimeRange] = Field(default=None, description="""The plot's period, so times can be entered as the analyst reads them (show_form) and the time window set within it (show_time); the time window to save (window_changed); or the period whose source the analyst chose (source_chosen).""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnnotationProperties',
@@ -9432,7 +9671,12 @@ class RunToolMessage(WebviewMessageBase):
                         'tool_name': {'name': 'tool_name', 'required': True}}})
 
     tool_name: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['RunToolMessage']} })
-    parameters: list[ParameterValue] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord', 'ToolDeclaration', 'RunToolMessage']} })
+    parameters: list[ParameterValue] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'ToolDeclaration',
+                       'CrossPlotResult',
+                       'RunToolMessage',
+                       'RunOnPlotParams',
+                       'GatherRunsParams']} })
     kind: Literal["run_tool"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'AgentRef',
                        'TrackProperties',
@@ -9559,11 +9803,14 @@ class ShowResultsMessage(WebviewMessageBase):
                         'tool': {'name': 'tool', 'required': True}}})
 
     tool: ToolDeclaration = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'ShowFormMessage',
                        'ShowResultsMessage',
+                       'RunOnPlotParams',
+                       'GatherRunsParams',
                        'ListedStep']} })
     result_title: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ShowResultsMessage']} })
-    result: ToolResult = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ShowResultsMessage', 'HostAnswerParams']} })
+    result: ToolResult = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotRun', 'ShowResultsMessage', 'HostAnswerParams']} })
     kind: Literal["show_results"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'AgentRef',
                        'TrackProperties',
@@ -12061,7 +12308,11 @@ class TagsAskedMessage(WebviewMessageBase):
          'slot_usage': {'kind': {'equals_string': 'tags_asked', 'name': 'kind'},
                         'plots': {'name': 'plots', 'required': True}}})
 
-    plots: list[PlotInStore] = Field(default=..., description="""Plots, each by its store and item (tags_asked).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView', 'TagsAskedMessage', 'SetTagsParams']} })
+    plots: list[PlotInStore] = Field(default=..., description="""Plots, each by its store and item (tags_asked).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView',
+                       'CrossPlotTable',
+                       'CrossPlotResult',
+                       'TagsAskedMessage',
+                       'SetTagsParams']} })
     tags_added: Optional[list[str]] = Field(default=None, description="""Tags to add (tags_asked).""", json_schema_extra = { "linkml_meta": {'domain_of': ['TagsAskedMessage']} })
     tags_removed: Optional[list[str]] = Field(default=None, description="""Tags to remove (tags_asked).""", json_schema_extra = { "linkml_meta": {'domain_of': ['TagsAskedMessage']} })
     kind: Literal["tags_asked"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
@@ -12503,9 +12754,11 @@ class PlotParams(ConfiguredBaseModel):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -12575,9 +12828,11 @@ class PlotChangeParams(PlotParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -12721,6 +12976,7 @@ class ToolsForSelectionParams(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
     kinds: list[str] = Field(default=..., description="""The selection's feature kinds.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ToolsForSelectionParams']} })
+    set_of_plots: Optional[bool] = Field(default=None, description="""Only the tools that can run on a set of plots, giving results and changing no plot (CAP-26).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ToolsForSelectionParams']} })
 
 
 class ToolsForSelectionReply(ConfiguredBaseModel):
@@ -12791,6 +13047,7 @@ class StoreListed(ConfiguredBaseModel):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -12832,6 +13089,7 @@ class CreateCatalogueParams(ConfiguredBaseModel):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -12864,13 +13122,19 @@ class SetTagsParams(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
-    plots: list[PlotInStore] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView', 'TagsAskedMessage', 'SetTagsParams']} })
+    plots: list[PlotInStore] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView',
+                       'CrossPlotTable',
+                       'CrossPlotResult',
+                       'TagsAskedMessage',
+                       'SetTagsParams']} })
     add: Optional[list[str]] = Field(default=None, description="""Tags to add; one held already in other letters keeps its spelling.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SetTagsParams']} })
     remove: Optional[list[str]] = Field(default=None, description="""Tags to remove.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SetTagsParams']} })
     agent: AgentRef = Field(default=..., description="""Who changed them (BRW-42).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -12897,9 +13161,11 @@ class RenameTagParams(ConfiguredBaseModel):
     to: Optional[str] = Field(default=None, description="""The new name; left out, the tag is removed.""", json_schema_extra = { "linkml_meta": {'domain_of': ['RenameTagParams']} })
     stores: Optional[list[str]] = Field(default=None, description="""The stores to change; left out, every writable store.""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig', 'BrowserState', 'StoresReply', 'RenameTagParams']} })
     agent: AgentRef = Field(default=..., description="""Who changed them (BRW-42).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -12971,7 +13237,7 @@ class PlotLeftOut(PlotInStore):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
-    reason: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlotLeftOut']} })
+    reason: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotRun', 'PlotLeftOut']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotInStore',
                        'BrowserCatalogue',
@@ -13019,6 +13285,118 @@ class TagsReply(ConfiguredBaseModel):
 
     changed: list[TaggedPlot] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply', 'TagsReply']} })
     left_out: list[PlotLeftOut] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TagsReply']} })
+
+
+class RunOnPlotParams(PlotInStore):
+    """
+    One plot of a cross-plot run (CAP-26): the tool run read-only on the tracks named, nothing written. Only a tool whose results are numbers, tables or graphs may run on a set.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    tool: str = Field(default=..., description="""The tool's name.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
+                       'ShowFormMessage',
+                       'ShowResultsMessage',
+                       'RunOnPlotParams',
+                       'GatherRunsParams',
+                       'ListedStep']} })
+    track_names: list[str] = Field(default=..., description="""The tracks to run it on, by name (ignoring case), in the order the tool takes them.""", json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotResult', 'RunOnPlotParams', 'GatherRunsParams']} })
+    parameters: Optional[list[ParameterValue]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'ToolDeclaration',
+                       'CrossPlotResult',
+                       'RunToolMessage',
+                       'RunOnPlotParams',
+                       'GatherRunsParams']} })
+    store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
+                       'PlotParams',
+                       'CreateCatalogueReply',
+                       'ImportParams',
+                       'AddPlotFileParams',
+                       'FolderRunsParams',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ToteParams',
+                       'ReviewFlagListed',
+                       'FigureIdParams',
+                       'ExportImageParams',
+                       'OpenRevisionParams',
+                       'HostRequest']} })
+    item: str = Field(default=..., description="""The plot's id.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
+                       'SourceTrackRef',
+                       'TrackSupply',
+                       'ItemRevision',
+                       'FavouritePlot',
+                       'CoverageReport',
+                       'CoverageSource',
+                       'CoverageItem',
+                       'ReviewFlag',
+                       'FigureSource',
+                       'LoggedExport',
+                       'PlotInStore',
+                       'PlotParams',
+                       'ImportReply',
+                       'AddPlotFileReply',
+                       'FolderRun',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ToteParams',
+                       'ItemAsked',
+                       'FigureIdParams',
+                       'ExportImageParams',
+                       'OpenRevisionParams',
+                       'HostRequest']} })
+
+
+class GatherRunsParams(ConfiguredBaseModel):
+    """
+    Each plot's run of a cross-plot run, gathered into one result with its provenance (CAP-26, CAP-27, CAP-30). Plots the run did not reach are listed as not_reached.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    tool: str = Field(default=..., description="""The tool's name.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
+                       'ShowFormMessage',
+                       'ShowResultsMessage',
+                       'RunOnPlotParams',
+                       'GatherRunsParams',
+                       'ListedStep']} })
+    track_names: list[str] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotResult', 'RunOnPlotParams', 'GatherRunsParams']} })
+    parameters: Optional[list[ParameterValue]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'ToolDeclaration',
+                       'CrossPlotResult',
+                       'RunToolMessage',
+                       'RunOnPlotParams',
+                       'GatherRunsParams']} })
+    runs: list[CrossPlotRun] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['GatherRunsParams', 'FolderRunsReply']} })
+    agent: AgentRef = Field(default=..., description="""Who ran it.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
+                       'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
+                       'GatherRunsParams',
+                       'ImportParams',
+                       'AddPlotFileParams',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ListedStep',
+                       'ExportImageParams',
+                       'HostRequest']} })
+    started: str = Field(default=..., description="""When the run began.""", json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotResult', 'GatherRunsParams']} })
+
+    @field_validator('started')
+    def pattern_started(cls, v):
+        pattern=re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid started format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid started format: {v}"
+            raise ValueError(err_msg)
+        return v
 
 
 class NarrativeChoices(ConfiguredBaseModel):
@@ -13075,9 +13453,11 @@ class ImportParams(NarrativeChoices):
                        'ImportNarrativeParams',
                        'ImportSensorParams']} })
     agent: AgentRef = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13195,9 +13575,11 @@ class AddPlotFileParams(ConfiguredBaseModel):
                        'ImportNarrativeParams',
                        'ImportSensorParams']} })
     agent: AgentRef = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13262,6 +13644,7 @@ class AddPlotFileReply(ConfiguredBaseModel):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -13359,7 +13742,7 @@ class FolderRun(ConfiguredBaseModel):
 class FolderRunsReply(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
-    runs: list[FolderRun] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['FolderRunsReply']} })
+    runs: list[FolderRun] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['GatherRunsParams', 'FolderRunsReply']} })
 
 
 class PreviewNarrativeParams(ConfiguredBaseModel):
@@ -13374,9 +13757,11 @@ class PreviewNarrativeParams(ConfiguredBaseModel):
                        'ImportNarrativeParams',
                        'ImportSensorParams']} })
     agent: Optional[AgentRef] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -13695,7 +14080,11 @@ class NarrativePreview(ConfiguredBaseModel):
                        'NarrativePreview',
                        'SensorPreview',
                        'ListedStep']} })
-    content_hash: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['SourceRef', 'PayloadRef', 'NarrativePreview', 'SensorPreview']} })
+    content_hash: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['SourceRef',
+                       'PayloadRef',
+                       'CrossPlotRun',
+                       'NarrativePreview',
+                       'SensorPreview']} })
     earlier: Optional[list[EarlierRead]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativePreview', 'SensorPreview']} })
     already: Optional[int] = Field(default=None, description="""Entries the plot has already: the same time, source and text.""", json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativePreview']} })
 
@@ -13777,9 +14166,11 @@ class PreviewSensorParams(ConfiguredBaseModel):
                        'ImportNarrativeParams',
                        'ImportSensorParams']} })
     agent: Optional[AgentRef] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -14099,7 +14490,11 @@ class SensorPreview(ConfiguredBaseModel):
                        'NarrativePreview',
                        'SensorPreview',
                        'ListedStep']} })
-    content_hash: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SourceRef', 'PayloadRef', 'NarrativePreview', 'SensorPreview']} })
+    content_hash: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SourceRef',
+                       'PayloadRef',
+                       'CrossPlotRun',
+                       'NarrativePreview',
+                       'SensorPreview']} })
     earlier: list[EarlierRead] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativePreview', 'SensorPreview']} })
 
     @field_validator('content_hash')
@@ -14315,6 +14710,7 @@ class ReviewFlagListed(ReviewFlag):
                        'TmaView',
                        'BrowserCatalogue',
                        'BrowserPlot',
+                       'CrossPlotRun',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -14389,9 +14785,11 @@ class OpenParams(PlotParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -14481,9 +14879,11 @@ class HistoryParams(PlotParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -14517,13 +14917,18 @@ class ListedStep(ConfiguredBaseModel):
                        'ListedStep',
                        'HostRequest']} })
     tool: Optional[str] = Field(default=None, description="""The tool that made it; null for an edit made without one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'ShowFormMessage',
                        'ShowResultsMessage',
+                       'RunOnPlotParams',
+                       'GatherRunsParams',
                        'ListedStep']} })
     agent: str = Field(default=..., description="""Who made it: each of its records' agents, once.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -14631,9 +15036,11 @@ class MoveParams(PlotParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -14701,9 +15108,11 @@ class GotoParams(MoveParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -14790,9 +15199,11 @@ class SetColourParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -14872,9 +15283,11 @@ class SetHiddenParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -14952,9 +15365,11 @@ class SetTrackFrequenciesParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15021,9 +15436,11 @@ class SetViewParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15091,9 +15508,11 @@ class AddAnnotationParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15188,9 +15607,11 @@ class EditAnnotationParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15259,9 +15680,11 @@ class DeleteFeaturesParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15324,9 +15747,11 @@ class SetNorthArrowParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15389,9 +15814,11 @@ class AddNarrativeParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15471,9 +15898,11 @@ class EditNarrativeParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15558,9 +15987,11 @@ class ImportNarrativeParams(NarrativeChoices, PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -15727,9 +16158,11 @@ class NarrativeParams(PlotParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -16035,9 +16468,11 @@ class SensorsParams(PlotParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -16423,9 +16858,11 @@ class ResolveAmbiguityParams(PlotChangeParams, AmbiguityResolution):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -16497,9 +16934,11 @@ class ImportSensorParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -16626,9 +17065,11 @@ class SetArrayOffsetParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -16697,9 +17138,11 @@ class CutsParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -16771,9 +17214,11 @@ class TmaResidualsParams(PlotParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -16950,9 +17395,11 @@ class TmaCreateParams(PlotChangeParams, TmaRequest):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -17123,9 +17570,11 @@ class TmaSuggestParams(PlotParams, TmaRequest):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -17329,9 +17778,11 @@ class TmaSplitLegParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -17434,9 +17885,11 @@ class TmaExcludeCutParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -17523,9 +17976,11 @@ class EditTrackParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -17626,9 +18081,11 @@ class SplitTrackParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -17745,9 +18202,11 @@ class MergeTracksParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -17834,9 +18293,11 @@ class FindJumpsParams(PlotParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -18028,9 +18489,11 @@ class RemoveJumpsParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -18117,9 +18580,11 @@ class SmoothingPreviewParams(PlotParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -18213,9 +18678,11 @@ class SmoothTrackParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -18508,9 +18975,11 @@ class MarkFixParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -18578,9 +19047,11 @@ class CoverageParams(PlotParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -18725,9 +19196,11 @@ class TakeNewDataParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -18889,9 +19362,11 @@ class SetSourcePreferenceParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -18981,9 +19456,11 @@ class LinkTracksParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -19055,9 +19532,11 @@ class DismissNewDataParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -19119,9 +19598,11 @@ class ClearReviewFlagParams(PlotChangeParams):
                        'HostRequest']} })
     base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     agent: AgentRef = Field(default=..., description="""Who made the change, recorded in provenance (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -19348,9 +19829,11 @@ class ExportImageParams(ConfiguredBaseModel):
                        'OpenRevisionParams',
                        'HostRequest']} })
     agent: AgentRef = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -20120,9 +20603,11 @@ class HostRequest(ConfiguredBaseModel):
                        'ExportImageParams',
                        'HostRequest']} })
     agent: AgentRef = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
                        'PlotParams',
                        'SetTagsParams',
                        'RenameTagParams',
+                       'GatherRunsParams',
                        'ImportParams',
                        'AddPlotFileParams',
                        'PreviewNarrativeParams',
@@ -20186,7 +20671,7 @@ class HostAnswerParams(ConfiguredBaseModel):
                        'OpenRevisionParams',
                        'HostRequest',
                        'HostAnswerParams']} })
-    result: Optional[ExportedImage] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ShowResultsMessage', 'HostAnswerParams']} })
+    result: Optional[ExportedImage] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotRun', 'ShowResultsMessage', 'HostAnswerParams']} })
     problem: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserCatalogue',
                        'PlotSketch',
                        'ImageSources',
@@ -20308,6 +20793,9 @@ SketchTrack.model_rebuild()
 BrowserArea.model_rebuild()
 BrowserPeriod.model_rebuild()
 BrowserState.model_rebuild()
+CrossPlotRun.model_rebuild()
+CrossPlotTable.model_rebuild()
+CrossPlotResult.model_rebuild()
 TimelineEntry.model_rebuild()
 WebviewMessageBase.model_rebuild()
 ReadyMessage.model_rebuild()
@@ -20413,6 +20901,8 @@ RenameTagParams.model_rebuild()
 TaggedPlot.model_rebuild()
 PlotLeftOut.model_rebuild()
 TagsReply.model_rebuild()
+RunOnPlotParams.model_rebuild()
+GatherRunsParams.model_rebuild()
 NarrativeChoices.model_rebuild()
 ImportParams.model_rebuild()
 ImportReply.model_rebuild()

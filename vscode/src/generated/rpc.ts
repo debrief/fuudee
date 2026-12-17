@@ -11,6 +11,8 @@ import type {
   CoverageReply,
   CreateCatalogueParams,
   CreateCatalogueReply,
+  CrossPlotResult,
+  CrossPlotRun,
   CutsParams,
   DeleteFeaturesParams,
   DismissNewDataParams,
@@ -26,6 +28,7 @@ import type {
   FindJumpsParams,
   FolderRunsParams,
   FolderRunsReply,
+  GatherRunsParams,
   GotoParams,
   HistoryParams,
   HistoryReply,
@@ -64,6 +67,7 @@ import type {
   RepTracksReply,
   ResolveAmbiguityParams,
   ReviewFlagsReply,
+  RunOnPlotParams,
   SensorImportReply,
   SensorPreview,
   SensorsParams,
@@ -105,6 +109,8 @@ import type {
  * what it takes and what it answers. */
 export interface RpcMethods {
   "debrief/tools_for_selection": { params: ToolsForSelectionParams; reply: ToolsForSelectionReply };
+  "debrief/run_on_plot": { params: RunOnPlotParams; reply: CrossPlotRun };
+  "debrief/gather_runs": { params: GatherRunsParams; reply: CrossPlotResult };
   "debrief/stores": { params: NoParams; reply: StoresReply };
   "debrief/create_catalogue": { params: CreateCatalogueParams; reply: CreateCatalogueReply };
   "debrief/set_tags": { params: SetTagsParams; reply: TagsReply };

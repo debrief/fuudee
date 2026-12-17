@@ -28,6 +28,7 @@ imports:
   - figures
   - tma
   - browser
+  - crossplot
   - messages
   - history
   - rpc

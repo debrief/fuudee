@@ -1690,6 +1690,162 @@
       "title": "CreateCatalogueReply",
       "type": "object"
     },
+    "CrossPlotOutcomeEnum": {
+      "description": "What became of one plot of a cross-plot run (CAP-27).",
+      "enum": [
+        "contributed",
+        "skipped",
+        "failed",
+        "not_reached"
+      ],
+      "title": "CrossPlotOutcomeEnum",
+      "type": "string"
+    },
+    "CrossPlotResult": {
+      "additionalProperties": false,
+      "description": "A tool's results across a set of plots, gathered into one, with every plot of the set and what became of it (CAP-26, CAP-27).",
+      "properties": {
+        "agent": {
+          "$ref": "#/$defs/AgentRef"
+        },
+        "ended": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+          "type": "string"
+        },
+        "parameters": {
+          "items": {
+            "$ref": "#/$defs/ParameterValue"
+          },
+          "type": "array"
+        },
+        "plots": {
+          "description": "Every plot of the set, in the order given, without its result.",
+          "items": {
+            "$ref": "#/$defs/CrossPlotRun"
+          },
+          "type": "array"
+        },
+        "started": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+          "type": "string"
+        },
+        "tables": {
+          "items": {
+            "$ref": "#/$defs/CrossPlotTable"
+          },
+          "type": "array"
+        },
+        "tool": {
+          "description": "The tool's name.",
+          "type": "string"
+        },
+        "tool_title": {
+          "type": "string"
+        },
+        "tool_version": {
+          "type": "string"
+        },
+        "track_names": {
+          "description": "The tracks the tool worked on in every plot, by name, in the order given.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "tool",
+        "tool_title",
+        "tool_version",
+        "track_names",
+        "parameters",
+        "agent",
+        "started",
+        "ended",
+        "tables",
+        "plots"
+      ],
+      "title": "CrossPlotResult",
+      "type": "object"
+    },
+    "CrossPlotRun": {
+      "additionalProperties": false,
+      "description": "One plot of a cross-plot run, and what became of it (CAP-27). A plot that contributed has its content hash as it was read, and its result while the run's results are being gathered.",
+      "properties": {
+        "content_hash": {
+          "description": "The plot's content hash when the tool read it (SUB-19).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "item": {
+          "description": "The plot's id.",
+          "type": "string"
+        },
+        "outcome": {
+          "$ref": "#/$defs/CrossPlotOutcomeEnum"
+        },
+        "reason": {
+          "description": "Why it was skipped or failed, for the analyst.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ToolResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The tool's result on this plot; left out of a gathered result's provenance."
+        },
+        "store": {
+          "description": "The store's id in the analyst's configuration.",
+          "type": "string"
+        },
+        "title": {
+          "description": "The plot's title, as its row names it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "outcome",
+        "store",
+        "item"
+      ],
+      "title": "CrossPlotRun",
+      "type": "object"
+    },
+    "CrossPlotTable": {
+      "additionalProperties": false,
+      "description": "One of the tool's tables, gathered from every plot that contributed: a Plot column first, naming each row's plot, and the plot itself for each row, so an outlier leads to the plot that produced it (CAP-30).",
+      "properties": {
+        "plots": {
+          "description": "Each row's plot, in the table's order.",
+          "items": {
+            "$ref": "#/$defs/PlotInStore"
+          },
+          "type": "array"
+        },
+        "table": {
+          "$ref": "#/$defs/NonSpatialResult"
+        }
+      },
+      "required": [
+        "table",
+        "plots"
+      ],
+      "title": "CrossPlotTable",
+      "type": "object"
+    },
     "CutChosenMessage": {
       "additionalProperties": false,
       "description": "Map to host: the analyst asked for a cut's menu (feature_id, the cut), by right-clicking it or pressing and holding it on a touch screen: keep port, keep starboard, ambiguous again, or select it.",
@@ -3243,6 +3399,55 @@
         "time_zone"
       ],
       "title": "FormatSettings",
+      "type": "object"
+    },
+    "GatherRunsParams": {
+      "additionalProperties": false,
+      "description": "Each plot's run of a cross-plot run, gathered into one result with its provenance (CAP-26, CAP-27, CAP-30). Plots the run did not reach are listed as not_reached.",
+      "properties": {
+        "agent": {
+          "$ref": "#/$defs/AgentRef",
+          "description": "Who ran it."
+        },
+        "parameters": {
+          "items": {
+            "$ref": "#/$defs/ParameterValue"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "runs": {
+          "items": {
+            "$ref": "#/$defs/CrossPlotRun"
+          },
+          "type": "array"
+        },
+        "started": {
+          "description": "When the run began.",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+          "type": "string"
+        },
+        "tool": {
+          "description": "The tool's name.",
+          "type": "string"
+        },
+        "track_names": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "tool",
+        "track_names",
+        "runs",
+        "agent",
+        "started"
+      ],
+      "title": "GatherRunsParams",
       "type": "object"
     },
     "GotoParams": {
@@ -7959,6 +8164,48 @@
         "revision"
       ],
       "title": "RevisionShown",
+      "type": "object"
+    },
+    "RunOnPlotParams": {
+      "additionalProperties": false,
+      "description": "One plot of a cross-plot run (CAP-26): the tool run read-only on the tracks named, nothing written. Only a tool whose results are numbers, tables or graphs may run on a set.",
+      "properties": {
+        "item": {
+          "description": "The plot's id.",
+          "type": "string"
+        },
+        "parameters": {
+          "items": {
+            "$ref": "#/$defs/ParameterValue"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "store": {
+          "description": "The store's id in the analyst's configuration.",
+          "type": "string"
+        },
+        "tool": {
+          "description": "The tool's name.",
+          "type": "string"
+        },
+        "track_names": {
+          "description": "The tracks to run it on, by name (ignoring case), in the order the tool takes them.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "tool",
+        "track_names",
+        "store",
+        "item"
+      ],
+      "title": "RunOnPlotParams",
       "type": "object"
     },
     "RunToolMessage": {
@@ -14107,6 +14354,13 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "set_of_plots": {
+          "description": "Only the tools that can run on a set of plots, giving results and changing no plot (CAP-26).",
+          "type": [
+            "boolean",
+            "null"
+          ]
         }
       },
       "required": [

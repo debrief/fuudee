@@ -414,6 +414,19 @@ export class ToolService {
   }
 
   /**
+   * Run a tool read-only on one plot of a set, on the tracks named once for the set
+   * (CAP-26; decision 16 Dec 2026): what became of the plot, and its result if it ran.
+   */
+  async runOnPlot(params: RpcParams<"debrief/run_on_plot">): Promise<RpcReply<"debrief/run_on_plot">> {
+    return this.call("debrief/run_on_plot", params);
+  }
+
+  /** Gather a set's runs into one result, a Plot column first, every plot listed (CAP-27, CAP-30). */
+  async gatherRuns(params: RpcParams<"debrief/gather_runs">): Promise<RpcReply<"debrief/gather_runs">> {
+    return this.call("debrief/gather_runs", params);
+  }
+
+  /**
    * Colour tracks, or hide or show features: a recorded, undoable step like any
    * change (SUB-22, decision 12 Oct). Fails with CONFLICT if the plot changed since base.
    */

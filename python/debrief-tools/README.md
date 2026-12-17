@@ -38,6 +38,8 @@ It prints `{"port": N, "tools": M}` once it is listening. The VS Code extension:
 | `tools/list` |  |  |  | The tools the libraries declare and every method not the protocol's, each with its input schema, and the tools unavailable. |
 | `tools/call` |  |  |  | Runs a tool on a plot, in the worker, or a method tools/list offers; it may change the plot. |
 | `debrief/tools_for_selection` |  |  | `debrief.tools_for_selection` | The tools on offer for a selection, by its feature kinds (TL-08). |
+| `debrief/run_on_plot` |  |  | `debrief.run_on_plot` | Runs a tool read-only on one plot of a set, on the tracks named; writes nothing. |
+| `debrief/gather_runs` |  | yes | `debrief.gather_runs` | Gathers each plot's run of a set into one result, a Plot column first, with every plot and what became of it. |
 | `debrief/stores` |  |  | `debrief.stores` | The stores in the analyst's configuration. |
 | `debrief/create_catalogue` |  |  | `debrief.create_catalogue` | Creates an empty catalogue in a folder and adds it to the configuration. |
 | `debrief/set_tags` |  | yes | `debrief.set_tags` | Adds tags to plots and removes them, ignoring case; not a step in any plot's history. |
@@ -104,7 +106,8 @@ It prints `{"port": N, "tools": M}` once it is listening. The VS Code extension:
 
 More on some of them:
 
-- `debrief/tools_for_selection` (`{"kinds": ["track", "track"]}`), which returns the names of the tools on offer;
+- `debrief/tools_for_selection` (`{"kinds": ["track", "track"]}`), which returns the names of the tools on offer; with `"set_of_plots": true`, only those that can run across a set of plots;
+- cross-plot runs (CAP-26, [design note](../../docs/notes/cross-plot-runs.md)): `debrief/run_on_plot` (`{"store", "item", "tool", "track_names", "parameters"}`) runs a tool read-only on one plot, on the tracks named, and says whether it `contributed` (with its `content_hash` and `result`) or was `skipped` or `failed`, and why; `debrief/gather_runs` (`{"tool", "track_names", "parameters", "runs", "agent", "started"}`) gathers the runs into one result, a Plot column first, listing every plot;
 - `debrief/stores`, `debrief/create_catalogue` and `debrief/import` (`{"store", "path", "agent"}`: a REP file, a legacy `.dpf` plot, or a Word (`.docx`, `.doc`) or PDF narrative, a plot of its entries, or of an ASW document's track named `track_name`; returns the new item and what was not imported, `omitted`). `debrief/import_rep` is the same method under its old name;
 - `debrief/add_plot_file` (`{"store", "path", "agent"}`): adds a Debrief plot file received from a colleague, with its whole history, after checking the history's checksums; returns the new `item`, its `title` and how many `steps` came with it;
 - a plot's history (SUB-21), each taking `{"store", "item"}`:
@@ -147,6 +150,16 @@ A library tool's `tools/call` arguments:
 A failed run comes back as an MCP tool result with `isError: true` and a message for the analyst; the plot is untouched. A successful run returns `structuredContent: {"result": <ToolResult>, "changed": bool}`, with the same JSON in a text block for agents that read only text. Every result says how the run ended in `_meta["debrief/outcome"]`: `changed`, `unchanged`, `refused`, `failed`, `conflict`, `timed_out`, `crashed`, `saved_as_new_plot` or `needs_newer_schema_confirmed`, the same words the service's and the extension's logs use.
 
 The service negotiates the protocol version (2025-06-18 or 2025-03-26), refuses bodies over 10 MB, and answers malformed requests with JSON-RPC errors.
+
+## Across a set of plots, unattended (CAP-31)
+
+```
+python -m debrief_tools run-across --tool core.track_summary --track NELSON --track BLUE \
+    --tag "Trial K" [--store STORE] [--plot STORE:ITEM] [--param name=value] \
+    [--jobs N] [--timeout SECONDS] [--out result.json] [--agent NAME] [--config PATH]
+```
+
+Runs the tool on every plot chosen (by tag across the configured catalogues, by store, or one by one), several at once in worker processes, and writes the gathered `CrossPlotResult` as JSON. A `--param` value is read as JSON, else as text. Progress ("3 of 40 plots") and a line on what became of the set go to stderr. Ctrl+C lists the plots not yet run as not reached and still writes the result. Exit status: 0 every plot contributed, 1 some did not, 2 refused.
 
 ## Security
 
