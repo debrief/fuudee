@@ -2,6 +2,13 @@
 
 The data-file schema is versioned independently of Debrief (SUB-12). Before 1.0.0 there is no migration guarantee (SUB-13).
 
+## 0.0.27 (17 Dec 2026)
+
+- Run variables (CAP-39, CAP-40; decision, product owner, 17 Dec 2026; [design note](../docs/notes/cross-run-studies.md)):
+  - `StacItemProperties` gains `debrief:variables`, a list of `RunVariable` (`name`, 1 to 40 characters without spaces at either end; `number` or `text`), the run's variables as its REP file's `;;VAR:` lines give them, in file order. Catalogue metadata, as the title is: not a step in the plot's history. Rules: a number or text, not both; no name twice, ignoring case. Left out, the plot has none, as every earlier item.
+  - `CrossPlotRun` gains `variables`, the plot's run variables from its item, so a saved result (`saved_result`) says which run was which; the same rules hold for each run listed.
+- Before 1.0.0 a file of an earlier version opens only through a registered migration (SUB-13); without one, plots written as the earlier version must be imported or built again.
+
 ## 0.0.26 (16 Dec 2026)
 
 - Saved cross-plot results (CAP-26, CAP-27, SUB-23; decision, product owner, 16 Dec 2026: listed in the Catalogues tree and the Plot browser; [design note](../docs/notes/cross-plot-runs.md)):

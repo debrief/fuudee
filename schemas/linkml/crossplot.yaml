@@ -13,6 +13,7 @@ imports:
   - prov
   - tools
   - browser
+  - stac
 
 description: >-
   A tool run across a set of plots (CAP-26, CAP-27, CAP-30, CAP-31;
@@ -44,6 +45,11 @@ classes:
       outcome: {range: CrossPlotOutcomeEnum, required: true}
       reason: {description: "Why it was skipped or failed, for the analyst."}
       content_hash: {description: "The plot's content hash when the tool read it (SUB-19)."}
+      variables:
+        description: The plot's run variables, from its item (CAP-39, CAP-40).
+        range: RunVariable
+        multivalued: true
+        inlined_as_list: true
       result:
         description: The tool's result on this plot; left out of a gathered result's provenance.
         range: ToolResult

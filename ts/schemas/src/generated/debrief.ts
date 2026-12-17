@@ -1661,6 +1661,10 @@ export interface CrossPlotRun {
    * The plot's title, as its row names it.
    */
   title?: string | null;
+  /**
+   * The plot's run variables, from its item (CAP-39, CAP-40).
+   */
+  variables?: RunVariable[] | null;
 }
 /**
  * What a tool run returns (TL-11). Any combination of parts may be present.
@@ -2265,6 +2269,23 @@ export interface Viewport {
    * @maxItems 4
    */
   bbox: [number, number, number, number];
+}
+/**
+ * One variable of a simulation run (CAP-39): its name and its value, a number when the source's value reads as one, text otherwise. Exactly one of number and text is given.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "RunVariable".
+ */
+export interface RunVariable {
+  /**
+   * As the source names it, 1 to 40 characters, no spaces at either end.
+   */
+  name: string;
+  number?: number | null;
+  /**
+   * The value as text, 1 character or more, no spaces at either end.
+   */
+  text?: string | null;
 }
 /**
  * One of the tool's tables, gathered from every plot that contributed: a Plot column first, naming each row's plot, and the plot itself for each row, so an outlier leads to the plot that produced it (CAP-30).
@@ -6637,6 +6658,10 @@ export interface StacItemProperties {
    * Who last changed the item's tags, and when (BRW-42).
    */
   "debrief:tags_changed"?: TagsChanged | null;
+  /**
+   * The run's variables, as its source gives them in `;;VAR:` lines, in file order (CAP-39), so plots of one trial can be told apart, sorted and grouped, and a cross-plot result carries them (CAP-40). The source's, as the title is: catalogue metadata, not a step in the plot's history. No two of one name, ignoring case.
+   */
+  "debrief:variables"?: RunVariable[] | null;
   description?: string | null;
   end_datetime?: string | null;
   start_datetime?: string | null;
