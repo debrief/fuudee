@@ -1,0 +1,17 @@
+{
+ "shots": [
+  {
+   "source": "guides/interaction-models/collation.md",
+   "url": "guides/interaction-models/collation/",
+   "title": "Collation",
+   "file": "guides-interaction-models-collation.png"
+  },
+  {
+   "source": "guides/interaction-models/plot-browser.md",
+   "url": "guides/interaction-models/plot-browser/",
+   "title": "Plot browser",
+   "file": "guides-interaction-models-plot-browser.png"
+  }
+ ],
+ "more": 0
+}
