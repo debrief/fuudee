@@ -1,0 +1,3 @@
+/* The Plot browser's page in VS Code: the editor tab, whole. The playground's panel sizes it itself. */
+html, body, #root { height: 100%; margin: 0; padding: 0; }
+body { background: var(--vscode-editor-background); color: var(--vscode-foreground); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }

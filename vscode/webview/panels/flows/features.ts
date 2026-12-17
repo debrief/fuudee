@@ -5,6 +5,7 @@
  * this list, so a feature's commands are offered in both or neither.
  */
 import { BEARINGS_COMMANDS, registerBearings } from "./bearings.js";
+import { BROWSER_COMMANDS, registerBrowser } from "./browser.js";
 import { COLLATION_COMMANDS, registerCollation } from "./collation.js";
 import { EXPORT_COMMANDS, registerExport } from "./exportimage.js";
 import { NARRATIVE_COMMANDS, registerNarrativeImport } from "./narrative.js";
@@ -33,6 +34,7 @@ export const FEATURES: readonly Feature[] = [
   { name: "Bearings and TMA", commands: BEARINGS_COMMANDS, register: registerBearings },
   { name: "The Tools' entries for the Outline's selection", commands: OPERATION_FEATURE_COMMANDS, register: registerOperations },
   { name: "Collation", commands: COLLATION_COMMANDS, register: registerCollation },
+  { name: "The Plot browser", commands: BROWSER_COMMANDS, register: registerBrowser },
   { name: "Reading sensor data", commands: SENSOR_COMMANDS, register: registerSensorImport },
   { name: "Reading narrative", commands: NARRATIVE_COMMANDS, register: registerNarrativeImport },
   { name: "Exported images", commands: EXPORT_COMMANDS, register: registerExport },

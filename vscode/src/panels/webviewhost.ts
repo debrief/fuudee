@@ -40,6 +40,7 @@ export const RETAIN_CONTEXT_WHEN_HIDDEN: Readonly<Record<string, boolean>> = {
   "debrief.form": true,
   "debrief.results": true,
   "debrief.annotation": true,
+  "debrief.plotBrowser": true,
 };
 
 /** Whether this view or panel type's page is kept while hidden; false for one not listed. */

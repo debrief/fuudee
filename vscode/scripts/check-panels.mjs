@@ -22,6 +22,13 @@ const problem = (where, what) => problems.push(`${where}: ${what}`);
 const ONE_HOST = {
   // VS Code's walkthroughs are its Get Started page (contributes.walkthroughs), not a view.
   Walkthroughs: () => (manifest.contributes.walkthroughs?.length ? undefined : "package.json has no contributes.walkthroughs"),
+  // VS Code's Plot browser is an editor tab (src/panels/browser.ts, BRW-35), not a view: its page opens by its commands.
+  "Plot browser": () =>
+    !/export const BROWSER_TITLE = "Plot browser"/.test(read("src/panels/browser.ts"))
+      ? 'src/panels/browser.ts does not title its tab "Plot browser"'
+      : !manifest.contributes.commands.some((c) => c.command === "debrief.browsePlots")
+        ? "package.json has no command debrief.browsePlots to open it"
+        : undefined,
 };
 /** The playground's panels always on the page, whatever a demo lists (host.ts: "Time, the Outline ... are always there"). */
 const ALWAYS = new Set(["time", "outline"]);

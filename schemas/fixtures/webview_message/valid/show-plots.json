@@ -1,0 +1,71 @@
+{
+  "kind": "show_plots",
+  "browser": {
+    "catalogues": [
+      {
+        "store": "trial-k",
+        "catalogue": "trial-k",
+        "title": "Trial K"
+      },
+      {
+        "store": "castle",
+        "catalogue": "castle-26",
+        "title": "CASTLE 26",
+        "read_only": true
+      },
+      {
+        "store": "gone",
+        "title": "Old study",
+        "problem": "No catalogue found at /data/old"
+      }
+    ],
+    "plots": [
+      {
+        "store": "trial-k",
+        "item": "run-3",
+        "title": "Trial K, run 3",
+        "start": "2026-11-03T09:00:00.000Z",
+        "end": "2026-11-03T11:30:00.000Z",
+        "bbox": [
+          -4.2,
+          50.2,
+          -3.9,
+          50.4
+        ],
+        "platforms": [
+          "NELSON",
+          "RED ONE"
+        ],
+        "tags": [
+          "Trial K"
+        ],
+        "tags_changed": {
+          "by": "Ian Mayo",
+          "at": "2026-12-15T10:00:00.000Z"
+        },
+        "favourite": true
+      }
+    ],
+    "open": {
+      "store": "trial-k",
+      "item": "run-3"
+    },
+    "missing_favourites": 1
+  },
+  "browser_state": {
+    "text": "red",
+    "stores": [
+      "trial-k"
+    ],
+    "tags": [
+      "trial k"
+    ],
+    "favourites_only": false,
+    "period": {
+      "start": "2026-11-03T00:00:00.000Z"
+    },
+    "sort": "period",
+    "descending": true,
+    "filters_folded": false
+  }
+}

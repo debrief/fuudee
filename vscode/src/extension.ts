@@ -6,12 +6,12 @@
  */
 import { userInfo } from "node:os";
 import * as vscode from "vscode";
-import type { AmbiguityResolution, AnnotationSpec, ContextTracksEnum, LineStringGeometry, CoverageReport, KnownStore, FigureSource, RevisionShown, NarrativeSpec, ReviewFlag, ReviewFlagListed, TimelineEntry, ParameterValue, PlotView, SharedState, SharedStateChange, TimeRange, TmaRequest, TmaView, ToolDeclaration, ToteResult, ToteView as ToteChoice, TrackEdit } from "@debrief/schemas";
+import type { AmbiguityResolution, BrowserView, AnnotationSpec, ContextTracksEnum, LineStringGeometry, CoverageReport, KnownStore, FigureSource, RevisionShown, NarrativeSpec, ReviewFlag, ReviewFlagListed, TimelineEntry, ParameterValue, PlotView, SharedState, SharedStateChange, TimeRange, TmaRequest, TmaView, ToolDeclaration, ToteResult, ToteView as ToteChoice, TrackEdit } from "@debrief/schemas";
 import { formatBearing, formatPosition, formatQuantity, formatTime, parsePosition, POSITION_EXAMPLE, UNIT_LABELS } from "@debrief/kernel";
 import { defaultPivotIndex, describeDistance, describeSpeed, describeTurn, FIX_PROMPT, FIX_PROMPT_DR, fixIndexAt, fixMeans, fixToEdit, jumpSpeed, legNow, mergedName, mergePlan, periodIndices, readArrayOffset, arrayOffsetTitle, readBearing, readDistance, readSpeed, readTurn } from "../webview/trackedit.js";
 import { legExtent, reckoningOf, type Anchor } from "@debrief/kernel";
 import { MODE_LABELS, REMEMBERED_IN_VSCODE, type PlottingMode } from "./importmode.js";
-import { addStore, DEFAULT_TMA_ERROR_CUT_OFF, loadConfig, narrativeAnswers, removeStore, sameLocation, tmaErrorCutOff, trackImportMode, updateConfig, withNarrativeAnswers, withTmaErrorCutOff, withTrackImportMode, type TrackImportMode } from "@debrief/config";
+import { addStore, DEFAULT_TMA_ERROR_CUT_OFF, favourites, loadConfig, narrativeAnswers, removeStore, sameLocation, tmaErrorCutOff, trackImportMode, updateConfig, withNarrativeAnswers, withTmaErrorCutOff, withFavourite, withTrackImportMode, type TrackImportMode } from "@debrief/config";
 import { changedSince, historyOnDisk, knownStores, openPlot, plotFile, type OpenedPlot } from "./catalogue.js";
 import { existsSync, statSync, unwatchFile, watchFile } from "node:fs";
 import { mkdir, realpath, rename, rm, stat, unlink, writeFile } from "node:fs/promises";
@@ -23,6 +23,8 @@ import { cutChoices, cutNow, cutTitle, describeCut, featureName, KEEP_CHOICES, p
 import { AnnotationPanel } from "./panels/annotation.js";
 import { FormPanel } from "./panels/form.js";
 import { MapPanel } from "./panels/map.js";
+import { OPEN_AT_START, PlotBrowserPanel } from "./panels/browser.js";
+import { browserView, favouritePlot, registerBrowser, tagPlots, type BrowserHost } from "../webview/panels/flows/browser.js";
 import { ResultsPanel } from "./panels/results.js";
 import { TIME_VIEW, TimeView } from "./panels/timeview.js";
 import { TOTE_VIEW, ToteView } from "./panels/toteview.js";
@@ -141,6 +143,10 @@ export interface DebriefApi {
   coverage: () => CoverageReport | undefined;
   /** A message to the extension as the Coverage page sends it, for tests. */
   coverageMessage: (message: unknown) => void;
+  /** Whether the Plot browser's page has loaded, and what it shows, for tests and agents. */
+  browserShown: () => { showing: boolean; open: boolean; view?: BrowserView };
+  /** A message to the extension as if the Plot browser's page had sent it, for tests. */
+  browserMessage: (message: unknown) => Promise<void>;
   /** A message to the extension as if the Bearings view had sent it (tests); from, as if from the page in the panel or popped out, which is refused unless live. */
   bearingsMessage: (message: unknown, from?: BearingsWhere) => Promise<void>;
   /** What the Catalogues tree marks: new data and review flags (CAP-10, CAP-12), for tests and agents. */
@@ -2217,6 +2223,45 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
   // For agents and tests: anything Coverage can ask, without the page.
   command("debrief.collate", (ask: CoverageAsk) => collate(ask));
 
+  // --- The Plot browser (docs/plot-browser-srd.md) ---------------------------------------
+  // One editor tab drawing the shared component; its commands, tagging and favourites are the
+  // shared flow's (webview/panels/flows/browser.ts), the same in the playground (BRW-01, PAR-09).
+  const readFavourites = () => {
+    try {
+      return favourites(loadConfig(configFile));
+    } catch {
+      return [];
+    }
+  };
+  const openNow = () => (session.current ? { store: session.current.store.id, item: session.current.item.id } : undefined);
+  const browserHost: BrowserHost = {
+    ...flowHost,
+    catalogues: () => catalogues.read(),
+    favourites: readFavourites,
+    setFavourite: async (favourite, on) => void updateConfig((c) => withFavourite(c, favourite.catalogue, favourite.item, on), configFile),
+    setTags: (plots, add, remove) => service!.setTags({ plots, add, remove, agent }),
+    refreshBrowser: async () => {
+      if (browser.isOpen) browser.update(browserView(catalogues.read(), readFavourites(), openNow()));
+    },
+    showBrowser: (filters) => browser.reveal(filters),
+  };
+  const browser = new PlotBrowserPanel(
+    context.extensionUri,
+    context.workspaceState,
+    {
+      open: (plot) => vscode.commands.executeCommand("debrief.openPlot", plot.store, plot.item),
+      tags: (plots, add, remove) => tagPlots(browserHost, plots, add, remove),
+      favourite: (plot, on) => favouritePlot(browserHost, plot, on),
+      wanted: () => void browserHost.refreshBrowser(),
+    },
+    log,
+  );
+  // Plots open beside the browser when it is open, so it stays where the analyst left it (BRW-36).
+  map.column = () => (browser.isOpen ? vscode.ViewColumn.Beside : vscode.ViewColumn.One);
+  registerBrowser(host, browserHost);
+  catalogues.onDidRefresh(() => void browserHost.refreshBrowser());
+  session.onPlot(() => void browserHost.refreshBrowser());
+
   const timeRangeOf = () => {
     const extent = session.current?.item.properties;
     const start = extent?.start_datetime ?? extent?.datetime ?? undefined;
@@ -2359,6 +2404,11 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
 
   // Walkthroughs (CAP-25): VS Code's own (src/features/walkthroughs.ts).
   const { openedOnActivation, firstRun } = walkthroughCommands({ context, session, configFile, walkthroughs, catalogues, bearingsView, command, report, log, python, needService, walkthroughFolder, walkthroughStore, tickHere });
+  // Debrief's home page: the browser, when the workspace has catalogues and nothing else was opened (BRW-33).
+  void openedOnActivation.then((opened) => {
+    const home = vscode.workspace.getConfiguration("debrief").get<boolean>(OPEN_AT_START, true);
+    if (home && !opened && !session.current && !browser.isOpen && catalogues.read().catalogues.some((c) => !c.problem)) browser.reveal(undefined, true);
+  });
   startup.mark("extension", "activate_end");
   return {
     session,
@@ -2394,6 +2444,8 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
     coverageShowing: () => coverageView.showing,
     coverage: () => coverageView.report,
     coverageMessage: (message) => coverageView.receive(message),
+    browserShown: () => ({ showing: browser.showing, open: browser.isOpen, ...(browser.shown && { view: browser.shown }) }),
+    browserMessage: (message) => browser.receive(message),
     bearingsMessage: (message, from) => bearingsView.receive(message, from && (bearingsView.surfaceAt(from) ?? { where: from, post: async () => false, visible: false, show: () => {} })),
     catalogueMarks: () => catalogues.marks(),
     timelineMessage: (message) => timeline.receive(message),

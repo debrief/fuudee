@@ -63,15 +63,15 @@ describe("one source for both hosts", () => {
       const after = tours.tours[i + 1];
       expect(nextTour(tours, walkthrough.id)?.id).toBe(after?.id);
       if (after) {
-        const link = commandLink("workbench.action.openWalkthrough", [`${pkg.publisher}.${pkg.name}#${after.id}`, true]);
+        // Debrief: Walkthroughs, which puts the keyboard on the page (product owner, 28 Oct 2026).
+        const link = commandLink("debrief.walkthroughs", [after.id]);
         expect(last.endsWith(`\n\n[${nextLabel(after)}](${link})`), walkthrough.id).toBe(true);
-        expect(link).toContain(encodeURIComponent(`debrief.debrief#${after.id}`));
       } else {
         expect(last).toMatch(new RegExp(`\\*\\*${ALL_DONE}\\*\\* once this step is done`));
-        expect(last).not.toContain("openWalkthrough");
+        expect(last).not.toContain("debrief.walkthroughs");
       }
       // Only the last step offers the next walkthrough.
-      for (const step of walkthrough.steps.slice(0, -1)) expect(step.description).not.toContain("openWalkthrough");
+      for (const step of walkthrough.steps.slice(0, -1)) expect(step.description).not.toContain("debrief.walkthroughs");
     });
     expect(nextTour(tours, "nowhere")).toBeUndefined();
   });

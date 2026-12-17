@@ -1037,7 +1037,7 @@ export async function playDemo(browser, siteUrl, shot) {
   // On a phone, the one column as before, the walkthroughs first; and docked again when wide.
   await resize(page, 390, 844);
   const shown = async () => page.$$eval("#side > section", (all) => all.filter((s) => !s.hidden).map((s) => s.id));
-  assert.deepEqual(await shown(), ["panel-tour", "panel-time", "panel-tote", "panel-outline", "panel-timeline", "panel-catalogue", "panel-coverage", "panel-bearings", "panel-tools", "panel-history"]);
+  assert.deepEqual(await shown(), ["panel-tour", "panel-time", "panel-tote", "panel-outline", "panel-timeline", "panel-catalogue", "panel-coverage", "panel-browser", "panel-bearings", "panel-tools", "panel-history"]);
   assert.equal(await page.locator("#dock").isHidden(), true);
   assert.equal(await pageSideways(page), false, "at 390 px the demo does not scroll sideways");
   // The site's picture of it (the first hour post), as it opens on a laptop's 1366 × 768.
@@ -1132,7 +1132,7 @@ export async function playDemo(browser, siteUrl, shot) {
     else if (value && typeof value === "object") for (const [k, v] of Object.entries(value)) walk(v, Array.isArray(value) ? undefined : k);
   };
   walk(JSON.parse(layout));
-  const allowed = new Set(["map", "Map", ...DOCKED_PANELS, "Walkthroughs", "Time", "Tote", "Outline", "Catalogues", "Timeline", "Coverage", "Tools", "History"]);
+  const allowed = new Set(["map", "Map", ...DOCKED_PANELS, "Walkthroughs", "Time", "Tote", "Outline", "Catalogues", "Timeline", "Coverage", "Tools", "History", "Plot browser"]);
   const unexpected = [...new Set(words)].filter((w) => !allowed.has(w) && !/^\d+$/.test(w) && !/^[a-zA-Z]+$/.test(w));
   assert.deepEqual(unexpected, [], "the layout holds only panels' ids and names, numbers and Dockview's words");
   assert.doesNotMatch(layout, new RegExp(`${marker}|BLUE ONE|RED ONE|Serial|SEEN`, "i"), "nothing from a plot in the layout");

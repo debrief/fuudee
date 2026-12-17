@@ -112,11 +112,13 @@ export const EXTENSION = "debrief.debrief";
 /**
  * What a walkthrough's last step adds on VS Code's Get Started page: a link that opens the next
  * walkthrough there, alone on its line so the page draws it as a button; after the last, that all are done.
+ * The link runs Debrief: Walkthroughs, not VS Code's command, so the keyboard is put on the page
+ * whatever had it before (product owner, 28 Oct 2026).
  */
-export function vscodeNext(tours, tour, extension = EXTENSION) {
+export function vscodeNext(tours, tour) {
   const next = nextTour(tours, tour.id);
   return next
-    ? `[${nextLabel(next)}](${commandLink("workbench.action.openWalkthrough", [`${extension}#${next.id}`, BESIDE])})`
+    ? `[${nextLabel(next)}](${commandLink("debrief.walkthroughs", [next.id])})`
     : `**${ALL_DONE}** once this step is done: this is the last walkthrough.`;
 }
 
@@ -129,7 +131,7 @@ export function walkthroughsContribution(tours, extension = EXTENSION) {
     steps: tour.steps.map((step, index) => ({
       id: `${tour.id}.${step.id}`,
       title: step.title,
-      description: index === tour.steps.length - 1 ? `${vscodeDescription(step, tour.id)}\n\n${vscodeNext(tours, tour, extension)}` : vscodeDescription(step, tour.id),
+      description: index === tour.steps.length - 1 ? `${vscodeDescription(step, tour.id)}\n\n${vscodeNext(tours, tour)}` : vscodeDescription(step, tour.id),
       media: { svg: `${MEDIA}/${step.media}`, altText: step.alt },
       completionEvents: [`onContext:${contextKey(step.event)}`],
     })),

@@ -1108,6 +1108,18 @@ class SideEnum(str, Enum):
     starboard = "starboard"
 
 
+class BrowserSortEnum(str, Enum):
+    """
+    The list's column it is sorted by (BRW-06).
+    """
+    title = "title"
+    period = "period"
+    catalogue = "catalogue"
+    platforms = "platforms"
+    tags = "tags"
+    favourite = "favourite"
+
+
 class TimelineEntryKindEnum(str, Enum):
     """
     What a Timeline row is.
@@ -1204,6 +1216,11 @@ class WebviewMessageKindEnum(str, Enum):
     tma_made = "tma_made"
     tma_suggest = "tma_suggest"
     tma_suggested = "tma_suggested"
+    show_plots = "show_plots"
+    browser_state_changed = "browser_state_changed"
+    plot_open_asked = "plot_open_asked"
+    tags_asked = "tags_asked"
+    favourite_asked = "favourite_asked"
 
 
 class StepStateEnum(str, Enum):
@@ -1468,6 +1485,8 @@ class TimeRange(ConfiguredBaseModel):
                        'CoverageReport',
                        'CoveragePeriod',
                        'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
                        'TimelineEntry',
                        'NarrativePreview',
                        'SensorInFile',
@@ -1478,6 +1497,8 @@ class TimeRange(ConfiguredBaseModel):
                        'CoverageReport',
                        'CoveragePeriod',
                        'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
                        'TimelineEntry',
                        'NarrativePreview',
                        'SensorInFile',
@@ -1913,6 +1934,7 @@ class ItemRef(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
+                       'BrowserCatalogue',
                        'ItemAsked']} })
     item: str = Field(default=..., description="""The item's id in that catalogue.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
                        'SourceTrackRef',
@@ -1925,8 +1947,8 @@ class ItemRef(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -1957,6 +1979,8 @@ class ItemRef(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -2202,6 +2226,7 @@ class TmaSolution(ConfiguredBaseModel):
                        'AmbiguityResolution',
                        'TmaSolutionRow',
                        'TmaFocus',
+                       'BrowserState',
                        'SensorsParams',
                        'FindJumpsParams',
                        'RemoveJumpsParams',
@@ -2243,6 +2268,7 @@ class TmaRequest(ConfiguredBaseModel):
                        'AmbiguityResolution',
                        'TmaSolutionRow',
                        'TmaFocus',
+                       'BrowserState',
                        'SensorsParams',
                        'FindJumpsParams',
                        'RemoveJumpsParams',
@@ -2360,6 +2386,7 @@ class SourceTrackRef(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
+                       'BrowserCatalogue',
                        'ItemAsked']} })
     item: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
                        'SourceTrackRef',
@@ -2372,8 +2399,8 @@ class SourceTrackRef(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -2447,6 +2474,7 @@ class TrackSupply(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
+                       'BrowserCatalogue',
                        'ItemAsked']} })
     item: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
                        'SourceTrackRef',
@@ -2459,8 +2487,8 @@ class TrackSupply(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -2500,6 +2528,8 @@ class TrackSupply(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -2524,6 +2554,8 @@ class TrackSupply(ConfiguredBaseModel):
                        'CoverageReport',
                        'CoveragePeriod',
                        'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
                        'TimelineEntry',
                        'NarrativePreview',
                        'SensorInFile',
@@ -2534,6 +2566,8 @@ class TrackSupply(ConfiguredBaseModel):
                        'CoverageReport',
                        'CoveragePeriod',
                        'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
                        'TimelineEntry',
                        'NarrativePreview',
                        'SensorInFile',
@@ -2718,6 +2752,7 @@ class TrackEdit(ConfiguredBaseModel):
                        'AmbiguityResolution',
                        'TmaSolutionRow',
                        'TmaFocus',
+                       'BrowserState',
                        'SensorsParams',
                        'FindJumpsParams',
                        'RemoveJumpsParams',
@@ -2888,6 +2923,7 @@ class AnnotationProperties(ConfiguredBaseModel):
                        'AnnotationSpec',
                        'NarrativeProperties',
                        'NarrativeSpec',
+                       'BrowserState',
                        'TimelineEntry',
                        'NarrativeParams',
                        'NarrativeRow']} })
@@ -3066,6 +3102,7 @@ class AnnotationSpec(ConfiguredBaseModel):
                        'AnnotationSpec',
                        'NarrativeProperties',
                        'NarrativeSpec',
+                       'BrowserState',
                        'TimelineEntry',
                        'NarrativeParams',
                        'NarrativeRow']} })
@@ -3256,6 +3293,7 @@ class NarrativeProperties(ConfiguredBaseModel):
                        'AnnotationSpec',
                        'NarrativeProperties',
                        'NarrativeSpec',
+                       'BrowserState',
                        'TimelineEntry',
                        'NarrativeParams',
                        'NarrativeRow']} })
@@ -3331,6 +3369,7 @@ class NarrativeSpec(ConfiguredBaseModel):
                        'AnnotationSpec',
                        'NarrativeProperties',
                        'NarrativeSpec',
+                       'BrowserState',
                        'TimelineEntry',
                        'NarrativeParams',
                        'NarrativeRow']} })
@@ -3758,6 +3797,7 @@ class AmbiguityResolution(ConfiguredBaseModel):
                        'AmbiguityResolution',
                        'TmaSolutionRow',
                        'TmaFocus',
+                       'BrowserState',
                        'SensorsParams',
                        'FindJumpsParams',
                        'RemoveJumpsParams',
@@ -4182,6 +4222,8 @@ class PlotProperties(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -4246,6 +4288,7 @@ class ItemRevision(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
+                       'BrowserCatalogue',
                        'ItemAsked']} })
     item: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
                        'SourceTrackRef',
@@ -4258,8 +4301,8 @@ class ItemRevision(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -4506,6 +4549,8 @@ class StacLink(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -4551,6 +4596,8 @@ class StacAsset(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -4598,6 +4645,8 @@ class StacItemProperties(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -4893,7 +4942,7 @@ class StacItem(ConfiguredBaseModel):
                        'StacItem']} })
     bbox: Optional[conlist(min_length=4, max_length=4, item_type=float)] = Field(default=None, description="""[west, south, east, north] in WGS84 degrees.""", json_schema_extra = { "linkml_meta": {'array': {'dimensions': [{'exact_cardinality': 4}],
                    'exact_number_dimensions': 1},
-         'domain_of': ['StacItem', 'Viewport']} })
+         'domain_of': ['StacItem', 'Viewport', 'BrowserPlot']} })
     properties: StacItemProperties = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TrackFeature',
                        'AnnotationFeature',
                        'NarrativeFeature',
@@ -4983,6 +5032,8 @@ class StacCatalog(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -5051,7 +5102,7 @@ class Viewport(ConfiguredBaseModel):
 
     bbox: conlist(min_length=4, max_length=4, item_type=float) = Field(default=..., description="""[west, south, east, north] in WGS84 degrees, independent of display projection.""", json_schema_extra = { "linkml_meta": {'array': {'dimensions': [{'exact_cardinality': 4}],
                    'exact_number_dimensions': 1},
-         'domain_of': ['StacItem', 'Viewport']} })
+         'domain_of': ['StacItem', 'Viewport', 'BrowserPlot']} })
 
 
 class SharedState(ConfiguredBaseModel):
@@ -5200,6 +5251,8 @@ class ToolDeclaration(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -5295,6 +5348,8 @@ class ParameterDeclaration(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -5400,6 +5455,8 @@ class NonSpatialResult(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -5556,6 +5613,8 @@ class MeasureDefinition(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -5647,6 +5706,8 @@ class MeasureGroup(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -5783,6 +5844,7 @@ class ToteRow(ConfiguredBaseModel):
                        'NewDataMark',
                        'ReviewFlag',
                        'TmaSuggestion',
+                       'BrowserView',
                        'StampedImage',
                        'ExportedImage']} })
     values: Optional[list[MeasureValue]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['SpeedSeries', 'AngleSeries', 'LengthSeries', 'ToteRow']} })
@@ -5839,6 +5901,7 @@ class ToteResult(ConfiguredBaseModel):
                        'NewDataMark',
                        'ReviewFlag',
                        'TmaSuggestion',
+                       'BrowserView',
                        'StampedImage',
                        'ExportedImage']} })
     rows: list[ToteRow] = Field(default=..., description="""One per secondary, in the order chosen.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ToteResult', 'TmaResiduals']} })
@@ -5970,7 +6033,7 @@ class UserConfig(ConfiguredBaseModel):
          'from_schema': 'https://debrief.info/schemas/debrief'})
 
     config_version: int = Field(default=..., description="""Version of this file's layout: 1 while it holds only stores; 2 once it holds track_import_mode; 3 once it holds narrative_import; 4 once it holds tma_error_cut_off; 5 once it holds favourites. An earlier Debrief cannot read a later layout.""", ge=1, json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig']} })
-    stores: list[KnownStore] = Field(default=..., description="""Known stores, in the order the analyst sees them (SUB-17).""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig', 'StoresReply', 'RenameTagParams']} })
+    stores: list[KnownStore] = Field(default=..., description="""Known stores, in the order the analyst sees them (SUB-17).""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig', 'BrowserState', 'StoresReply', 'RenameTagParams']} })
     track_import_mode: Optional[TrackImportModeEnum] = Field(default=None, description="""How tracks imported are plotted, over the ground or by dead reckoning: ask (the default, also when left out), or otg or dr once the analyst chose \"Use this choice for future imports\" (CAP-01). The analyst may clear it, to be asked again.""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig']} })
     narrative_import: Optional[list[NarrativeImportAnswers]] = Field(default=None, description="""The analyst's last answers to the questions asked before a Word or PDF narrative is read into a plot, one set for each dialect, so they are offered again next time and confirmed with one key (CAP-19; product owner, 15 Oct 2026). User state, kept here and never in a catalogue or a plot file; importers are given the answers.""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig']} })
     tma_error_cut_off: Optional[float] = Field(default=None, description="""The Bearings view's error cut-off, degrees (CAP-21; product owner, 25 Oct 2026): its Error pane is green while every residual counted is within it and pink otherwise, as legacy Debrief's Stacked Dots shaded it. Left out, 3 degrees, legacy's default. The analyst's preference, kept here and never in a catalogue or a plot file.""", ge=0.01, le=180, json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig']} })
@@ -6024,6 +6087,7 @@ class FavouritePlot(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
+                       'BrowserCatalogue',
                        'ItemAsked']} })
     item: str = Field(default=..., description="""The plot's item id in that catalogue.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
                        'SourceTrackRef',
@@ -6036,8 +6100,8 @@ class FavouritePlot(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -6126,6 +6190,8 @@ class KnownStore(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -6145,7 +6211,11 @@ class KnownStore(ConfiguredBaseModel):
                        'ListedStep',
                        'HostRequest']} })
     location: str = Field(default=..., description="""Absolute path to the folder holding catalog.json: a POSIX path, a Windows drive path or a UNC share.""", json_schema_extra = { "linkml_meta": {'domain_of': ['KnownStore', 'CreateCatalogueParams']} })
-    read_only: Optional[bool] = Field(default=None, description="""When true, Debrief offers no action that would write to the store. A courtesy, not access control: filesystem permissions decide that (SEC-01).""", json_schema_extra = { "linkml_meta": {'domain_of': ['KnownStore', 'TmaView', 'StoreListed', 'OpenParams']} })
+    read_only: Optional[bool] = Field(default=None, description="""When true, Debrief offers no action that would write to the store. A courtesy, not access control: filesystem permissions decide that (SEC-01).""", json_schema_extra = { "linkml_meta": {'domain_of': ['KnownStore',
+                       'TmaView',
+                       'BrowserCatalogue',
+                       'StoreListed',
+                       'OpenParams']} })
 
     @field_validator('id')
     def pattern_id(cls, v):
@@ -6191,6 +6261,7 @@ class CoverageReport(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
+                       'BrowserCatalogue',
                        'ItemAsked']} })
     item: str = Field(default=..., description="""The plot's item id.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
                        'SourceTrackRef',
@@ -6203,8 +6274,8 @@ class CoverageReport(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -6235,6 +6306,8 @@ class CoverageReport(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -6243,6 +6316,8 @@ class CoverageReport(ConfiguredBaseModel):
                        'CoverageReport',
                        'CoveragePeriod',
                        'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
                        'TimelineEntry',
                        'NarrativePreview',
                        'SensorInFile',
@@ -6253,12 +6328,14 @@ class CoverageReport(ConfiguredBaseModel):
                        'CoverageReport',
                        'CoveragePeriod',
                        'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
                        'TimelineEntry',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
                        'SensorRow']} })
-    platforms: list[CoveragePlatform] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CoverageReport', 'NewDataMark']} })
+    platforms: list[CoveragePlatform] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CoverageReport', 'NewDataMark', 'BrowserPlot', 'BrowserState']} })
     items: list[CoverageItem] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CoverageReport']} })
     review: Optional[ReviewFlag] = Field(default=None, description="""The plot drew from items since revised, so it may need review (CAP-12).""", json_schema_extra = { "linkml_meta": {'domain_of': ['CoverageReport']} })
     note: Optional[str] = Field(default=None, description="""Anything the analyst should know about what is shown.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ToteRow',
@@ -6267,6 +6344,7 @@ class CoverageReport(ConfiguredBaseModel):
                        'NewDataMark',
                        'ReviewFlag',
                        'TmaSuggestion',
+                       'BrowserView',
                        'StampedImage',
                        'ExportedImage']} })
 
@@ -6403,6 +6481,7 @@ class CoverageSource(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
+                       'BrowserCatalogue',
                        'ItemAsked']} })
     item: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
                        'SourceTrackRef',
@@ -6415,8 +6494,8 @@ class CoverageSource(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -6490,6 +6569,8 @@ class CoverageSource(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -6514,6 +6595,8 @@ class CoveragePeriod(ConfiguredBaseModel):
                        'CoverageReport',
                        'CoveragePeriod',
                        'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
                        'TimelineEntry',
                        'NarrativePreview',
                        'SensorInFile',
@@ -6524,6 +6607,8 @@ class CoveragePeriod(ConfiguredBaseModel):
                        'CoverageReport',
                        'CoveragePeriod',
                        'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
                        'TimelineEntry',
                        'NarrativePreview',
                        'SensorInFile',
@@ -6582,6 +6667,7 @@ class CoverageItem(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
+                       'BrowserCatalogue',
                        'ItemAsked']} })
     item: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
                        'SourceTrackRef',
@@ -6594,8 +6680,8 @@ class CoverageItem(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -6626,6 +6712,8 @@ class CoverageItem(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -6636,6 +6724,8 @@ class CoverageItem(ConfiguredBaseModel):
                        'CoverageReport',
                        'CoveragePeriod',
                        'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
                        'TimelineEntry',
                        'NarrativePreview',
                        'SensorInFile',
@@ -6646,6 +6736,8 @@ class CoverageItem(ConfiguredBaseModel):
                        'CoverageReport',
                        'CoveragePeriod',
                        'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
                        'TimelineEntry',
                        'NarrativePreview',
                        'SensorInFile',
@@ -6751,7 +6843,7 @@ class NewDataMark(ConfiguredBaseModel):
                        'ExportedImage',
                        'OpenRevisionParams',
                        'OpenRevisionReply']} })
-    platforms: Optional[list[str]] = Field(default=None, description="""The plot's tracks it has data for.""", json_schema_extra = { "linkml_meta": {'domain_of': ['CoverageReport', 'NewDataMark']} })
+    platforms: Optional[list[str]] = Field(default=None, description="""The plot's tracks it has data for.""", json_schema_extra = { "linkml_meta": {'domain_of': ['CoverageReport', 'NewDataMark', 'BrowserPlot', 'BrowserState']} })
     within_period: Optional[bool] = Field(default=None, description="""It has data within the plot's period.""", json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers', 'NewDataMark', 'NarrativeChoices']} })
     note: str = Field(default=..., description="""What the mark says, for its tooltip and screen readers.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ToteRow',
                        'ToteResult',
@@ -6759,6 +6851,7 @@ class NewDataMark(ConfiguredBaseModel):
                        'NewDataMark',
                        'ReviewFlag',
                        'TmaSuggestion',
+                       'BrowserView',
                        'StampedImage',
                        'ExportedImage']} })
 
@@ -6793,6 +6886,7 @@ class ReviewFlag(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
+                       'BrowserCatalogue',
                        'ItemAsked']} })
     item: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
                        'SourceTrackRef',
@@ -6805,8 +6899,8 @@ class ReviewFlag(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -6837,6 +6931,8 @@ class ReviewFlag(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -6847,6 +6943,7 @@ class ReviewFlag(ConfiguredBaseModel):
                        'NewDataMark',
                        'ReviewFlag',
                        'TmaSuggestion',
+                       'BrowserView',
                        'StampedImage',
                        'ExportedImage']} })
 
@@ -7155,9 +7252,10 @@ class FigureSource(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
     store: Optional[str] = Field(default=None, description="""The catalogue's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -7181,6 +7279,7 @@ class FigureSource(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
+                       'BrowserCatalogue',
                        'ItemAsked']} })
     item: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
                        'SourceTrackRef',
@@ -7193,8 +7292,8 @@ class FigureSource(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -7225,6 +7324,8 @@ class FigureSource(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -7291,6 +7392,7 @@ class LoggedExport(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
+                       'BrowserCatalogue',
                        'ItemAsked']} })
     item: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
                        'SourceTrackRef',
@@ -7303,8 +7405,8 @@ class LoggedExport(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -7795,6 +7897,7 @@ class TmaSuggestion(ConfiguredBaseModel):
                        'NewDataMark',
                        'ReviewFlag',
                        'TmaSuggestion',
+                       'BrowserView',
                        'StampedImage',
                        'ExportedImage']} })
 
@@ -7898,6 +8001,7 @@ class TmaSolutionRow(ConfiguredBaseModel):
                        'AmbiguityResolution',
                        'TmaSolutionRow',
                        'TmaFocus',
+                       'BrowserState',
                        'SensorsParams',
                        'FindJumpsParams',
                        'RemoveJumpsParams',
@@ -8113,11 +8217,17 @@ class TmaView(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
     plot_id: Optional[str] = Field(default=None, description="""Which plot is open, as its host knows it.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TmaView', 'ShowTimelineMessage']} })
-    read_only: Optional[bool] = Field(default=None, description="""An earlier revision is shown read-only, so nothing can be changed.""", json_schema_extra = { "linkml_meta": {'domain_of': ['KnownStore', 'TmaView', 'StoreListed', 'OpenParams']} })
+    read_only: Optional[bool] = Field(default=None, description="""An earlier revision is shown read-only, so nothing can be changed.""", json_schema_extra = { "linkml_meta": {'domain_of': ['KnownStore',
+                       'TmaView',
+                       'BrowserCatalogue',
+                       'StoreListed',
+                       'OpenParams']} })
     sensors: Optional[list[TmaSensorRow]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TmaView', 'SensorPreview', 'SensorsReply', 'SensorImportReply']} })
     sensor_id: Optional[str] = Field(default=None, description="""The sensor whose cuts are listed.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SensorCutProperties', 'TmaCut', 'TmaView']} })
     cuts: Optional[list[TmaCut]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TmaSensorRow',
@@ -8151,6 +8261,7 @@ class TmaFocus(ConfiguredBaseModel):
                        'AmbiguityResolution',
                        'TmaSolutionRow',
                        'TmaFocus',
+                       'BrowserState',
                        'SensorsParams',
                        'FindJumpsParams',
                        'RemoveJumpsParams',
@@ -8180,6 +8291,365 @@ class TmaFocus(ConfiguredBaseModel):
             err_msg = f"Invalid cut_time format: {v}"
             raise ValueError(err_msg)
         return v
+
+
+class PlotInStore(ConfiguredBaseModel):
+    """
+    A plot, by the store it is in and its item id.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
+                       'PlotParams',
+                       'CreateCatalogueReply',
+                       'ImportParams',
+                       'AddPlotFileParams',
+                       'FolderRunsParams',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ToteParams',
+                       'ReviewFlagListed',
+                       'FigureIdParams',
+                       'ExportImageParams',
+                       'OpenRevisionParams',
+                       'HostRequest']} })
+    item: str = Field(default=..., description="""The plot's id.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
+                       'SourceTrackRef',
+                       'TrackSupply',
+                       'ItemRevision',
+                       'FavouritePlot',
+                       'CoverageReport',
+                       'CoverageSource',
+                       'CoverageItem',
+                       'ReviewFlag',
+                       'FigureSource',
+                       'LoggedExport',
+                       'PlotInStore',
+                       'PlotParams',
+                       'ImportReply',
+                       'AddPlotFileReply',
+                       'FolderRun',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ToteParams',
+                       'ItemAsked',
+                       'FigureIdParams',
+                       'ExportImageParams',
+                       'OpenRevisionParams',
+                       'HostRequest']} })
+
+
+class BrowserCatalogue(ConfiguredBaseModel):
+    """
+    A catalogue as the browser lists it, or names it with why it cannot be read (BRW-04).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
+                       'PlotParams',
+                       'CreateCatalogueReply',
+                       'ImportParams',
+                       'AddPlotFileParams',
+                       'FolderRunsParams',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ToteParams',
+                       'ReviewFlagListed',
+                       'FigureIdParams',
+                       'ExportImageParams',
+                       'OpenRevisionParams',
+                       'HostRequest']} })
+    catalogue: Optional[str] = Field(default=None, description="""The id in its catalog.json; none when it cannot be read.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
+                       'SourceTrackRef',
+                       'TrackSupply',
+                       'ItemRevision',
+                       'FavouritePlot',
+                       'CoverageReport',
+                       'CoverageSource',
+                       'CoverageItem',
+                       'ReviewFlag',
+                       'FigureSource',
+                       'LoggedExport',
+                       'BrowserCatalogue',
+                       'ItemAsked']} })
+    title: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
+                       'TrackSupply',
+                       'PlotProperties',
+                       'StacLink',
+                       'StacAsset',
+                       'StacItemProperties',
+                       'StacCatalog',
+                       'ToolDeclaration',
+                       'ParameterDeclaration',
+                       'NonSpatialResult',
+                       'MeasureDefinition',
+                       'MeasureGroup',
+                       'KnownStore',
+                       'CoverageReport',
+                       'CoverageSource',
+                       'CoverageItem',
+                       'ReviewFlag',
+                       'FigureSource',
+                       'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
+                       'StoreListed',
+                       'CreateCatalogueParams',
+                       'AddPlotFileReply']} })
+    read_only: Optional[bool] = Field(default=None, description="""Its plots cannot be tagged (BRW-21, CON-10).""", json_schema_extra = { "linkml_meta": {'domain_of': ['KnownStore',
+                       'TmaView',
+                       'BrowserCatalogue',
+                       'StoreListed',
+                       'OpenParams']} })
+    problem: Optional[str] = Field(default=None, description="""Why it cannot be read, for the analyst.""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserCatalogue', 'ImageSources', 'HostAnswerParams']} })
+
+
+class BrowserPlot(PlotInStore):
+    """
+    One plot, one row of the list (BRW-06), read from its STAC item alone (BRW-15).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    title: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
+                       'TrackSupply',
+                       'PlotProperties',
+                       'StacLink',
+                       'StacAsset',
+                       'StacItemProperties',
+                       'StacCatalog',
+                       'ToolDeclaration',
+                       'ParameterDeclaration',
+                       'NonSpatialResult',
+                       'MeasureDefinition',
+                       'MeasureGroup',
+                       'KnownStore',
+                       'CoverageReport',
+                       'CoverageSource',
+                       'CoverageItem',
+                       'ReviewFlag',
+                       'FigureSource',
+                       'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
+                       'StoreListed',
+                       'CreateCatalogueParams',
+                       'AddPlotFileReply']} })
+    start: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
+                       'TrackSupply',
+                       'CoverageReport',
+                       'CoveragePeriod',
+                       'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
+                       'TimelineEntry',
+                       'NarrativePreview',
+                       'SensorInFile',
+                       'NarrativeParams',
+                       'SensorRow']} })
+    end: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
+                       'TrackSupply',
+                       'CoverageReport',
+                       'CoveragePeriod',
+                       'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
+                       'TimelineEntry',
+                       'NarrativePreview',
+                       'SensorInFile',
+                       'NarrativeParams',
+                       'SensorRow']} })
+    bbox: Optional[list[float]] = Field(default=None, description="""[west, south, east, north] in WGS84 degrees: its outline on the map (BRW-07).""", json_schema_extra = { "linkml_meta": {'domain_of': ['StacItem', 'Viewport', 'BrowserPlot']} })
+    platforms: Optional[list[str]] = Field(default=None, description="""Its tracks' names, and any participants its item lists.""", json_schema_extra = { "linkml_meta": {'domain_of': ['CoverageReport', 'NewDataMark', 'BrowserPlot', 'BrowserState']} })
+    tags: Optional[list[str]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'BrowserState', 'TaggedPlot']} })
+    tags_changed: Optional[TagsChanged] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot']} })
+    favourite: Optional[bool] = Field(default=None, description="""One of the analyst's favourites (BRW-23).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'FavouriteAskedMessage']} })
+    store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
+                       'PlotParams',
+                       'CreateCatalogueReply',
+                       'ImportParams',
+                       'AddPlotFileParams',
+                       'FolderRunsParams',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ToteParams',
+                       'ReviewFlagListed',
+                       'FigureIdParams',
+                       'ExportImageParams',
+                       'OpenRevisionParams',
+                       'HostRequest']} })
+    item: str = Field(default=..., description="""The plot's id.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
+                       'SourceTrackRef',
+                       'TrackSupply',
+                       'ItemRevision',
+                       'FavouritePlot',
+                       'CoverageReport',
+                       'CoverageSource',
+                       'CoverageItem',
+                       'ReviewFlag',
+                       'FigureSource',
+                       'LoggedExport',
+                       'PlotInStore',
+                       'PlotParams',
+                       'ImportReply',
+                       'AddPlotFileReply',
+                       'FolderRun',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ToteParams',
+                       'ItemAsked',
+                       'FigureIdParams',
+                       'ExportImageParams',
+                       'OpenRevisionParams',
+                       'HostRequest']} })
+
+    @field_validator('start')
+    def pattern_start(cls, v):
+        pattern=re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid start format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid start format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+    @field_validator('end')
+    def pattern_end(cls, v):
+        pattern=re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid end format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid end format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+
+class BrowserView(ConfiguredBaseModel):
+    """
+    Every plot the browser shows, and what it says of them.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    catalogues: list[BrowserCatalogue] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView']} })
+    plots: list[BrowserPlot] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView', 'TagsAskedMessage', 'SetTagsParams']} })
+    open: Optional[PlotInStore] = Field(default=None, description="""The plot open in the plot editor (BRW-09).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView']} })
+    missing_favourites: Optional[int] = Field(default=None, description="""How many favourites name a plot that can no longer be found (BRW-24).""", ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView']} })
+    note: Optional[str] = Field(default=None, description="""What the host says of where tags and favourites are kept, such as the web demo's: only for this tab (BRW-32).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ToteRow',
+                       'ToteResult',
+                       'CoverageReport',
+                       'NewDataMark',
+                       'ReviewFlag',
+                       'TmaSuggestion',
+                       'BrowserView',
+                       'StampedImage',
+                       'ExportedImage']} })
+    starting: Optional[bool] = Field(default=None, description="""The catalogues are still being read.""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView']} })
+
+
+class BrowserPeriod(ConfiguredBaseModel):
+    """
+    The period filter, either end open.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    start: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
+                       'TrackSupply',
+                       'CoverageReport',
+                       'CoveragePeriod',
+                       'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
+                       'TimelineEntry',
+                       'NarrativePreview',
+                       'SensorInFile',
+                       'NarrativeParams',
+                       'SensorRow']} })
+    end: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
+                       'TrackSupply',
+                       'CoverageReport',
+                       'CoveragePeriod',
+                       'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
+                       'TimelineEntry',
+                       'NarrativePreview',
+                       'SensorInFile',
+                       'NarrativeParams',
+                       'SensorRow']} })
+
+    @field_validator('start')
+    def pattern_start(cls, v):
+        pattern=re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid start format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid start format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+    @field_validator('end')
+    def pattern_end(cls, v):
+        pattern=re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid end format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid end format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+
+class BrowserState(ConfiguredBaseModel):
+    """
+    The analyst's view of the browser: its filters, sort and layout (BRW-16). View state, kept by the host for the workspace and restored when the pane opens again, never written to a catalogue.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    text: Optional[str] = Field(default=None, description="""Search: titles, track names and tags (BRW-10).""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnnotationProperties',
+                       'AnnotationSpec',
+                       'NarrativeProperties',
+                       'NarrativeSpec',
+                       'BrowserState',
+                       'TimelineEntry',
+                       'NarrativeParams',
+                       'NarrativeRow']} })
+    stores: Optional[list[str]] = Field(default=None, description="""Only plots of these stores.""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig', 'BrowserState', 'StoresReply', 'RenameTagParams']} })
+    tags: Optional[list[str]] = Field(default=None, description="""Only plots holding any of these tags, ignoring case.""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'BrowserState', 'TaggedPlot']} })
+    platforms: Optional[list[str]] = Field(default=None, description="""Only plots with any of these platforms (BRW-12).""", json_schema_extra = { "linkml_meta": {'domain_of': ['CoverageReport', 'NewDataMark', 'BrowserPlot', 'BrowserState']} })
+    favourites_only: Optional[bool] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
+    period: Optional[BrowserPeriod] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TmaSolution',
+                       'TmaRequest',
+                       'TrackEdit',
+                       'AmbiguityResolution',
+                       'TmaSolutionRow',
+                       'TmaFocus',
+                       'BrowserState',
+                       'SensorsParams',
+                       'FindJumpsParams',
+                       'RemoveJumpsParams',
+                       'SmoothingPreviewParams',
+                       'SmoothTrackParams',
+                       'MarkFixParams',
+                       'SetSourcePreferenceParams']} })
+    sort: Optional[BrowserSortEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
+    descending: Optional[bool] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
+    filters_folded: Optional[bool] = Field(default=None, description="""The filter panel folded to its strip; open by default (BRW-16).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
 
 
 class TimelineEntry(ConfiguredBaseModel):
@@ -8243,6 +8713,8 @@ class TimelineEntry(ConfiguredBaseModel):
                        'CoverageReport',
                        'CoveragePeriod',
                        'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
                        'TimelineEntry',
                        'NarrativePreview',
                        'SensorInFile',
@@ -8253,6 +8725,8 @@ class TimelineEntry(ConfiguredBaseModel):
                        'CoverageReport',
                        'CoveragePeriod',
                        'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
                        'TimelineEntry',
                        'NarrativePreview',
                        'SensorInFile',
@@ -8276,6 +8750,7 @@ class TimelineEntry(ConfiguredBaseModel):
                        'AnnotationSpec',
                        'NarrativeProperties',
                        'NarrativeSpec',
+                       'BrowserState',
                        'TimelineEntry',
                        'NarrativeParams',
                        'NarrativeRow']} })
@@ -8867,6 +9342,7 @@ class FormBusyMessage(WebviewMessageBase):
                        'ImageRenderedMessage',
                        'TmaSuggestedMessage',
                        'TmaMadeMessage',
+                       'ShowPlotsMessage',
                        'TakeNewDataReply']} })
     kind: Literal["form_busy"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'AgentRef',
@@ -8902,6 +9378,7 @@ class FormErrorMessage(WebviewMessageBase):
                        'ImageRenderedMessage',
                        'TmaSuggestedMessage',
                        'TmaMadeMessage',
+                       'ShowPlotsMessage',
                        'TakeNewDataReply']} })
     kind: Literal["form_error"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'AgentRef',
@@ -9481,6 +9958,7 @@ class ShowFixesMessage(WebviewMessageBase):
                        'ImageRenderedMessage',
                        'TmaSuggestedMessage',
                        'TmaMadeMessage',
+                       'ShowPlotsMessage',
                        'TakeNewDataReply']} })
     kind: Literal["show_fixes"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'AgentRef',
@@ -9945,6 +10423,7 @@ class NarrativeSavedMessage(WebviewMessageBase):
                        'ImageRenderedMessage',
                        'TmaSuggestedMessage',
                        'TmaMadeMessage',
+                       'ShowPlotsMessage',
                        'TakeNewDataReply']} })
     kind: Literal["narrative_saved"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'AgentRef',
@@ -10143,6 +10622,7 @@ class ShowCoverageMessage(WebviewMessageBase):
                        'ImageRenderedMessage',
                        'TmaSuggestedMessage',
                        'TmaMadeMessage',
+                       'ShowPlotsMessage',
                        'TakeNewDataReply']} })
     kind: Literal["show_coverage"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'AgentRef',
@@ -10415,6 +10895,7 @@ class ImageRenderedMessage(WebviewMessageBase):
                        'ImageRenderedMessage',
                        'TmaSuggestedMessage',
                        'TmaMadeMessage',
+                       'ShowPlotsMessage',
                        'TakeNewDataReply']} })
     kind: Literal["image_rendered"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'AgentRef',
@@ -11248,6 +11729,7 @@ class TmaSuggestedMessage(WebviewMessageBase):
                        'ImageRenderedMessage',
                        'TmaSuggestedMessage',
                        'TmaMadeMessage',
+                       'ShowPlotsMessage',
                        'TakeNewDataReply']} })
     kind: Literal["tma_suggested"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'AgentRef',
@@ -11305,6 +11787,7 @@ class TmaMadeMessage(WebviewMessageBase):
                        'ImageRenderedMessage',
                        'TmaSuggestedMessage',
                        'TmaMadeMessage',
+                       'ShowPlotsMessage',
                        'TakeNewDataReply']} })
     kind: Literal["tma_made"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'AgentRef',
@@ -11322,6 +11805,156 @@ class TmaMadeMessage(WebviewMessageBase):
                        'ListedStep',
                        'HostRequest'],
          'equals_string': 'tma_made'} })
+
+
+class ShowPlotsMessage(WebviewMessageBase):
+    """
+    Host to Plot browser: every plot of the analyst's catalogues as one set (browser), and the view the analyst left it in (browser_state), the first time; or, with message alone, what became of what the analyst asked (tags left out, and why), leaving what is shown (BRW-02, BRW-21).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief',
+         'slot_usage': {'kind': {'equals_string': 'show_plots', 'name': 'kind'}}})
+
+    browser: Optional[BrowserView] = Field(default=None, description="""Every plot the Plot browser shows, and what it says of them (show_plots).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ShowPlotsMessage']} })
+    browser_state: Optional[BrowserState] = Field(default=None, description="""The analyst's view of the Plot browser, its filters, sort and layout (BRW-16).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ShowPlotsMessage', 'BrowserStateChangedMessage']} })
+    message: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['FormBusyMessage',
+                       'FormErrorMessage',
+                       'ShowFixesMessage',
+                       'NarrativeSavedMessage',
+                       'ShowCoverageMessage',
+                       'ImageRenderedMessage',
+                       'TmaSuggestedMessage',
+                       'TmaMadeMessage',
+                       'ShowPlotsMessage',
+                       'TakeNewDataReply']} })
+    kind: Literal["show_plots"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'AgentRef',
+                       'TrackProperties',
+                       'AnnotationProperties',
+                       'NarrativeProperties',
+                       'SensorProperties',
+                       'SensorCutProperties',
+                       'SensorObservationsProperties',
+                       'PlotProperties',
+                       'ParameterDeclaration',
+                       'KnownStore',
+                       'TimelineEntry',
+                       'WebviewMessageBase',
+                       'ListedStep',
+                       'HostRequest'],
+         'equals_string': 'show_plots'} })
+
+
+class BrowserStateChangedMessage(WebviewMessageBase):
+    """
+    Plot browser to host: the analyst's view changed (browser_state), for the host to keep for the workspace and give back when the pane opens again (BRW-16). Never written to a catalogue.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief',
+         'slot_usage': {'browser_state': {'name': 'browser_state', 'required': True},
+                        'kind': {'equals_string': 'browser_state_changed',
+                                 'name': 'kind'}}})
+
+    browser_state: BrowserState = Field(default=..., description="""The analyst's view of the Plot browser, its filters, sort and layout (BRW-16).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ShowPlotsMessage', 'BrowserStateChangedMessage']} })
+    kind: Literal["browser_state_changed"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'AgentRef',
+                       'TrackProperties',
+                       'AnnotationProperties',
+                       'NarrativeProperties',
+                       'SensorProperties',
+                       'SensorCutProperties',
+                       'SensorObservationsProperties',
+                       'PlotProperties',
+                       'ParameterDeclaration',
+                       'KnownStore',
+                       'TimelineEntry',
+                       'WebviewMessageBase',
+                       'ListedStep',
+                       'HostRequest'],
+         'equals_string': 'browser_state_changed'} })
+
+
+class PlotOpenAskedMessage(WebviewMessageBase):
+    """
+    Plot browser to host: open this plot (plot_in_store) in the plot editor, beside the browser (BRW-09, BRW-36).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief',
+         'slot_usage': {'kind': {'equals_string': 'plot_open_asked', 'name': 'kind'},
+                        'plot_in_store': {'name': 'plot_in_store', 'required': True}}})
+
+    plot_in_store: PlotInStore = Field(default=..., description="""One plot, by its store and item.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotOpenAskedMessage', 'FavouriteAskedMessage']} })
+    kind: Literal["plot_open_asked"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'AgentRef',
+                       'TrackProperties',
+                       'AnnotationProperties',
+                       'NarrativeProperties',
+                       'SensorProperties',
+                       'SensorCutProperties',
+                       'SensorObservationsProperties',
+                       'PlotProperties',
+                       'ParameterDeclaration',
+                       'KnownStore',
+                       'TimelineEntry',
+                       'WebviewMessageBase',
+                       'ListedStep',
+                       'HostRequest'],
+         'equals_string': 'plot_open_asked'} })
+
+
+class TagsAskedMessage(WebviewMessageBase):
+    """
+    Plot browser to host: add tags_added to and remove tags_removed from these plots (plots), ignoring case: not a step in any plot's history (BRW-18, BRW-19). The host answers with show_plots.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief',
+         'slot_usage': {'kind': {'equals_string': 'tags_asked', 'name': 'kind'},
+                        'plots': {'name': 'plots', 'required': True}}})
+
+    plots: list[PlotInStore] = Field(default=..., description="""Plots, each by its store and item (tags_asked).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView', 'TagsAskedMessage', 'SetTagsParams']} })
+    tags_added: Optional[list[str]] = Field(default=None, description="""Tags to add (tags_asked).""", json_schema_extra = { "linkml_meta": {'domain_of': ['TagsAskedMessage']} })
+    tags_removed: Optional[list[str]] = Field(default=None, description="""Tags to remove (tags_asked).""", json_schema_extra = { "linkml_meta": {'domain_of': ['TagsAskedMessage']} })
+    kind: Literal["tags_asked"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'AgentRef',
+                       'TrackProperties',
+                       'AnnotationProperties',
+                       'NarrativeProperties',
+                       'SensorProperties',
+                       'SensorCutProperties',
+                       'SensorObservationsProperties',
+                       'PlotProperties',
+                       'ParameterDeclaration',
+                       'KnownStore',
+                       'TimelineEntry',
+                       'WebviewMessageBase',
+                       'ListedStep',
+                       'HostRequest'],
+         'equals_string': 'tags_asked'} })
+
+
+class FavouriteAskedMessage(WebviewMessageBase):
+    """
+    Plot browser to host: mark this plot (plot_in_store) as one of the analyst's favourites, or not (favourite), in their own settings (BRW-23).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief',
+         'slot_usage': {'favourite': {'name': 'favourite', 'required': True},
+                        'kind': {'equals_string': 'favourite_asked', 'name': 'kind'},
+                        'plot_in_store': {'name': 'plot_in_store', 'required': True}}})
+
+    plot_in_store: PlotInStore = Field(default=..., description="""One plot, by its store and item.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotOpenAskedMessage', 'FavouriteAskedMessage']} })
+    favourite: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'FavouriteAskedMessage']} })
+    kind: Literal["favourite_asked"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'AgentRef',
+                       'TrackProperties',
+                       'AnnotationProperties',
+                       'NarrativeProperties',
+                       'SensorProperties',
+                       'SensorCutProperties',
+                       'SensorObservationsProperties',
+                       'PlotProperties',
+                       'ParameterDeclaration',
+                       'KnownStore',
+                       'TimelineEntry',
+                       'WebviewMessageBase',
+                       'ListedStep',
+                       'HostRequest'],
+         'equals_string': 'favourite_asked'} })
 
 
 class PlotHistory(ConfiguredBaseModel):
@@ -11591,9 +12224,10 @@ class PlotParams(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'abstract': True, 'from_schema': 'https://debrief.info/schemas/debrief'})
 
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -11616,8 +12250,8 @@ class PlotParams(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -11662,9 +12296,10 @@ class PlotChangeParams(PlotParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -11687,8 +12322,8 @@ class PlotChangeParams(PlotParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -11916,16 +12551,22 @@ class StoreListed(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
-    read_only: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['KnownStore', 'TmaView', 'StoreListed', 'OpenParams']} })
+    read_only: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['KnownStore',
+                       'TmaView',
+                       'BrowserCatalogue',
+                       'StoreListed',
+                       'OpenParams']} })
 
 
 class StoresReply(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
-    stores: list[StoreListed] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig', 'StoresReply', 'RenameTagParams']} })
+    stores: list[StoreListed] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig', 'BrowserState', 'StoresReply', 'RenameTagParams']} })
 
 
 class CreateCatalogueParams(ConfiguredBaseModel):
@@ -11951,6 +12592,8 @@ class CreateCatalogueParams(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -11960,9 +12603,10 @@ class CreateCatalogueReply(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
     store: str = Field(default=..., description="""The new store's id.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -11970,53 +12614,6 @@ class CreateCatalogueReply(ConfiguredBaseModel):
                        'PreviewSensorParams',
                        'ToteParams',
                        'ReviewFlagListed',
-                       'FigureIdParams',
-                       'ExportImageParams',
-                       'OpenRevisionParams',
-                       'HostRequest']} })
-
-
-class PlotInStore(ConfiguredBaseModel):
-    """
-    A plot, by the store it is in and its item id.
-    """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
-
-    store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
-                       'PlotParams',
-                       'CreateCatalogueReply',
-                       'PlotInStore',
-                       'ImportParams',
-                       'AddPlotFileParams',
-                       'FolderRunsParams',
-                       'PreviewNarrativeParams',
-                       'PreviewSensorParams',
-                       'ToteParams',
-                       'ReviewFlagListed',
-                       'FigureIdParams',
-                       'ExportImageParams',
-                       'OpenRevisionParams',
-                       'HostRequest']} })
-    item: str = Field(default=..., description="""The plot's id.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
-                       'SourceTrackRef',
-                       'TrackSupply',
-                       'ItemRevision',
-                       'FavouritePlot',
-                       'CoverageReport',
-                       'CoverageSource',
-                       'CoverageItem',
-                       'ReviewFlag',
-                       'FigureSource',
-                       'LoggedExport',
-                       'PlotParams',
-                       'PlotInStore',
-                       'ImportReply',
-                       'AddPlotFileReply',
-                       'FolderRun',
-                       'PreviewNarrativeParams',
-                       'PreviewSensorParams',
-                       'ToteParams',
-                       'ItemAsked',
                        'FigureIdParams',
                        'ExportImageParams',
                        'OpenRevisionParams',
@@ -12029,7 +12626,7 @@ class SetTagsParams(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
-    plots: list[PlotInStore] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SetTagsParams']} })
+    plots: list[PlotInStore] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView', 'TagsAskedMessage', 'SetTagsParams']} })
     add: Optional[list[str]] = Field(default=None, description="""Tags to add; one held already in other letters keeps its spelling.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SetTagsParams']} })
     remove: Optional[list[str]] = Field(default=None, description="""Tags to remove.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SetTagsParams']} })
     agent: AgentRef = Field(default=..., description="""Who changed them (BRW-42).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
@@ -12060,7 +12657,7 @@ class RenameTagParams(ConfiguredBaseModel):
 
     tag: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['RenameTagParams']} })
     to: Optional[str] = Field(default=None, description="""The new name; left out, the tag is removed.""", json_schema_extra = { "linkml_meta": {'domain_of': ['RenameTagParams']} })
-    stores: Optional[list[str]] = Field(default=None, description="""The stores to change; left out, every writable store.""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig', 'StoresReply', 'RenameTagParams']} })
+    stores: Optional[list[str]] = Field(default=None, description="""The stores to change; left out, every writable store.""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig', 'BrowserState', 'StoresReply', 'RenameTagParams']} })
     agent: AgentRef = Field(default=..., description="""Who changed them (BRW-42).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'PlotParams',
                        'SetTagsParams',
@@ -12087,11 +12684,12 @@ class TaggedPlot(PlotInStore):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
-    tags: list[str] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TaggedPlot']} })
+    tags: list[str] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'BrowserState', 'TaggedPlot']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -12114,8 +12712,8 @@ class TaggedPlot(PlotInStore):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -12137,9 +12735,10 @@ class PlotLeftOut(PlotInStore):
 
     reason: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlotLeftOut']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -12162,8 +12761,8 @@ class PlotLeftOut(PlotInStore):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -12213,9 +12812,10 @@ class ImportParams(NarrativeChoices):
          'mixins': ['NarrativeChoices']})
 
     store: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -12286,8 +12886,8 @@ class ImportReply(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -12330,9 +12930,10 @@ class AddPlotFileParams(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
     store: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -12386,8 +12987,8 @@ class AddPlotFileReply(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -12418,6 +13019,8 @@ class AddPlotFileReply(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -12453,9 +13056,10 @@ class FolderRunsParams(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
     store: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -12495,8 +13099,8 @@ class FolderRun(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -12539,9 +13143,10 @@ class PreviewNarrativeParams(ConfiguredBaseModel):
                        'ExportImageParams',
                        'HostRequest']} })
     store: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -12564,8 +13169,8 @@ class PreviewNarrativeParams(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -12810,6 +13415,8 @@ class NarrativePreview(ConfiguredBaseModel):
                        'CoverageReport',
                        'CoveragePeriod',
                        'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
                        'TimelineEntry',
                        'NarrativePreview',
                        'SensorInFile',
@@ -12820,6 +13427,8 @@ class NarrativePreview(ConfiguredBaseModel):
                        'CoverageReport',
                        'CoveragePeriod',
                        'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
                        'TimelineEntry',
                        'NarrativePreview',
                        'SensorInFile',
@@ -12933,9 +13542,10 @@ class PreviewSensorParams(ConfiguredBaseModel):
                        'ExportImageParams',
                        'HostRequest']} })
     store: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -12958,8 +13568,8 @@ class PreviewSensorParams(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -13039,6 +13649,8 @@ class SensorInFile(ConfiguredBaseModel):
                        'CoverageReport',
                        'CoveragePeriod',
                        'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
                        'TimelineEntry',
                        'NarrativePreview',
                        'SensorInFile',
@@ -13049,6 +13661,8 @@ class SensorInFile(ConfiguredBaseModel):
                        'CoverageReport',
                        'CoveragePeriod',
                        'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
                        'TimelineEntry',
                        'NarrativePreview',
                        'SensorInFile',
@@ -13256,9 +13870,10 @@ class ToteParams(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
     store: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -13281,8 +13896,8 @@ class ToteParams(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -13377,9 +13992,10 @@ class ReviewFlagListed(ReviewFlag):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
     store: Optional[str] = Field(default=None, description="""The store it is in; null if none in the configuration holds it.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -13402,6 +14018,7 @@ class ReviewFlagListed(ReviewFlag):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
+                       'BrowserCatalogue',
                        'ItemAsked']} })
     item: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
                        'SourceTrackRef',
@@ -13414,8 +14031,8 @@ class ReviewFlagListed(ReviewFlag):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -13446,6 +14063,8 @@ class ReviewFlagListed(ReviewFlag):
                        'ReviewFlag',
                        'FigureSource',
                        'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
                        'StoreListed',
                        'CreateCatalogueParams',
                        'AddPlotFileReply']} })
@@ -13456,6 +14075,7 @@ class ReviewFlagListed(ReviewFlag):
                        'NewDataMark',
                        'ReviewFlag',
                        'TmaSuggestion',
+                       'BrowserView',
                        'StampedImage',
                        'ExportedImage']} })
 
@@ -13472,11 +14092,16 @@ class OpenParams(PlotParams):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
-    read_only: Optional[bool] = Field(default=None, description="""Shown read-only: an interrupted change is not recovered.""", json_schema_extra = { "linkml_meta": {'domain_of': ['KnownStore', 'TmaView', 'StoreListed', 'OpenParams']} })
+    read_only: Optional[bool] = Field(default=None, description="""Shown read-only: an interrupted change is not recovered.""", json_schema_extra = { "linkml_meta": {'domain_of': ['KnownStore',
+                       'TmaView',
+                       'BrowserCatalogue',
+                       'StoreListed',
+                       'OpenParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -13499,8 +14124,8 @@ class OpenParams(PlotParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -13565,9 +14190,10 @@ class HistoryParams(PlotParams):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -13590,8 +14216,8 @@ class HistoryParams(PlotParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -13714,9 +14340,10 @@ class MoveParams(PlotParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -13739,8 +14366,8 @@ class MoveParams(PlotParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -13783,9 +14410,10 @@ class GotoParams(MoveParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -13808,8 +14436,8 @@ class GotoParams(MoveParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -13871,9 +14499,10 @@ class SetColourParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -13896,8 +14525,8 @@ class SetColourParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -13952,9 +14581,10 @@ class SetHiddenParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -13977,8 +14607,8 @@ class SetHiddenParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -14031,9 +14661,10 @@ class SetTrackFrequenciesParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -14056,8 +14687,8 @@ class SetTrackFrequenciesParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -14099,9 +14730,10 @@ class SetViewParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -14124,8 +14756,8 @@ class SetViewParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -14168,9 +14800,10 @@ class AddAnnotationParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -14193,8 +14826,8 @@ class AddAnnotationParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -14264,9 +14897,10 @@ class EditAnnotationParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -14289,8 +14923,8 @@ class EditAnnotationParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -14334,9 +14968,10 @@ class DeleteFeaturesParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -14359,8 +14994,8 @@ class DeleteFeaturesParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -14398,9 +15033,10 @@ class SetNorthArrowParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -14423,8 +15059,8 @@ class SetNorthArrowParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -14462,9 +15098,10 @@ class AddNarrativeParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -14487,8 +15124,8 @@ class AddNarrativeParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -14543,9 +15180,10 @@ class EditNarrativeParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -14568,8 +15206,8 @@ class EditNarrativeParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -14628,9 +15266,10 @@ class ImportNarrativeParams(NarrativeChoices, PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -14653,8 +15292,8 @@ class ImportNarrativeParams(NarrativeChoices, PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -14746,6 +15385,7 @@ class NarrativeParams(PlotParams):
                        'AnnotationSpec',
                        'NarrativeProperties',
                        'NarrativeSpec',
+                       'BrowserState',
                        'TimelineEntry',
                        'NarrativeParams',
                        'NarrativeRow']} })
@@ -14767,6 +15407,8 @@ class NarrativeParams(PlotParams):
                        'CoverageReport',
                        'CoveragePeriod',
                        'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
                        'TimelineEntry',
                        'NarrativePreview',
                        'SensorInFile',
@@ -14777,6 +15419,8 @@ class NarrativeParams(PlotParams):
                        'CoverageReport',
                        'CoveragePeriod',
                        'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
                        'TimelineEntry',
                        'NarrativePreview',
                        'SensorInFile',
@@ -14791,9 +15435,10 @@ class NarrativeParams(PlotParams):
                        'TmaSplitLegParams',
                        'SplitTrackParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -14816,8 +15461,8 @@ class NarrativeParams(PlotParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -14964,6 +15609,7 @@ class NarrativeRow(ConfiguredBaseModel):
                        'AnnotationSpec',
                        'NarrativeProperties',
                        'NarrativeSpec',
+                       'BrowserState',
                        'TimelineEntry',
                        'NarrativeParams',
                        'NarrativeRow']} })
@@ -15087,6 +15733,7 @@ class SensorsParams(PlotParams):
                        'AmbiguityResolution',
                        'TmaSolutionRow',
                        'TmaFocus',
+                       'BrowserState',
                        'SensorsParams',
                        'FindJumpsParams',
                        'RemoveJumpsParams',
@@ -15095,9 +15742,10 @@ class SensorsParams(PlotParams):
                        'MarkFixParams',
                        'SetSourcePreferenceParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -15120,8 +15768,8 @@ class SensorsParams(PlotParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -15380,6 +16028,8 @@ class SensorRow(ConfiguredBaseModel):
                        'CoverageReport',
                        'CoveragePeriod',
                        'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
                        'TimelineEntry',
                        'NarrativePreview',
                        'SensorInFile',
@@ -15390,6 +16040,8 @@ class SensorRow(ConfiguredBaseModel):
                        'CoverageReport',
                        'CoveragePeriod',
                        'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
                        'TimelineEntry',
                        'NarrativePreview',
                        'SensorInFile',
@@ -15459,6 +16111,7 @@ class ResolveAmbiguityParams(PlotChangeParams, AmbiguityResolution):
                        'AmbiguityResolution',
                        'TmaSolutionRow',
                        'TmaFocus',
+                       'BrowserState',
                        'SensorsParams',
                        'FindJumpsParams',
                        'RemoveJumpsParams',
@@ -15476,9 +16129,10 @@ class ResolveAmbiguityParams(PlotChangeParams, AmbiguityResolution):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -15501,8 +16155,8 @@ class ResolveAmbiguityParams(PlotChangeParams, AmbiguityResolution):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -15549,9 +16203,10 @@ class ImportSensorParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -15574,8 +16229,8 @@ class ImportSensorParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -15677,9 +16332,10 @@ class SetArrayOffsetParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -15702,8 +16358,8 @@ class SetArrayOffsetParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -15747,9 +16403,10 @@ class CutsParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -15772,8 +16429,8 @@ class CutsParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -15820,9 +16477,10 @@ class TmaResidualsParams(PlotParams):
                        'SetSourcePreferenceParams',
                        'LinkTracksParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -15845,8 +16503,8 @@ class TmaResidualsParams(PlotParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -15903,6 +16561,7 @@ class TmaCreateParams(PlotChangeParams, TmaRequest):
                        'AmbiguityResolution',
                        'TmaSolutionRow',
                        'TmaFocus',
+                       'BrowserState',
                        'SensorsParams',
                        'FindJumpsParams',
                        'RemoveJumpsParams',
@@ -15996,9 +16655,10 @@ class TmaCreateParams(PlotChangeParams, TmaRequest):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -16021,8 +16681,8 @@ class TmaCreateParams(PlotChangeParams, TmaRequest):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -16080,6 +16740,7 @@ class TmaSuggestParams(PlotParams, TmaRequest):
                        'AmbiguityResolution',
                        'TmaSolutionRow',
                        'TmaFocus',
+                       'BrowserState',
                        'SensorsParams',
                        'FindJumpsParams',
                        'RemoveJumpsParams',
@@ -16166,9 +16827,10 @@ class TmaSuggestParams(PlotParams, TmaRequest):
                    'exact_number_dimensions': 1},
          'domain_of': ['TmaRequest', 'TmaSuggestion']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -16191,8 +16853,8 @@ class TmaSuggestParams(PlotParams, TmaRequest):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -16371,9 +17033,10 @@ class TmaSplitLegParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -16396,8 +17059,8 @@ class TmaSplitLegParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -16475,9 +17138,10 @@ class TmaExcludeCutParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -16500,8 +17164,8 @@ class TmaExcludeCutParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -16563,9 +17227,10 @@ class EditTrackParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -16588,8 +17253,8 @@ class EditTrackParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -16665,9 +17330,10 @@ class SplitTrackParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -16690,8 +17356,8 @@ class SplitTrackParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -16782,9 +17448,10 @@ class MergeTracksParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -16807,8 +17474,8 @@ class MergeTracksParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -16860,6 +17527,7 @@ class FindJumpsParams(PlotParams):
                        'AmbiguityResolution',
                        'TmaSolutionRow',
                        'TmaFocus',
+                       'BrowserState',
                        'SensorsParams',
                        'FindJumpsParams',
                        'RemoveJumpsParams',
@@ -16869,9 +17537,10 @@ class FindJumpsParams(PlotParams):
                        'SetSourcePreferenceParams']} })
     threshold: Optional[Speed] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['FindJumpsParams', 'JumpsReply', 'RemoveJumpsParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -16894,8 +17563,8 @@ class FindJumpsParams(PlotParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -17046,6 +17715,7 @@ class RemoveJumpsParams(PlotChangeParams):
                        'AmbiguityResolution',
                        'TmaSolutionRow',
                        'TmaFocus',
+                       'BrowserState',
                        'SensorsParams',
                        'FindJumpsParams',
                        'RemoveJumpsParams',
@@ -17061,9 +17731,10 @@ class RemoveJumpsParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -17086,8 +17757,8 @@ class RemoveJumpsParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -17140,6 +17811,7 @@ class SmoothingPreviewParams(PlotParams):
                        'AmbiguityResolution',
                        'TmaSolutionRow',
                        'TmaFocus',
+                       'BrowserState',
                        'SensorsParams',
                        'FindJumpsParams',
                        'RemoveJumpsParams',
@@ -17148,9 +17820,10 @@ class SmoothingPreviewParams(PlotParams):
                        'MarkFixParams',
                        'SetSourcePreferenceParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -17173,8 +17846,8 @@ class SmoothingPreviewParams(PlotParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -17227,6 +17900,7 @@ class SmoothTrackParams(PlotChangeParams):
                        'AmbiguityResolution',
                        'TmaSolutionRow',
                        'TmaFocus',
+                       'BrowserState',
                        'SensorsParams',
                        'FindJumpsParams',
                        'RemoveJumpsParams',
@@ -17242,9 +17916,10 @@ class SmoothTrackParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -17267,8 +17942,8 @@ class SmoothTrackParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -17520,6 +18195,7 @@ class MarkFixParams(PlotChangeParams):
                        'AmbiguityResolution',
                        'TmaSolutionRow',
                        'TmaFocus',
+                       'BrowserState',
                        'SensorsParams',
                        'FindJumpsParams',
                        'RemoveJumpsParams',
@@ -17535,9 +18211,10 @@ class MarkFixParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -17560,8 +18237,8 @@ class MarkFixParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -17604,9 +18281,10 @@ class CoverageParams(PlotParams):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -17629,8 +18307,8 @@ class CoverageParams(PlotParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -17685,6 +18363,7 @@ class ItemAsked(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
+                       'BrowserCatalogue',
                        'ItemAsked']} })
     item: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
                        'SourceTrackRef',
@@ -17697,8 +18376,8 @@ class ItemAsked(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -17749,9 +18428,10 @@ class TakeNewDataParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -17774,8 +18454,8 @@ class TakeNewDataParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -17818,6 +18498,7 @@ class TakeNewDataReply(PlotChangeReply):
                        'ImageRenderedMessage',
                        'TmaSuggestedMessage',
                        'TmaMadeMessage',
+                       'ShowPlotsMessage',
                        'TakeNewDataReply']} })
     changed: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply', 'TagsReply']} })
     feature: Optional[str] = Field(default=None, description="""The feature made or changed.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeReply',
@@ -17885,6 +18566,7 @@ class SetSourcePreferenceParams(PlotChangeParams):
                        'AmbiguityResolution',
                        'TmaSolutionRow',
                        'TmaFocus',
+                       'BrowserState',
                        'SensorsParams',
                        'FindJumpsParams',
                        'RemoveJumpsParams',
@@ -17910,9 +18592,10 @@ class SetSourcePreferenceParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -17935,8 +18618,8 @@ class SetSourcePreferenceParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -18001,9 +18684,10 @@ class LinkTracksParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -18026,8 +18710,8 @@ class LinkTracksParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -18074,9 +18758,10 @@ class DismissNewDataParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -18099,8 +18784,8 @@ class DismissNewDataParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -18137,9 +18822,10 @@ class ClearReviewFlagParams(PlotChangeParams):
                        'MoveParams',
                        'ExportImageParams']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -18162,8 +18848,8 @@ class ClearReviewFlagParams(PlotChangeParams):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -18193,9 +18879,10 @@ class FigureIdParams(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
     store: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -18218,8 +18905,8 @@ class FigureIdParams(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -18365,9 +19052,10 @@ class ExportImageParams(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
     store: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -18390,8 +19078,8 @@ class ExportImageParams(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -18599,6 +19287,7 @@ class StampedImage(ConfiguredBaseModel):
                        'NewDataMark',
                        'ReviewFlag',
                        'TmaSuggestion',
+                       'BrowserView',
                        'StampedImage',
                        'ExportedImage']} })
 
@@ -18712,6 +19401,7 @@ class ExportedImage(ConfiguredBaseModel):
                        'NewDataMark',
                        'ReviewFlag',
                        'TmaSuggestion',
+                       'BrowserView',
                        'StampedImage',
                        'ExportedImage']} })
 
@@ -18875,16 +19565,17 @@ class ImageSources(ConfiguredBaseModel):
 
     images: list[TracedImage] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ImageSources']} })
     skipped: Optional[list[SkippedPicture]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ImageSources']} })
-    problem: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ImageSources', 'HostAnswerParams']} })
+    problem: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserCatalogue', 'ImageSources', 'HostAnswerParams']} })
 
 
 class OpenRevisionParams(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
     store: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -18907,8 +19598,8 @@ class OpenRevisionParams(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -19118,9 +19809,10 @@ class HostRequest(ConfiguredBaseModel):
                        'ListedStep',
                        'HostRequest']} })
     store: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
                        'PlotParams',
                        'CreateCatalogueReply',
-                       'PlotInStore',
                        'ImportParams',
                        'AddPlotFileParams',
                        'FolderRunsParams',
@@ -19143,8 +19835,8 @@ class HostRequest(ConfiguredBaseModel):
                        'ReviewFlag',
                        'FigureSource',
                        'LoggedExport',
-                       'PlotParams',
                        'PlotInStore',
+                       'PlotParams',
                        'ImportReply',
                        'AddPlotFileReply',
                        'FolderRun',
@@ -19236,7 +19928,7 @@ class HostAnswerParams(ConfiguredBaseModel):
                        'HostRequest',
                        'HostAnswerParams']} })
     result: Optional[ExportedImage] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ShowResultsMessage', 'HostAnswerParams']} })
-    problem: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ImageSources', 'HostAnswerParams']} })
+    problem: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserCatalogue', 'ImageSources', 'HostAnswerParams']} })
 
 
 # Model rebuild
@@ -19345,6 +20037,12 @@ TmaSolutionRow.model_rebuild()
 TmaOwnship.model_rebuild()
 TmaView.model_rebuild()
 TmaFocus.model_rebuild()
+PlotInStore.model_rebuild()
+BrowserCatalogue.model_rebuild()
+BrowserPlot.model_rebuild()
+BrowserView.model_rebuild()
+BrowserPeriod.model_rebuild()
+BrowserState.model_rebuild()
 TimelineEntry.model_rebuild()
 WebviewMessageBase.model_rebuild()
 ReadyMessage.model_rebuild()
@@ -19417,6 +20115,11 @@ TmaPanesMessage.model_rebuild()
 TmaSuggestMessage.model_rebuild()
 TmaSuggestedMessage.model_rebuild()
 TmaMadeMessage.model_rebuild()
+ShowPlotsMessage.model_rebuild()
+BrowserStateChangedMessage.model_rebuild()
+PlotOpenAskedMessage.model_rebuild()
+TagsAskedMessage.model_rebuild()
+FavouriteAskedMessage.model_rebuild()
 PlotHistory.model_rebuild()
 HistoryStep.model_rebuild()
 Delta.model_rebuild()
@@ -19437,7 +20140,6 @@ StoreListed.model_rebuild()
 StoresReply.model_rebuild()
 CreateCatalogueParams.model_rebuild()
 CreateCatalogueReply.model_rebuild()
-PlotInStore.model_rebuild()
 SetTagsParams.model_rebuild()
 RenameTagParams.model_rebuild()
 TaggedPlot.model_rebuild()
@@ -19641,6 +20343,11 @@ class WebviewMessage(
                 TmaMadeMessage,
                 TmaSuggestMessage,
                 TmaSuggestedMessage,
+                ShowPlotsMessage,
+                BrowserStateChangedMessage,
+                PlotOpenAskedMessage,
+                TagsAskedMessage,
+                FavouriteAskedMessage,
             ],
             Field(discriminator="kind"),
         ]

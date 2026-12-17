@@ -27,6 +27,7 @@ imports:
   - collation
   - figures
   - tma
+  - browser
   - messages
   - history
   - rpc

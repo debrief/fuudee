@@ -24,6 +24,9 @@ import { describeTimes } from "../../src/format.js";
 import type { SensorPreview } from "../../src/sensorimport.js";
 import { PRESETS } from "../../webview/exportlogic.js";
 import { READ_ONLY } from "../../src/figures.js";
+import type { TagsReply } from "@debrief/schemas";
+import type { CatalogueEntry } from "../../webview/panels/catalogues.js";
+import { browserView, favouritePlot, registerBrowser, tagPlots, type BrowserHost, type Favourite } from "../../webview/panels/flows/browser.js";
 
 // --- A recording fake host --------------------------------------------------------------------------
 
@@ -877,6 +880,94 @@ describe("finding an image's source (shared flow)", () => {
     await findImageSource(findHost(r, [source(3), source(4)]));
     expect(r.asked[1]).toMatchObject({ kind: "pick", title: "Find source of image: which export" });
     expect(r.opened[0]).toEqual(["revision", 4]);
+  });
+});
+
+// --- The Plot browser (docs/plot-browser-srd.md) ----------------------------------------------------
+
+const READ: { catalogues: CatalogueEntry[]; problem?: string } = {
+  catalogues: [
+    {
+      store: "trial",
+      id: "trial-k",
+      title: "Trial K",
+      location: "/data/trial-k",
+      readOnly: false,
+      plots: [
+        { id: "run-1", title: "Run 1", start: "2026-11-03T09:00:00Z", end: "2026-11-03T11:00:00Z", tracks: [], bbox: [-5, 50, -4, 51], platforms: ["NELSON"], tags: ["Trial K"] },
+        { id: "run-2", title: "Run 2", tracks: [] },
+      ],
+    },
+    { store: "castle", id: "castle-26", title: "CASTLE 26", location: "/data/castle", readOnly: true, plots: [{ id: "c-1", title: "Castle 1", tracks: [] }] },
+    { store: "gone", title: "Gone", location: "/data/gone", readOnly: false, plots: [], problem: "The folder is not there." },
+  ],
+};
+
+function browserHost(r: Recorder, reply: TagsReply = { changed: [], left_out: [] }, favourites: Favourite[] = []): BrowserHost {
+  return {
+    ...r.base(),
+    catalogues: () => READ,
+    favourites: () => favourites,
+    setFavourite: async (favourite, on) => void r.said.push({ call: ["setFavourite", favourite, on] }),
+    setTags: async (plots, add, remove) => (r.said.push({ call: ["setTags", plots, add, remove] }), reply),
+    refreshBrowser: async () => void r.said.push({ open: ["browser"] }),
+    showBrowser: (filters) => void r.said.push({ open: ["browser", filters] }),
+  };
+}
+
+describe("the Plot browser (shared flows)", () => {
+  it("shows every catalogue's plots as one set, favourites marked and those lost counted (BRW-02, BRW-24)", () => {
+    const view = browserView(READ, [{ catalogue: "trial-k", item: "run-2" }, { catalogue: "trial-k", item: "deleted" }, { catalogue: "elsewhere", item: "x" }], { store: "trial", item: "run-1" });
+    expect(view.plots.map((p) => `${p.store}/${p.item}`)).toEqual(["trial/run-1", "trial/run-2", "castle/c-1"]);
+    expect(view.plots[0]).toMatchObject({ title: "Run 1", bbox: [-5, 50, -4, 51], platforms: ["NELSON"], tags: ["Trial K"] });
+    expect(view.plots.filter((p) => p.favourite).map((p) => p.item)).toEqual(["run-2"]);
+    expect(view.missing_favourites).toBe(2);
+    expect(view.open).toEqual({ store: "trial", item: "run-1" });
+    expect(view.catalogues.map((c) => [c.title, !!c.read_only, c.problem])).toEqual([
+      ["Trial K", false, undefined],
+      ["CASTLE 26", true, undefined],
+      ["Gone", false, "The folder is not there."],
+    ]);
+  });
+
+  it("does not count lost a favourite in a catalogue that could not be read: it may come back", () => {
+    const read = { catalogues: [{ ...READ.catalogues[0], id: "trial-k", plots: [], problem: "Unreadable." }] };
+    expect(browserView(read, [{ catalogue: "trial-k", item: "run-1" }]).missing_favourites).toBeUndefined();
+  });
+
+  it("says which plots were left out of tagging, and why (BRW-21)", async () => {
+    const r = new Recorder();
+    const plots = [
+      { store: "trial", item: "run-1" },
+      { store: "castle", item: "c-1" },
+    ];
+    const reply: TagsReply = { changed: [{ store: "trial", item: "run-1", tags: ["Trial K", "CPA"] }], left_out: [{ store: "castle", item: "c-1", reason: "CASTLE 26 is read-only." }] };
+    expect(await tagPlots(browserHost(r, reply), plots, ["CPA"], [])).toBe("Tags changed on 1 plot. 1 plot left out: CASTLE 26 is read-only.");
+    expect(r.calls).toEqual([["setTags", plots, ["CPA"], []]]);
+    expect(r.opened).toEqual([["browser"]]);
+  });
+
+  it("says nothing when the one plot tagged changed, and refuses without the tool service", async () => {
+    const r = new Recorder();
+    expect(await tagPlots(browserHost(r, { changed: [{ store: "trial", item: "run-1", tags: ["CPA"] }], left_out: [] }), [{ store: "trial", item: "run-1" }], ["CPA"], [])).toBeUndefined();
+    r.ready = false;
+    expect(await tagPlots(browserHost(r), [{ store: "trial", item: "run-1" }], ["CPA"], [])).toMatch(/tool service/);
+  });
+
+  it("keeps a favourite by catalogue and item, and refuses one in a catalogue that cannot be read (BRW-23)", async () => {
+    const r = new Recorder();
+    expect(await favouritePlot(browserHost(r), { store: "trial", item: "run-2" }, true)).toBeUndefined();
+    expect(r.calls).toEqual([["setFavourite", { catalogue: "trial-k", item: "run-2" }, true]]);
+    expect(await favouritePlot(browserHost(r), { store: "gone", item: "x" }, true)).toBe("Gone cannot be read, so its plots cannot be favourites.");
+  });
+
+  it("brings the browser forward, filtered to a catalogue when asked from its row (BRW-34, BRW-35)", () => {
+    const r = new Recorder();
+    const commands = new Map<string, (...args: never[]) => unknown>();
+    registerBrowser({ command: (id, run) => void commands.set(id, run) }, browserHost(r));
+    (commands.get("debrief.browsePlots") as () => void)();
+    (commands.get("debrief.browseCatalogue") as (target: unknown) => void)({ kind: "catalogue", catalogue: READ.catalogues[0] });
+    expect(r.opened).toEqual([["browser", undefined], ["browser", { stores: ["trial"] }]]);
   });
 });
 

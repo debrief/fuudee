@@ -126,6 +126,13 @@ export type ArrayModeEnum = "worm_in_hole" | "plain";
  */
 export type AssetKindEnum = "plot" | "source" | "supporting_file" | "payload" | "result" | "measure_group";
 /**
+ * The list's column it is sorted by (BRW-06).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "BrowserSortEnum".
+ */
+export type BrowserSortEnum = "title" | "period" | "catalogue" | "platforms" | "tags" | "favourite";
+/**
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
  * via the `definition` "CatalogTypeEnum".
  */
@@ -480,7 +487,12 @@ export type WebviewMessage =
   | TmaPanesMessage
   | TmaMadeMessage
   | TmaSuggestMessage
-  | TmaSuggestedMessage;
+  | TmaSuggestedMessage
+  | ShowPlotsMessage
+  | BrowserStateChangedMessage
+  | PlotOpenAskedMessage
+  | TagsAskedMessage
+  | FavouriteAskedMessage;
 /**
  * Every webview message's kind. Each has one class below, which says what the message is for and which members it carries.
  *
@@ -557,7 +569,12 @@ export type WebviewMessageKindEnum =
   | "tma_panes"
   | "tma_made"
   | "tma_suggest"
-  | "tma_suggested";
+  | "tma_suggested"
+  | "show_plots"
+  | "browser_state_changed"
+  | "plot_open_asked"
+  | "tags_asked"
+  | "favourite_asked";
 
 export interface DebriefSchemaDefinitions {}
 /**
@@ -1026,6 +1043,174 @@ export interface ToolRef {
 export interface SourceRef {
   content_hash: string;
   href: string;
+}
+/**
+ * A catalogue as the browser lists it, or names it with why it cannot be read (BRW-04).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "BrowserCatalogue".
+ */
+export interface BrowserCatalogue {
+  /**
+   * The id in its catalog.json; none when it cannot be read.
+   */
+  catalogue?: string | null;
+  /**
+   * Why it cannot be read, for the analyst.
+   */
+  problem?: string | null;
+  /**
+   * Its plots cannot be tagged (BRW-21, CON-10).
+   */
+  read_only?: boolean | null;
+  /**
+   * The store's id in the analyst's configuration.
+   */
+  store: string;
+  title: string;
+}
+/**
+ * The period filter, either end open.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "BrowserPeriod".
+ */
+export interface BrowserPeriod {
+  end?: string | null;
+  start?: string | null;
+}
+/**
+ * One plot, one row of the list (BRW-06), read from its STAC item alone (BRW-15).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "BrowserPlot".
+ */
+export interface BrowserPlot {
+  /**
+   * [west, south, east, north] in WGS84 degrees: its outline on the map (BRW-07).
+   */
+  bbox?: number[] | null;
+  end?: string | null;
+  /**
+   * One of the analyst's favourites (BRW-23).
+   */
+  favourite?: boolean | null;
+  /**
+   * The plot's id.
+   */
+  item: string;
+  /**
+   * Its tracks' names, and any participants its item lists.
+   */
+  platforms?: string[] | null;
+  start?: string | null;
+  /**
+   * The store's id in the analyst's configuration.
+   */
+  store: string;
+  tags?: string[] | null;
+  tags_changed?: TagsChanged | null;
+  title: string;
+}
+/**
+ * Who last changed an item's tags, and when (BRW-42).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "TagsChanged".
+ */
+export interface TagsChanged {
+  at: string;
+  /**
+   * Who changed them: the agent's name.
+   */
+  by: string;
+}
+/**
+ * The analyst's view of the browser: its filters, sort and layout (BRW-16). View state, kept by the host for the workspace and restored when the pane opens again, never written to a catalogue.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "BrowserState".
+ */
+export interface BrowserState {
+  descending?: boolean | null;
+  favourites_only?: boolean | null;
+  /**
+   * The filter panel folded to its strip; open by default (BRW-16).
+   */
+  filters_folded?: boolean | null;
+  period?: BrowserPeriod | null;
+  /**
+   * Only plots with any of these platforms (BRW-12).
+   */
+  platforms?: string[] | null;
+  sort?: BrowserSortEnum | null;
+  /**
+   * Only plots of these stores.
+   */
+  stores?: string[] | null;
+  /**
+   * Only plots holding any of these tags, ignoring case.
+   */
+  tags?: string[] | null;
+  /**
+   * Search: titles, track names and tags (BRW-10).
+   */
+  text?: string | null;
+}
+/**
+ * Plot browser to host: the analyst's view changed (browser_state), for the host to keep for the workspace and give back when the pane opens again (BRW-16). Never written to a catalogue.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "BrowserStateChangedMessage".
+ */
+export interface BrowserStateChangedMessage {
+  /**
+   * The analyst's view of the Plot browser, its filters, sort and layout (BRW-16).
+   */
+  browser_state: BrowserState;
+  kind: "browser_state_changed";
+}
+/**
+ * Every plot the browser shows, and what it says of them.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "BrowserView".
+ */
+export interface BrowserView {
+  catalogues: BrowserCatalogue[];
+  /**
+   * How many favourites name a plot that can no longer be found (BRW-24).
+   */
+  missing_favourites?: number | null;
+  /**
+   * What the host says of where tags and favourites are kept, such as the web demo's: only for this tab (BRW-32).
+   */
+  note?: string | null;
+  /**
+   * The plot open in the plot editor (BRW-09).
+   */
+  open?: PlotInStore | null;
+  plots: BrowserPlot[];
+  /**
+   * The catalogues are still being read.
+   */
+  starting?: boolean | null;
+}
+/**
+ * A plot, by the store it is in and its item id.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "PlotInStore".
+ */
+export interface PlotInStore {
+  /**
+   * The plot's id.
+   */
+  item: string;
+  /**
+   * The store's id in the analyst's configuration.
+   */
+  store: string;
 }
 /**
  * Form to host: close without running.
@@ -2637,6 +2822,20 @@ export interface ExportedImage {
   short: string;
 }
 /**
+ * Plot browser to host: mark this plot (plot_in_store) as one of the analyst's favourites, or not (favourite), in their own settings (BRW-23).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "FavouriteAskedMessage".
+ */
+export interface FavouriteAskedMessage {
+  favourite: boolean;
+  kind: "favourite_asked";
+  /**
+   * One plot, by its store and item.
+   */
+  plot_in_store: PlotInStore;
+}
+/**
  * A plot the analyst marked as a favourite (BRW-23).
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -4084,22 +4283,6 @@ export interface PlotChangeReply {
   recovered: string[];
 }
 /**
- * A plot, by the store it is in and its item id.
- *
- * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
- * via the `definition` "PlotInStore".
- */
-export interface PlotInStore {
-  /**
-   * The plot's id.
-   */
-  item: string;
-  /**
-   * The store's id in the analyst's configuration.
-   */
-  store: string;
-}
-/**
  * A plot a change could not reach, and why, for the analyst (BRW-21).
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -4115,6 +4298,19 @@ export interface PlotLeftOut {
    * The store's id in the analyst's configuration.
    */
   store: string;
+}
+/**
+ * Plot browser to host: open this plot (plot_in_store) in the plot editor, beside the browser (BRW-09, BRW-36).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "PlotOpenAskedMessage".
+ */
+export interface PlotOpenAskedMessage {
+  kind: "plot_open_asked";
+  /**
+   * One plot, by its store and item.
+   */
+  plot_in_store: PlotInStore;
 }
 /**
  * A method on one plot, inside its history (SUB-21).
@@ -5175,6 +5371,24 @@ export interface ShowPlotMessage {
   viewport?: Viewport | null;
 }
 /**
+ * Host to Plot browser: every plot of the analyst's catalogues as one set (browser), and the view the analyst left it in (browser_state), the first time; or, with message alone, what became of what the analyst asked (tags left out, and why), leaving what is shown (BRW-02, BRW-21).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "ShowPlotsMessage".
+ */
+export interface ShowPlotsMessage {
+  /**
+   * Every plot the Plot browser shows, and what it says of them (show_plots).
+   */
+  browser?: BrowserView | null;
+  /**
+   * The analyst's view of the Plot browser, its filters, sort and layout (BRW-16).
+   */
+  browser_state?: BrowserState | null;
+  kind: "show_plots";
+  message?: string | null;
+}
+/**
  * Host to results: show a tool's result (tool, result_title, result).
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -6059,19 +6273,6 @@ export interface StacItemProperties {
   [k: string]: unknown;
 }
 /**
- * Who last changed an item's tags, and when (BRW-42).
- *
- * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
- * via the `definition` "TagsChanged".
- */
-export interface TagsChanged {
-  at: string;
-  /**
-   * Who changed them: the agent's name.
-   */
-  by: string;
-}
-/**
  * A host's image stamped with its ID and the export recorded, given back to write.
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -6123,6 +6324,27 @@ export interface TaggedPlot {
    */
   store: string;
   tags: string[];
+}
+/**
+ * Plot browser to host: add tags_added to and remove tags_removed from these plots (plots), ignoring case: not a step in any plot's history (BRW-18, BRW-19). The host answers with show_plots.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "TagsAskedMessage".
+ */
+export interface TagsAskedMessage {
+  kind: "tags_asked";
+  /**
+   * Plots, each by its store and item (tags_asked).
+   */
+  plots: PlotInStore[];
+  /**
+   * Tags to add (tags_asked).
+   */
+  tags_added?: string[] | null;
+  /**
+   * Tags to remove (tags_asked).
+   */
+  tags_removed?: string[] | null;
 }
 /**
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema

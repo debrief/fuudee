@@ -17,6 +17,8 @@
  */
 import type {
   AmbiguityKeepEnum,
+  BrowserState,
+  PlotInStore,
   AmbiguityResolution,
   AnnotationSpec,
   ItemRevision,
@@ -34,6 +36,7 @@ import type {
   MessageOf,
   WebviewMessage,
 } from "@debrief/schemas";
+import type { PlotBrowserHost } from "./browsercontrol.js";
 import type { CoverageControlHost } from "./coveragecontrol.js";
 import type { TimeControlHost } from "./timecontrol.js";
 import type { TimelineHost } from "./timelinecontrol.js";
@@ -48,7 +51,7 @@ export type Check = (raw: unknown) => WebviewMessage;
 /** Told, with the component, when a message is refused (never with the message: it can quote plot content, NFR-14). */
 export type Refused = (component: Component) => void;
 
-export type Component = "time" | "tote" | "coverage" | "timeline" | "bearings" | "map" | "form" | "annotation" | "results";
+export type Component = "time" | "tote" | "coverage" | "timeline" | "bearings" | "map" | "form" | "annotation" | "results" | "browser";
 /** Each kind's handler, given the message of that kind (the schema's union, narrowed). */
 type Table = { [K in MessageKind]?: (message: MessageOf<K>) => unknown };
 
@@ -63,6 +66,7 @@ export const SENT: Record<Component, readonly MessageKind[]> = {
   form: ["ready", "cancel", "run_tool"],
   annotation: ["ready", "cancel", "save_annotation", "delete_annotation"],
   results: ["ready"],
+  browser: ["ready", "plot_open_asked", "tags_asked", "favourite_asked", "browser_state_changed"],
 };
 
 /** A component's receiver: each message checked, one its page never sends refused, the rest handled. Resolves when the handler has. */
@@ -106,6 +110,36 @@ export interface ToteHandlers {
 }
 export const toteEvents = (send: Send): ToteControlHost => ({ changed: (view) => send({ kind: "tote_changed", tote_view: view }) });
 export const receiveTote = (h: ToteHandlers, check: Check, refused: Refused) => receiver("tote", { ready: () => h.ready(), tote_changed: (m) => h.toteChanged(m.tote_view) }, check, refused);
+
+// --- The Plot browser ----------------------------------------------------------------------------
+
+export interface BrowserHandlers {
+  ready(): void;
+  open(plot: PlotInStore): unknown;
+  tags(plots: PlotInStore[], add: string[], remove: string[]): unknown;
+  favourite(plot: PlotInStore, favourite: boolean): unknown;
+  stateChanged(state: BrowserState): unknown;
+}
+/** The Plot browser's callbacks as messages (docs/plot-browser-srd.md). */
+export const browserEvents = (send: Send): PlotBrowserHost => ({
+  open: (plot) => send({ kind: "plot_open_asked", plot_in_store: plot }),
+  tags: (plots, add, remove) => send({ kind: "tags_asked", plots, ...(add.length && { tags_added: add }), ...(remove.length && { tags_removed: remove }) }),
+  favourite: (plot, favourite) => send({ kind: "favourite_asked", plot_in_store: plot, favourite }),
+  stateChanged: (state) => send({ kind: "browser_state_changed", browser_state: state }),
+});
+export const receiveBrowser = (h: BrowserHandlers, check: Check, refused: Refused) =>
+  receiver(
+    "browser",
+    {
+      ready: () => h.ready(),
+      plot_open_asked: (m) => h.open(m.plot_in_store),
+      tags_asked: (m) => h.tags(m.plots, m.tags_added ?? [], m.tags_removed ?? []),
+      favourite_asked: (m) => h.favourite(m.plot_in_store, m.favourite === true),
+      browser_state_changed: (m) => h.stateChanged(m.browser_state),
+    },
+    check,
+    refused,
+  );
 
 // --- Coverage -------------------------------------------------------------------------------------
 

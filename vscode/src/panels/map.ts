@@ -84,8 +84,11 @@ export class MapPanel {
       panel.reveal(undefined, true);
       return;
     }
-    this.host.open("debrief.map", title, vscode.ViewColumn.One);
+    this.host.open("debrief.map", title, this.column());
   }
+
+  /** Where the map opens when it is not open: the first column, or beside the Plot browser when that is open (BRW-36). */
+  column: () => vscode.ViewColumn = () => vscode.ViewColumn.One;
 
   /** A message from the map webview; tests may pass one as if the map had sent it. Resolves once it is acted on. */
   async receive(raw: unknown): Promise<void> {

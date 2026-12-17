@@ -53,6 +53,8 @@ writeFileSync(
     "security.workspace.trust.enabled": false,
     "update.mode": "none",
     "telemetry.telemetryLevel": "off",
+    // The Plot browser opens as the home page (BRW-33); suites that want it open it themselves.
+    "debrief.plotBrowser.openAtStart": false,
     "workbench.colorTheme": process.env.VSCODE_THEME || "Default Dark Modern",
   }),
 );

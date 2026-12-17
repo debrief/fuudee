@@ -19,6 +19,7 @@ imports:
   - figures
   - tma
   - history
+  - browser
 
 description: >-
   The parameters and the reply of each of the tool service's debrief/
@@ -189,12 +190,6 @@ classes:
       store: {required: true, description: "The new store's id."}
 
   # --- Tags (BRW-17 to BRW-22) -------------------------------------------------------
-
-  PlotInStore:
-    description: A plot, by the store it is in and its item id.
-    attributes:
-      store: {required: true, description: "The store's id in the analyst's configuration."}
-      item: {required: true, description: "The plot's id."}
 
   SetTagsParams:
     description: >-

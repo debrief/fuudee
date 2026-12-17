@@ -773,6 +773,326 @@
       "title": "AssetKindEnum",
       "type": "string"
     },
+    "BrowserCatalogue": {
+      "additionalProperties": false,
+      "description": "A catalogue as the browser lists it, or names it with why it cannot be read (BRW-04).",
+      "properties": {
+        "catalogue": {
+          "description": "The id in its catalog.json; none when it cannot be read.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "problem": {
+          "description": "Why it cannot be read, for the analyst.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "read_only": {
+          "description": "Its plots cannot be tagged (BRW-21, CON-10).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "store": {
+          "description": "The store's id in the analyst's configuration.",
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "store",
+        "title"
+      ],
+      "title": "BrowserCatalogue",
+      "type": "object"
+    },
+    "BrowserPeriod": {
+      "additionalProperties": false,
+      "description": "The period filter, either end open.",
+      "properties": {
+        "end": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "start": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "title": "BrowserPeriod",
+      "type": "object"
+    },
+    "BrowserPlot": {
+      "additionalProperties": false,
+      "description": "One plot, one row of the list (BRW-06), read from its STAC item alone (BRW-15).",
+      "properties": {
+        "bbox": {
+          "description": "[west, south, east, north] in WGS84 degrees: its outline on the map (BRW-07).",
+          "items": {
+            "type": "number"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "end": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "favourite": {
+          "description": "One of the analyst's favourites (BRW-23).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "item": {
+          "description": "The plot's id.",
+          "type": "string"
+        },
+        "platforms": {
+          "description": "Its tracks' names, and any participants its item lists.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "start": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "store": {
+          "description": "The store's id in the analyst's configuration.",
+          "type": "string"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "tags_changed": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TagsChanged"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "store",
+        "item"
+      ],
+      "title": "BrowserPlot",
+      "type": "object"
+    },
+    "BrowserSortEnum": {
+      "description": "The list's column it is sorted by (BRW-06).",
+      "enum": [
+        "title",
+        "period",
+        "catalogue",
+        "platforms",
+        "tags",
+        "favourite"
+      ],
+      "title": "BrowserSortEnum",
+      "type": "string"
+    },
+    "BrowserState": {
+      "additionalProperties": false,
+      "description": "The analyst's view of the browser: its filters, sort and layout (BRW-16). View state, kept by the host for the workspace and restored when the pane opens again, never written to a catalogue.",
+      "properties": {
+        "descending": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "favourites_only": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "filters_folded": {
+          "description": "The filter panel folded to its strip; open by default (BRW-16).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "period": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BrowserPeriod"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "platforms": {
+          "description": "Only plots with any of these platforms (BRW-12).",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "sort": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BrowserSortEnum"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stores": {
+          "description": "Only plots of these stores.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Only plots holding any of these tags, ignoring case.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "text": {
+          "description": "Search: titles, track names and tags (BRW-10).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "title": "BrowserState",
+      "type": "object"
+    },
+    "BrowserStateChangedMessage": {
+      "additionalProperties": false,
+      "description": "Plot browser to host: the analyst's view changed (browser_state), for the host to keep for the workspace and give back when the pane opens again (BRW-16). Never written to a catalogue.",
+      "properties": {
+        "browser_state": {
+          "$ref": "#/$defs/BrowserState",
+          "description": "The analyst's view of the Plot browser, its filters, sort and layout (BRW-16)."
+        },
+        "kind": {
+          "const": "browser_state_changed",
+          "type": "string"
+        }
+      },
+      "required": [
+        "browser_state",
+        "kind"
+      ],
+      "title": "BrowserStateChangedMessage",
+      "type": "object"
+    },
+    "BrowserView": {
+      "additionalProperties": false,
+      "description": "Every plot the browser shows, and what it says of them.",
+      "properties": {
+        "catalogues": {
+          "items": {
+            "$ref": "#/$defs/BrowserCatalogue"
+          },
+          "type": "array"
+        },
+        "missing_favourites": {
+          "description": "How many favourites name a plot that can no longer be found (BRW-24).",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "note": {
+          "description": "What the host says of where tags and favourites are kept, such as the web demo's: only for this tab (BRW-32).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "open": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlotInStore"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The plot open in the plot editor (BRW-09)."
+        },
+        "plots": {
+          "items": {
+            "$ref": "#/$defs/BrowserPlot"
+          },
+          "type": "array"
+        },
+        "starting": {
+          "description": "The catalogues are still being read.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "catalogues",
+        "plots"
+      ],
+      "title": "BrowserView",
+      "type": "object"
+    },
     "CancelMessage": {
       "additionalProperties": false,
       "description": "Form to host: close without running.",
@@ -2277,6 +2597,30 @@
         "recorded"
       ],
       "title": "ExportedImage",
+      "type": "object"
+    },
+    "FavouriteAskedMessage": {
+      "additionalProperties": false,
+      "description": "Plot browser to host: mark this plot (plot_in_store) as one of the analyst's favourites, or not (favourite), in their own settings (BRW-23).",
+      "properties": {
+        "favourite": {
+          "type": "boolean"
+        },
+        "kind": {
+          "const": "favourite_asked",
+          "type": "string"
+        },
+        "plot_in_store": {
+          "$ref": "#/$defs/PlotInStore",
+          "description": "One plot, by its store and item."
+        }
+      },
+      "required": [
+        "plot_in_store",
+        "favourite",
+        "kind"
+      ],
+      "title": "FavouriteAskedMessage",
       "type": "object"
     },
     "FavouritePlot": {
@@ -6432,6 +6776,26 @@
       "title": "PlotLeftOut",
       "type": "object"
     },
+    "PlotOpenAskedMessage": {
+      "additionalProperties": false,
+      "description": "Plot browser to host: open this plot (plot_in_store) in the plot editor, beside the browser (BRW-09, BRW-36).",
+      "properties": {
+        "kind": {
+          "const": "plot_open_asked",
+          "type": "string"
+        },
+        "plot_in_store": {
+          "$ref": "#/$defs/PlotInStore",
+          "description": "One plot, by its store and item."
+        }
+      },
+      "required": [
+        "plot_in_store",
+        "kind"
+      ],
+      "title": "PlotOpenAskedMessage",
+      "type": "object"
+    },
     "PlotParams": {
       "additionalProperties": false,
       "description": "A method on one plot, inside its history (SUB-21).",
@@ -9478,6 +9842,49 @@
       "title": "ShowPlotMessage",
       "type": "object"
     },
+    "ShowPlotsMessage": {
+      "additionalProperties": false,
+      "description": "Host to Plot browser: every plot of the analyst's catalogues as one set (browser), and the view the analyst left it in (browser_state), the first time; or, with message alone, what became of what the analyst asked (tags left out, and why), leaving what is shown (BRW-02, BRW-21).",
+      "properties": {
+        "browser": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BrowserView"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Every plot the Plot browser shows, and what it says of them (show_plots)."
+        },
+        "browser_state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BrowserState"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The analyst's view of the Plot browser, its filters, sort and layout (BRW-16)."
+        },
+        "kind": {
+          "const": "show_plots",
+          "type": "string"
+        },
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "ShowPlotsMessage",
+      "type": "object"
+    },
     "ShowResultsMessage": {
       "additionalProperties": false,
       "description": "Host to results: show a tool's result (tool, result_title, result).",
@@ -10781,6 +11188,49 @@
         "item"
       ],
       "title": "TaggedPlot",
+      "type": "object"
+    },
+    "TagsAskedMessage": {
+      "additionalProperties": false,
+      "description": "Plot browser to host: add tags_added to and remove tags_removed from these plots (plots), ignoring case: not a step in any plot's history (BRW-18, BRW-19). The host answers with show_plots.",
+      "properties": {
+        "kind": {
+          "const": "tags_asked",
+          "type": "string"
+        },
+        "plots": {
+          "description": "Plots, each by its store and item (tags_asked).",
+          "items": {
+            "$ref": "#/$defs/PlotInStore"
+          },
+          "type": "array"
+        },
+        "tags_added": {
+          "description": "Tags to add (tags_asked).",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "tags_removed": {
+          "description": "Tags to remove (tags_asked).",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "plots",
+        "kind"
+      ],
+      "title": "TagsAskedMessage",
       "type": "object"
     },
     "TagsChanged": {
@@ -14669,6 +15119,21 @@
         },
         {
           "$ref": "#/$defs/TmaSuggestedMessage"
+        },
+        {
+          "$ref": "#/$defs/ShowPlotsMessage"
+        },
+        {
+          "$ref": "#/$defs/BrowserStateChangedMessage"
+        },
+        {
+          "$ref": "#/$defs/PlotOpenAskedMessage"
+        },
+        {
+          "$ref": "#/$defs/TagsAskedMessage"
+        },
+        {
+          "$ref": "#/$defs/FavouriteAskedMessage"
         }
       ],
       "title": "WebviewMessage"
@@ -14759,7 +15224,12 @@
         "tma_panes",
         "tma_made",
         "tma_suggest",
-        "tma_suggested"
+        "tma_suggested",
+        "show_plots",
+        "browser_state_changed",
+        "plot_open_asked",
+        "tags_asked",
+        "favourite_asked"
       ],
       "title": "WebviewMessageKindEnum",
       "type": "string"

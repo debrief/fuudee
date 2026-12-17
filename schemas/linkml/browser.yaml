@@ -1,0 +1,100 @@
+id: https://debrief.info/schemas/debrief/browser
+name: debrief_browser
+title: "The Plot browser: what it shows and the analyst's view of it"
+license: EPL-2.0
+prefixes:
+  linkml: https://w3id.org/linkml/
+  debrief: https://debrief.info/schemas/debrief/
+default_prefix: debrief
+default_range: string
+imports:
+  - linkml:types
+  - core
+  - stac
+
+description: >-
+  What the Plot browser shows (docs/plot-browser-srd.md, BRW-nn): every
+  plot of every configured catalogue as one set, each read from its STAC
+  item alone, never its plot file (BRW-15); and the analyst's view of it
+  (filters, sort and layout), view state kept by the host for the
+  workspace, never written to a catalogue (BRW-16). Both hosts build it
+  from the catalogues they read and send it to the browser's page.
+
+classes:
+  PlotInStore:
+    description: A plot, by the store it is in and its item id.
+    attributes:
+      store: {required: true, description: "The store's id in the analyst's configuration."}
+      item: {required: true, description: "The plot's id."}
+
+  BrowserCatalogue:
+    description: A catalogue as the browser lists it, or names it with why it cannot be read (BRW-04).
+    attributes:
+      store: {required: true, description: "The store's id in the analyst's configuration."}
+      catalogue: {description: "The id in its catalog.json; none when it cannot be read."}
+      title: {required: true}
+      read_only: {range: boolean, description: "Its plots cannot be tagged (BRW-21, CON-10)."}
+      problem: {description: "Why it cannot be read, for the analyst."}
+
+  BrowserPlot:
+    description: One plot, one row of the list (BRW-06), read from its STAC item alone (BRW-15).
+    is_a: PlotInStore
+    attributes:
+      title: {required: true}
+      start: {range: UtcTimestamp}
+      end: {range: UtcTimestamp}
+      bbox:
+        description: "[west, south, east, north] in WGS84 degrees: its outline on the map (BRW-07)."
+        range: float
+        multivalued: true
+      platforms: {multivalued: true, description: "Its tracks' names, and any participants its item lists."}
+      tags: {multivalued: true}
+      tags_changed: {range: TagsChanged, inlined: true}
+      favourite: {range: boolean, description: "One of the analyst's favourites (BRW-23)."}
+
+  BrowserView:
+    description: Every plot the browser shows, and what it says of them.
+    attributes:
+      catalogues: {range: BrowserCatalogue, multivalued: true, inlined_as_list: true, required: true}
+      plots: {range: BrowserPlot, multivalued: true, inlined_as_list: true, required: true}
+      open: {range: PlotInStore, inlined: true, description: "The plot open in the plot editor (BRW-09)."}
+      missing_favourites:
+        description: How many favourites name a plot that can no longer be found (BRW-24).
+        range: integer
+        minimum_value: 0
+      note:
+        description: "What the host says of where tags and favourites are kept, such as the web demo's: only for this tab (BRW-32)."
+      starting: {range: boolean, description: "The catalogues are still being read."}
+
+  BrowserPeriod:
+    description: The period filter, either end open.
+    attributes:
+      start: {range: UtcTimestamp}
+      end: {range: UtcTimestamp}
+
+  BrowserState:
+    description: >-
+      The analyst's view of the browser: its filters, sort and layout
+      (BRW-16). View state, kept by the host for the workspace and restored
+      when the pane opens again, never written to a catalogue.
+    attributes:
+      text: {description: "Search: titles, track names and tags (BRW-10)."}
+      stores: {multivalued: true, description: "Only plots of these stores."}
+      tags: {multivalued: true, description: "Only plots holding any of these tags, ignoring case."}
+      platforms: {multivalued: true, description: "Only plots with any of these platforms (BRW-12)."}
+      favourites_only: {range: boolean}
+      period: {range: BrowserPeriod, inlined: true}
+      sort: {range: BrowserSortEnum}
+      descending: {range: boolean}
+      filters_folded: {range: boolean, description: "The filter panel folded to its strip; open by default (BRW-16)."}
+
+enums:
+  BrowserSortEnum:
+    description: The list's column it is sorted by (BRW-06).
+    permissible_values:
+      title: {}
+      period: {}
+      catalogue: {}
+      platforms: {}
+      tags: {}
+      favourite: {}

@@ -186,6 +186,8 @@ dialog::backdrop { background: color-mix(in srgb, var(--vscode-editor-background
 /* The Timeline (webview/timeline.css): narrative, notes and periods in time order (CAP-05, CAP-20).
    The list scrolls inside a panel of its own height, drawing only the rows in sight. */
 #timeline { height: min(440px, 60vh); }
+/* The Plot browser (webview/browser.css): its list draws only the rows in sight, in a panel of its own height. */
+#browser { height: min(560px, 75vh); }
 /* No lists in Bearings (product owner, 27 Oct 2026): in the one column, as tall as the plot needs. */
 #bearings { height: min(480px, 75vh); }
 /* Cleaning tracks: the jumps found, the fix list and what to do to the fix chosen. */

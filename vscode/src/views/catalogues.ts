@@ -57,14 +57,19 @@ export class CataloguesProvider implements vscode.TreeDataProvider<CataloguesNod
     this.changed.fire();
   }
 
-  /** The catalogues as they are on disk now, as the model takes them. */
-  private build(): CataloguesModel {
+  /** The catalogues as they are on disk now (each item read again only once its file changes): the tree's, and the Plot browser's. */
+  read(): { catalogues: CatalogueEntry[]; problem?: string } {
     const { stores, problem } = knownStores(this.configFile);
     const catalogues: CatalogueEntry[] = stores.map((store) => {
       const view = readCatalogue(store);
       return { store: store.id, ...(view.id && { id: view.id }), title: view.title, location: store.location, readOnly: !!store.read_only, plots: view.plots, ...(view.problem && { problem: view.problem }) };
     });
-    return new CataloguesModel({ catalogues, ...(problem && { problem }), marks: this.marks_ });
+    return { catalogues, ...(problem && { problem }) };
+  }
+
+  /** The catalogues as they are on disk now, as the model takes them. */
+  private build(): CataloguesModel {
+    return new CataloguesModel({ ...this.read(), marks: this.marks_ });
   }
 
   /** The model as last listed, for tests and agents (and the shared flows' rows). */

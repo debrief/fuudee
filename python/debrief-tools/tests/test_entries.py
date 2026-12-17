@@ -90,3 +90,33 @@ def test_the_playground_calls_the_same_entries(plot, monkeypatch):
     assert json.loads(play.move(item, json.dumps({"how": "redo"})))["error"] == (
         "There is nothing to redo."
     )
+
+
+def test_the_playground_tags_plots_as_the_service_does(plot, monkeypatch):
+    """BRW-19, BRW-21: tags in the item, ignoring case, never a step; a missing plot left out."""
+    play = _play()
+    catalogue, item = plot
+    monkeypatch.setattr(play, "catalogue", catalogue)
+    steps = len(catalogue.history(item).steps())
+    reply = json.loads(
+        play.set_tags(
+            json.dumps(
+                {
+                    "plots": [{"store": "play", "item": item}, {"store": "play", "item": "gone"}],
+                    "add": ["Trial K", "cpa"],
+                    "remove": [],
+                }
+            )
+        )
+    )
+    assert reply["changed"] == [{"store": "play", "item": item, "tags": ["Trial K", "cpa"]}]
+    assert [p["item"] for p in reply["left_out"]] == ["gone"]
+    props = catalogue.read_item(item).properties
+    assert props.debrief_tags == ["Trial K", "cpa"]
+    assert props.debrief_tags_changed.by == play.YOU.name
+    assert len(catalogue.history(item).steps()) == steps
+    # The same tag again, in other case: unchanged; a tag too long refused.
+    again = {"plots": [{"store": "play", "item": item}], "add": ["CPA"], "remove": []}
+    assert json.loads(play.set_tags(json.dumps(again)))["changed"] == []
+    long_tag = {"plots": [{"store": "play", "item": item}], "add": ["x" * 41], "remove": []}
+    assert "error" in json.loads(play.set_tags(json.dumps(long_tag)))

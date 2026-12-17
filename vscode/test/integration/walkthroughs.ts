@@ -170,7 +170,12 @@ export function walkthroughs(): void {
       assert.equal(pageTabs().length, 1, `one Get Started page: ${pageTabs().map((t) => `${t.label} in ${t.group.viewColumn}`).join(", ")}`);
       assert.equal(vscode.window.tabGroups.all.length, columns, "no new column");
       assert.ok(pageTabs()[0].group.viewColumn > mapTab!.group.viewColumn, "still right of the map");
-      await waitFor("the page's group still focused", () => pageTabs()[0]?.group.isActive || undefined);
+      // Said when it fails: which group has the keyboard, and what it holds.
+      const groups = () =>
+        vscode.window.tabGroups.all.map((g) => `${g.viewColumn}${g.isActive ? " (active)" : ""}: ${g.tabs.map((t) => t.label).join(", ") || "empty"}`).join("; ");
+      await waitFor("the page's group still focused", () => pageTabs()[0]?.group.isActive || undefined).catch((error: Error) => {
+        throw new Error(`${error.message}; groups ${groups()}`);
+      });
       await screenshot("50-walkthrough-next");
       // Close the page itself (its tab), not the active editor.
       await vscode.window.tabGroups.close(pageTabs());
