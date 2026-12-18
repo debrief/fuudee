@@ -896,7 +896,7 @@ const READ: { catalogues: CatalogueEntry[]; problem?: string } = {
       readOnly: false,
       plots: [
         { id: "run-1", title: "Run 1", start: "2026-11-03T09:00:00Z", end: "2026-11-03T11:00:00Z", tracks: [], bbox: [-5, 50, -4, 51], platforms: ["NELSON"], tags: ["Trial K"] },
-        { id: "run-2", title: "Run 2", tracks: [] },
+        { id: "run-2", title: "Run 2", tracks: [], variables: [{ name: "RED speed", number: 8 }] },
       ],
     },
     { store: "castle", id: "castle-26", title: "CASTLE 26", location: "/data/castle", readOnly: true, plots: [{ id: "c-1", title: "Castle 1", tracks: [] }] },
@@ -923,6 +923,7 @@ describe("the Plot browser (shared flows)", () => {
     expect(view.plots.map((p) => `${p.store}/${p.item}`)).toEqual(["trial/run-1", "trial/run-2", "castle/c-1"]);
     expect(view.plots[0]).toMatchObject({ title: "Run 1", bbox: [-5, 50, -4, 51], platforms: ["NELSON"], tags: ["Trial K"] });
     expect(view.plots.filter((p) => p.favourite).map((p) => p.item)).toEqual(["run-2"]);
+    expect(view.plots.map((p) => p.variables)).toEqual([undefined, [{ name: "RED speed", number: 8 }], undefined]);
     expect(view.missing_favourites).toBe(2);
     expect(view.open).toEqual({ store: "trial", item: "run-1" });
     expect(view.catalogues.map((c) => [c.title, !!c.read_only, c.problem])).toEqual([

@@ -1132,6 +1132,10 @@ class BrowserSortEnum(str, Enum):
     platforms = "platforms"
     tags = "tags"
     favourite = "favourite"
+    variable = "variable"
+    """
+    A run variable's column, named by sort_variable (BRW-43).
+    """
 
 
 class CrossPlotOutcomeEnum(str, Enum):
@@ -1480,7 +1484,11 @@ class SpeedSeries(ConfiguredBaseModel):
                        'PayloadColumn',
                        'ResultColumn',
                        'MeasureValue']} })
-    values: list[float] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SpeedSeries', 'AngleSeries', 'LengthSeries', 'ToteRow']} })
+    values: list[float] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SpeedSeries',
+                       'AngleSeries',
+                       'LengthSeries',
+                       'ToteRow',
+                       'BrowserVariableFilter']} })
 
 
 class AngleSeries(ConfiguredBaseModel):
@@ -1497,7 +1505,11 @@ class AngleSeries(ConfiguredBaseModel):
                        'PayloadColumn',
                        'ResultColumn',
                        'MeasureValue']} })
-    values: list[float] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SpeedSeries', 'AngleSeries', 'LengthSeries', 'ToteRow']} })
+    values: list[float] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SpeedSeries',
+                       'AngleSeries',
+                       'LengthSeries',
+                       'ToteRow',
+                       'BrowserVariableFilter']} })
 
 
 class LengthSeries(ConfiguredBaseModel):
@@ -1514,7 +1526,11 @@ class LengthSeries(ConfiguredBaseModel):
                        'PayloadColumn',
                        'ResultColumn',
                        'MeasureValue']} })
-    values: list[float] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SpeedSeries', 'AngleSeries', 'LengthSeries', 'ToteRow']} })
+    values: list[float] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SpeedSeries',
+                       'AngleSeries',
+                       'LengthSeries',
+                       'ToteRow',
+                       'BrowserVariableFilter']} })
 
 
 class TimeRange(ConfiguredBaseModel):
@@ -1607,6 +1623,7 @@ class ParameterValue(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -1878,6 +1895,7 @@ class ToolRef(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -1939,6 +1957,7 @@ class AgentRef(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -2201,6 +2220,7 @@ class TrackProperties(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -2380,6 +2400,7 @@ class TmaRequest(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -2520,6 +2541,7 @@ class SourceTrackRef(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -2990,6 +3012,7 @@ class AnnotationProperties(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -3172,6 +3195,7 @@ class AnnotationSpec(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -3597,6 +3621,7 @@ class SensorProperties(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -4016,6 +4041,7 @@ class SensorObservationsProperties(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -4128,6 +4154,7 @@ class InnerSchemaRef(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -4183,6 +4210,7 @@ class PayloadColumn(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -4537,6 +4565,7 @@ class NamedSet(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -4936,6 +4965,7 @@ class RunVariable(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -5055,6 +5085,7 @@ class TrackCoverage(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -5428,6 +5459,7 @@ class ToolDeclaration(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -5536,6 +5568,7 @@ class ParameterDeclaration(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -5719,6 +5752,7 @@ class ResultColumn(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -6043,6 +6077,7 @@ class ToteRow(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -6080,7 +6115,11 @@ class ToteRow(ConfiguredBaseModel):
                        'BrowserView',
                        'StampedImage',
                        'ExportedImage']} })
-    values: Optional[list[MeasureValue]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['SpeedSeries', 'AngleSeries', 'LengthSeries', 'ToteRow']} })
+    values: Optional[list[MeasureValue]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['SpeedSeries',
+                       'AngleSeries',
+                       'LengthSeries',
+                       'ToteRow',
+                       'BrowserVariableFilter']} })
 
     @field_validator('colour')
     def pattern_colour(cls, v):
@@ -6220,6 +6259,7 @@ class ToteTrack(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -6660,6 +6700,7 @@ class CoveragePlatform(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -6789,6 +6830,7 @@ class CoverageSource(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -7765,6 +7807,7 @@ class TmaSensorRow(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -8239,6 +8282,7 @@ class TmaSolutionRow(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -8405,6 +8449,7 @@ class TmaOwnship(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -8765,6 +8810,7 @@ class BrowserPlot(PlotInStore):
                        'SaveResultParams',
                        'HostAnswerParams']} })
     parents: Optional[int] = Field(default=None, description="""A saved result's: how many plots it came from (CAP-26).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot']} })
+    variables: Optional[list[RunVariable]] = Field(default=None, description="""Its run variables, as its item keeps them (CAP-39): a column each in the list, and a filter (BRW-43, BRW-44).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'BrowserState', 'CrossPlotRun']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotInStore',
                        'BrowserCatalogue',
@@ -8957,6 +9003,7 @@ class SketchTrack(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -9040,6 +9087,56 @@ class BrowserPeriod(ConfiguredBaseModel):
         return v
 
 
+class BrowserVariableFilter(ConfiguredBaseModel):
+    """
+    The run-variable filter for one variable (BRW-44): plots holding the variable at any of these values. Numbers are written as the list shows them; text matches ignoring case.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    name: str = Field(default=..., description="""The variable, as first spelt; matched ignoring case.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ParameterValue',
+                       'ToolRef',
+                       'AgentRef',
+                       'TrackProperties',
+                       'TmaRequest',
+                       'SourceTrackRef',
+                       'AnnotationProperties',
+                       'AnnotationSpec',
+                       'SensorProperties',
+                       'SensorObservationsProperties',
+                       'InnerSchemaRef',
+                       'PayloadColumn',
+                       'NamedSet',
+                       'RunVariable',
+                       'TrackCoverage',
+                       'ToolDeclaration',
+                       'ParameterDeclaration',
+                       'ResultColumn',
+                       'ToteRow',
+                       'ToteTrack',
+                       'CoveragePlatform',
+                       'CoverageSource',
+                       'TmaSensorRow',
+                       'TmaSolutionRow',
+                       'TmaOwnship',
+                       'SketchTrack',
+                       'BrowserVariableFilter',
+                       'EarlierRead',
+                       'PreviewCount',
+                       'PreviewSource',
+                       'NarrativePreview',
+                       'SensorInFile',
+                       'TrackListed',
+                       'SensorPreview',
+                       'NarrativeTally',
+                       'SensorRow',
+                       'MergeTracksParams']} })
+    values: list[str] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SpeedSeries',
+                       'AngleSeries',
+                       'LengthSeries',
+                       'ToteRow',
+                       'BrowserVariableFilter']} })
+
+
 class BrowserState(ConfiguredBaseModel):
     """
     The analyst's view of the browser: its filters, sort and layout (BRW-16). View state, kept by the host for the workspace and restored when the pane opens again, never written to a catalogue.
@@ -9074,10 +9171,12 @@ class BrowserState(ConfiguredBaseModel):
                        'SmoothTrackParams',
                        'MarkFixParams',
                        'SetSourcePreferenceParams']} })
+    variables: Optional[list[BrowserVariableFilter]] = Field(default=None, description="""Only plots holding each of these variables at one of its values (BRW-44).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'BrowserState', 'CrossPlotRun']} })
     area: Optional[BrowserArea] = Field(default=None, description="""Only plots whose outline meets this area: the map's view while Filter to map view is on (BRW-13).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
     map_filter: Optional[bool] = Field(default=None, description="""Filter to map view is on: panning and zooming set the area (BRW-13).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
     map_folded: Optional[bool] = Field(default=None, description="""The map folded away (a narrow pane).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
     sort: Optional[BrowserSortEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
+    sort_variable: Optional[str] = Field(default=None, description="""The run variable sorted by, when sort is variable (BRW-43).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
     descending: Optional[bool] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
     filters_folded: Optional[bool] = Field(default=None, description="""The filter panel folded to its strip; open by default (BRW-16).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
 
@@ -9122,7 +9221,7 @@ class CrossPlotRun(PlotInStore):
                        'CrossPlotRun',
                        'NarrativePreview',
                        'SensorPreview']} })
-    variables: Optional[list[RunVariable]] = Field(default=None, description="""The plot's run variables, from its item (CAP-39, CAP-40).""", json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotRun']} })
+    variables: Optional[list[RunVariable]] = Field(default=None, description="""The plot's run variables, from its item (CAP-39, CAP-40).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'BrowserState', 'CrossPlotRun']} })
     result: Optional[ToolResult] = Field(default=None, description="""The tool's result on this plot; left out of a gathered result's provenance.""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot',
                        'CrossPlotRun',
                        'SavedResult',
@@ -14484,6 +14583,7 @@ class EarlierRead(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -14538,6 +14638,7 @@ class PreviewCount(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -14580,6 +14681,7 @@ class PreviewSource(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -14629,6 +14731,7 @@ class NarrativePreview(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -14895,6 +14998,7 @@ class SensorInFile(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -15038,6 +15142,7 @@ class TrackListed(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -15082,6 +15187,7 @@ class SensorPreview(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -17069,6 +17175,7 @@ class NarrativeTally(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -17385,6 +17492,7 @@ class SensorRow(ConfiguredBaseModel):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -18055,6 +18163,7 @@ class TmaCreateParams(PlotChangeParams, TmaRequest):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -18243,6 +18352,7 @@ class TmaSuggestParams(PlotParams, TmaRequest):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -18929,6 +19039,7 @@ class MergeTracksParams(PlotChangeParams):
                        'TmaSolutionRow',
                        'TmaOwnship',
                        'SketchTrack',
+                       'BrowserVariableFilter',
                        'EarlierRead',
                        'PreviewCount',
                        'PreviewSource',
@@ -21658,6 +21769,7 @@ PlotSketch.model_rebuild()
 SketchTrack.model_rebuild()
 BrowserArea.model_rebuild()
 BrowserPeriod.model_rebuild()
+BrowserVariableFilter.model_rebuild()
 BrowserState.model_rebuild()
 CrossPlotRun.model_rebuild()
 CrossPlotTable.model_rebuild()

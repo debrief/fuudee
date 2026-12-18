@@ -131,7 +131,7 @@ export type AssetKindEnum = "plot" | "source" | "supporting_file" | "payload" | 
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
  * via the `definition` "BrowserSortEnum".
  */
-export type BrowserSortEnum = "title" | "period" | "catalogue" | "platforms" | "tags" | "favourite";
+export type BrowserSortEnum = "title" | "period" | "catalogue" | "platforms" | "tags" | "favourite" | "variable";
 /**
  * What a catalogue item is (CAP-26).
  *
@@ -1159,6 +1159,10 @@ export interface BrowserPlot {
   tags?: string[] | null;
   tags_changed?: TagsChanged | null;
   title: string;
+  /**
+   * Its run variables, as its item keeps them (CAP-39): a column each in the list, and a filter (BRW-43, BRW-44).
+   */
+  variables?: RunVariable[] | null;
 }
 /**
  * Who last changed an item's tags, and when (BRW-42).
@@ -1172,6 +1176,23 @@ export interface TagsChanged {
    * Who changed them: the agent's name.
    */
   by: string;
+}
+/**
+ * One variable of a simulation run (CAP-39): its name and its value, a number when the source's value reads as one, text otherwise. Exactly one of number and text is given.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "RunVariable".
+ */
+export interface RunVariable {
+  /**
+   * As the source names it, 1 to 40 characters, no spaces at either end.
+   */
+  name: string;
+  number?: number | null;
+  /**
+   * The value as text, 1 character or more, no spaces at either end.
+   */
+  text?: string | null;
 }
 /**
  * The analyst's view of the browser: its filters, sort and layout (BRW-16). View state, kept by the host for the workspace and restored when the pane opens again, never written to a catalogue.
@@ -1209,6 +1230,10 @@ export interface BrowserState {
   platforms?: string[] | null;
   sort?: BrowserSortEnum | null;
   /**
+   * The run variable sorted by, when sort is variable (BRW-43).
+   */
+  sort_variable?: string | null;
+  /**
    * Only plots of these stores.
    */
   stores?: string[] | null;
@@ -1220,6 +1245,23 @@ export interface BrowserState {
    * Search: titles, track names and tags (BRW-10).
    */
   text?: string | null;
+  /**
+   * Only plots holding each of these variables at one of its values (BRW-44).
+   */
+  variables?: BrowserVariableFilter[] | null;
+}
+/**
+ * The run-variable filter for one variable (BRW-44): plots holding the variable at any of these values. Numbers are written as the list shows them; text matches ignoring case.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "BrowserVariableFilter".
+ */
+export interface BrowserVariableFilter {
+  /**
+   * The variable, as first spelt; matched ignoring case.
+   */
+  name: string;
+  values: string[];
 }
 /**
  * Plot browser to host: the analyst's view changed (browser_state), for the host to keep for the workspace and give back when the pane opens again (BRW-16). Never written to a catalogue.
@@ -2269,23 +2311,6 @@ export interface Viewport {
    * @maxItems 4
    */
   bbox: [number, number, number, number];
-}
-/**
- * One variable of a simulation run (CAP-39): its name and its value, a number when the source's value reads as one, text otherwise. Exactly one of number and text is given.
- *
- * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
- * via the `definition` "RunVariable".
- */
-export interface RunVariable {
-  /**
-   * As the source names it, 1 to 40 characters, no spaces at either end.
-   */
-  name: string;
-  number?: number | null;
-  /**
-   * The value as text, 1 character or more, no spaces at either end.
-   */
-  text?: string | null;
 }
 /**
  * One of the tool's tables, gathered from every plot that contributed: a Plot column first, naming each row's plot, and the plot itself for each row, so an outlier leads to the plot that produced it (CAP-30).

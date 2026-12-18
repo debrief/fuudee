@@ -17,7 +17,7 @@ The product owner chose closest point of approach and first detection as the fir
 - **Typed.** A value that Python's `float` reads (and is finite) is a number; any other is text. Units are the name's business (`RED speed kn=8`): a unit parser would guess, and the result's columns are named by the variable, so the unit shows where the analyst wrote it.
 - **Refused lines**, each said in the import's notes: no `=`, an empty name or value, a name over 40 characters, a name given before (ignoring case; the first wins, as for the title).
 - **Where they are kept.** On the plot's STAC item, `debrief:variables`, a list of `RunVariable` (`name`, then `number` or `text`), written when the item is made. The item is where the Plot browser and cross-plot runs read a plot's details without opening the plot, and the variables are the source's, as the title is: catalogue metadata, not a step in the plot's history. A plot file passed on alone does not carry them; its source file, kept in the item, does.
-- **Not here.** Editing variables after import; the Plot browser's filter and sort by variable (its details could list them: a later pull request); variables from any file but REP.
+- **Not here.** Editing variables after import; variables from any file but REP. The Plot browser's columns, sort and filter by variable came after (BRW-43, BRW-44, 18 Dec 2026).
 
 ## Variables in a gathered result (CAP-40)
 
@@ -46,6 +46,5 @@ The barrier trial's 24 runs gain three variables (`RED course`, `RED speed`, `BL
 
 ## Not done
 
-- Run variables in the Plot browser's list, filters and sort.
 - Charting a gathered table by a variable in the results panel (it shows a table).
 - A detection's own target: cuts carry no contact id.

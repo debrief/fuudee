@@ -7,7 +7,8 @@
 // across the catalogue (BRW-22). A tool is run on the set, on a track named once for every plot
 // (BRW-26, BRW-27), its gathered result opening in the results panel, a row's plot opened from it
 // (CAP-30). The plot closed, the browser takes the map's place as the home page (BRW-33), until a
-// plot is opened from it.
+// plot is opened from it. Then a trial's runs, imported with their variables, are sorted and filtered
+// by them (BRW-43, BRW-44).
 import assert from "node:assert/strict";
 import { showPanel } from "./dock.mjs";
 import { choose, form } from "./questions.mjs";
@@ -141,4 +142,63 @@ export async function playBrowser(page, shot) {
   assert.ok(await page.locator(".frame-map").isVisible(), "the map is back");
 }
 
-export const plays = [{ name: "browser", start: "arranged", cost: 40, play: ({ page, shot }) => playBrowser(page, shot) }];
+// Run variables (BRW-43, BRW-44): a trial's runs imported as a folder, each with its ;;VAR: lines,
+// get a column each in the list, sorted by as the others are, plots without them last; the filter
+// panel offers each variable's values, values of one combining with OR and variables with AND, each
+// value a chip that removes it.
+export async function playRunVariables(page, shot) {
+  const browser = page.locator("#browser");
+  const fix = (m, kn) => `951212 05${m}000.000 NELSON @C 50 20 00.00 N 004 0${7 - m} 00.00 W 090.0 ${kn}.0 0\n`;
+  const runs = [
+    [4, "box"],
+    [8, "box"],
+    [12, "drifting"],
+    [8, "drifting"],
+  ].map(([kn, patrol], i) => ({
+    name: `barrier-0${i + 1}.rep`,
+    mimeType: "text/plain",
+    buffer: Buffer.from(`;;TITLE: Barrier run ${i + 1}\n;;VAR: RED speed=${kn}\n;;VAR: BLUE patrol=${patrol}\n${fix(0, kn)}${fix(1, kn)}`),
+  }));
+  await showPanel(page, "catalogue");
+  await page.locator('#items li[data-key="catalogue:play"] > .row').click({ button: "right" });
+  await page.locator(".context-menu [role=menuitem]", { hasText: "Import a folder of runs…" }).click();
+  await page.locator("#pick-file").setInputFiles(runs);
+  await page.locator(".toast", { hasText: /^Imported 4 runs\./ }).waitFor({ timeout: 60000 });
+  await showPanel(page, "browser");
+  if (await browser.locator(".brw-clear").isVisible()) await browser.locator(".brw-clear").click();
+
+  // A column for each variable, after the tags and before the timeline.
+  const heading = (name) => browser.locator(`.brw-head [data-variable="${name}"]`);
+  await heading("RED speed").waitFor({ timeout: 60000 });
+  assert.deepEqual(await browser.locator(".brw-head .brw-c-var").allInnerTexts(), ["RED speed", "BLUE patrol"]);
+  // Sorted by RED speed: numbers in numeric order (12 after 8), plots without it last; again, the other way.
+  await heading("RED speed").click();
+  const speeds = () => browser.locator(".brw-row").evaluateAll((rows) => rows.sort((a, b) => parseFloat(a.style.top) - parseFloat(b.style.top)).map((r) => r.querySelectorAll(".brw-c-var")[0]?.textContent ?? ""));
+  assert.deepEqual((await speeds()).slice(0, 5), ["4", "8", "8", "12", ""]);
+  await heading("RED speed").click();
+  assert.deepEqual((await speeds()).slice(0, 4), ["12", "8", "8", "4"]);
+  assert.equal(await browser.locator('.brw-head [aria-sort="descending"]').innerText(), "RED speed ▾");
+
+  // Filtered: values of one variable with OR, variables with AND.
+  const value = (name, v) => browser.locator(`.brw-filters [data-variable="${name}"][data-value="${v}"]`);
+  await value("RED speed", "8").check();
+  await value("RED speed", "12").check();
+  await browser.locator(".brw-count", { hasText: /^3 of \d+ plots/ }).waitFor();
+  await value("BLUE patrol", "drifting").check();
+  await browser.locator(".brw-count", { hasText: /^2 of \d+ plots/ }).waitFor();
+  assert.deepEqual(await browser.locator(".brw-chip").allInnerTexts(), ["RED speed: 8 ×", "RED speed: 12 ×", "BLUE patrol: drifting ×"]);
+  // The details list the run's variables.
+  await browser.locator(".brw-row").first().click();
+  await page.mouse.move(0, 0);
+  assert.match(await browser.locator(".brw-details").innerText(), /Run variables\s+RED speed: 12\s+BLUE patrol: drifting/);
+  await shot("browser-07-run-variables");
+  // A chip removes its value alone.
+  await browser.locator(".brw-chip", { hasText: "RED speed: 12" }).click();
+  await browser.locator(".brw-count", { hasText: /^1 of \d+ plots/ }).waitFor();
+  await browser.locator(".brw-clear").click();
+}
+
+export const plays = [
+  { name: "browser", start: "arranged", cost: 40, play: ({ page, shot }) => playBrowser(page, shot) },
+  { name: "browser-variables", after: "browser", cost: 12, play: ({ page, shot }) => playRunVariables(page, shot) },
+];

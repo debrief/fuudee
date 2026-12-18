@@ -109,6 +109,10 @@ describe("reading a catalogue Python wrote", () => {
     expect(plot.tags).toEqual([]);
     const item = JSON.parse(readFileSync(path.join(repo, "schemas/fixtures/stac_item/valid/item-with-tags.json"), "utf8"));
     expect(summariseItem(item)).toMatchObject({ tags: ["Trial K", "run 3"], tagsChanged: { by: "Ian Mayo" }, platforms: ["NELSON"] });
+    expect(summariseItem(item).variables).toBeUndefined();
+    // A run's variables, as importing kept them (CAP-39): the browser's columns and filters (BRW-43, BRW-44).
+    const run = JSON.parse(readFileSync(path.join(repo, "schemas/fixtures/stac_item/valid/item-with-variables.json"), "utf8"));
+    expect(summariseItem(run).variables).toEqual(run.properties["debrief:variables"]);
   });
   it("opens a plot with its source", () => {
     const opened = openPlot(store, "serial-1");

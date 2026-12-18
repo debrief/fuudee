@@ -10,12 +10,14 @@
  *
  * - **Toolbar** (BRW-14): search (titles, platforms, tags), the active filters as removable chips,
  *   "N of M plots", and Clear filters.
- * - **Filter panel** (BRW-16): catalogues (read-only ones marked in words), tags with counts and
- *   Favourites only. Open by default; its button folds it to a strip that counts the filters on.
+ * - **Filter panel** (BRW-16): catalogues (read-only ones marked in words), tags with counts,
+ *   Favourites only, and each run variable's values with counts (BRW-44). Open by default; its button
+ *   folds it to a strip that counts the filters on.
  * - **List** (BRW-06): one row a plot, virtualised: favourite star, title with its catalogue and
  *   period beneath, platforms, its first tag and "+N", and the timeline column (BRW-08), a bar on
- *   one time axis for the plots shown, whose heading's days set the period filter. Each heading
- *   sorts; again, the other way. The open plot is marked with an icon and the word Open (BRW-09).
+ *   one time axis for the plots shown, whose heading's days set the period filter. Before the
+ *   timeline, a column for each run variable the plots shown hold (BRW-43). Each heading sorts;
+ *   again, the other way. The open plot is marked with an icon and the word Open (BRW-09).
  * - **Map** (BRW-05, BRW-07, BRW-13; browsermap.ts): the outlines of the plots the list shows, the
  *   one under the pointer or selected also as a sketch of its tracks, asked of the host and kept
  *   (BRW-30). Filter to map view makes its view the area filter, edging it in the accent colour.
@@ -62,6 +64,12 @@ import {
   tagKey,
   tagSuggestions,
   taggable,
+  describeValue,
+  describeVariables,
+  variableColumns,
+  variableFacets,
+  variableKey,
+  variableOf,
   type Axis,
 } from "./browserlogic.js";
 
@@ -119,6 +127,8 @@ export class PlotBrowserControl {
   private state: BrowserState = {};
   private rows: BrowserPlot[] = [];
   private axis?: Axis;
+  /** The run variables given a column, for the plots shown (BRW-43). */
+  private variables: string[] = [];
   /** The current plot: the last chosen, the one the keyboard moves from and the details show. */
   private selected?: string;
   /** Every plot selected, the current one among them (BRW-25). */
@@ -422,6 +432,11 @@ export class PlotBrowserControl {
   private draw(): void {
     this.rows = shown(this.view, this.state);
     this.axis = axisOf(this.rows);
+    this.variables = variableColumns(this.rows);
+    // The list's grid gains a column for each run variable, before the timeline (browser.css).
+    this.element.classList.toggle("brw-has-vars", this.variables.length > 0);
+    if (this.variables.length) this.element.style.setProperty("--brw-vars", String(this.variables.length));
+    else this.element.style.removeProperty("--brw-vars");
     if (this.search.value !== (this.state.text ?? "")) this.search.value = this.state.text ?? "";
     const active = chips(this.state, this.view.catalogues);
     this.chipsBox.innerHTML = active
@@ -530,7 +545,7 @@ export class PlotBrowserControl {
     this.filters.innerHTML = `${fold}
 <h3>Catalogues</h3><ul>${catalogues || `<li class="brw-quiet">None</li>`}</ul>
 <h3>Tags</h3><ul>${tagList || `<li class="brw-quiet">No plot is tagged yet</li>`}</ul>
-<h3>Favourites</h3><ul><li><label><input type="checkbox" data-favourites${this.state.favourites_only ? " checked" : ""}> Favourites only</label></li></ul>${this.kindFilter()}`;
+<h3>Favourites</h3><ul><li><label><input type="checkbox" data-favourites${this.state.favourites_only ? " checked" : ""}> Favourites only</label></li></ul>${this.kindFilter()}${this.variableFilter()}`;
     this.drawRenameButtons();
   }
 
@@ -544,9 +559,41 @@ export class PlotBrowserControl {
     return `<h3>Kind</h3><ul>${box("plot", "Plots", this.view.plots.length - results)}${box("result", "Saved results", results)}</ul>`;
   }
 
+  /**
+   * Each run variable the plots hold, with its values and how many plots hold each (BRW-44): offered
+   * once a plot holds one. Values of one variable combine with OR, variables with AND (BRW-11).
+   */
+  private variableFilter(): string {
+    const facets = variableFacets(this.view.plots);
+    if (!facets.length) return "";
+    const chosen = new Map((this.state.variables ?? []).map((f) => [variableKey(f.name), new Set(f.values.map((v) => v.toLowerCase()))]));
+    const groups = facets
+      .map((facet) => {
+        const picked = chosen.get(variableKey(facet.name));
+        const values = facet.values
+          .map(
+            (v) =>
+              `<li><label><input type="checkbox" data-variable="${escape(facet.name)}" data-value="${escape(v.value)}"${picked?.has(v.value.toLowerCase()) ? " checked" : ""}> <span class="brw-facet">${escape(v.label)}</span> <span class="brw-quiet">${v.count}</span></label></li>`,
+          )
+          .join("");
+        return `<h4>${escape(facet.name)}</h4><ul>${values}</ul>`;
+      })
+      .join("");
+    return `<h3>Run variables</h3><div class="brw-variables">${groups}</div>`;
+  }
+
   private filterChanged(input: HTMLInputElement): void {
     const { store, tag } = input.dataset;
-    if (store !== undefined) {
+    if (input.dataset.variable !== undefined && input.dataset.value !== undefined) {
+      const name = input.dataset.variable;
+      const value = input.dataset.value;
+      const key = variableKey(name);
+      const others = (this.state.variables ?? []).filter((f) => variableKey(f.name) !== key);
+      const before = (this.state.variables ?? []).find((f) => variableKey(f.name) === key);
+      const values = (before?.values ?? []).filter((v) => v.toLowerCase() !== value.toLowerCase());
+      if (input.checked) values.push(value);
+      this.change({ ...this.state, variables: values.length ? [...others, { name: before?.name ?? name, values }] : others });
+    } else if (store !== undefined) {
       const stores = (this.state.stores ?? []).filter((s) => s !== store);
       this.change({ ...this.state, stores: input.checked ? [...stores, store] : stores });
     } else if (tag !== undefined) {
@@ -571,13 +618,21 @@ export class PlotBrowserControl {
       (c) =>
         `<div role="columnheader" class="brw-cell ${c.className}"${sorted(c.sort)}><button type="button" data-sort="${c.sort}" title="Sort by ${c.label.toLowerCase()}">${c.sort === "favourite" ? `<span aria-hidden="true">★</span><span class="brw-sr">${c.label}</span>` : c.label}${arrow(c.sort)}</button></div>`,
     ).join("");
+    // A column for each run variable (BRW-43), sorted by as the others are.
+    const by = sort === "variable" && this.state.sort_variable ? variableKey(this.state.sort_variable) : undefined;
+    const variableCells = this.variables
+      .map((name) => {
+        const on = by === variableKey(name);
+        return `<div role="columnheader" class="brw-cell brw-c-var"${on ? ` aria-sort="${descending ? "descending" : "ascending"}"` : ""}><button type="button" data-sort="variable" data-variable="${escape(name)}" title="Sort by ${escape(name)}">${escape(name)}${on ? `<span aria-hidden="true">${descending ? " ▾" : " ▴"}</span>` : ""}</button></div>`;
+      })
+      .join("");
     const axis = this.axis;
     const days = axis
       ? axis.days
           .map((d) => `<button type="button" class="brw-day" data-day="${d.start}" data-day-end="${d.end}" style="left:${((d.start - axis.start) / (axis.end - axis.start)) * 100}%;width:${((d.end - d.start) / (axis.end - axis.start)) * 100}%" title="Only plots on ${escape(d.label)}">${escape(d.label.replace(/ \d{4}$/, ""))}</button>`)
           .join("")
       : "";
-    this.head.innerHTML = `${cells}<div role="columnheader" class="brw-cell brw-c-time"${sorted("period")}><button type="button" data-sort="period" class="brw-time-sort">Period${arrow("period")}</button><div class="brw-days">${days}</div></div>`;
+    this.head.innerHTML = `${cells}${variableCells}<div role="columnheader" class="brw-cell brw-c-time"${sorted("period")}><button type="button" data-sort="period" class="brw-time-sort">Period${arrow("period")}</button><div class="brw-days">${days}</div></div>`;
   }
 
   private headClicked(target: HTMLElement): void {
@@ -587,11 +642,14 @@ export class PlotBrowserControl {
       const end = new Date(Number(day.dataset.dayEnd ?? Number(day.dataset.day) + DAY) - 1).toISOString();
       return this.change({ ...this.state, period: { start, end } });
     }
-    const sort = target.closest<HTMLElement>("[data-sort]")?.dataset.sort as BrowserSortEnum | undefined;
+    const button = target.closest<HTMLElement>("[data-sort]");
+    const sort = button?.dataset.sort as BrowserSortEnum | undefined;
     if (!sort) return;
+    const variable = sort === "variable" ? button?.dataset.variable : undefined;
     const now = this.state.sort ?? "period";
-    const descending = now === sort ? !(this.state.descending ?? now === "period") : sort === "period" || sort === "favourite";
-    this.change({ ...this.state, sort, descending });
+    const same = now === sort && (sort !== "variable" || variableKey(this.state.sort_variable ?? "") === variableKey(variable ?? ""));
+    const descending = same ? !(this.state.descending ?? now === "period") : sort === "period" || sort === "favourite";
+    this.change({ ...this.state, sort, sort_variable: variable, descending });
   }
 
   /** Draw the rows in sight, and a few each side. */
@@ -623,6 +681,13 @@ export class PlotBrowserControl {
 <div role="gridcell" class="brw-cell brw-c-cat" title="${escape(catalogue?.title ?? plot.store)}">${escape(catalogue?.title ?? plot.store)}</div>
 <div role="gridcell" class="brw-cell brw-c-plat" title="${escape(platforms)}">${escape(platforms) || `<span class="brw-quiet">None</span>`}</div>
 <div role="gridcell" class="brw-cell brw-c-tags" title="${escape(tags.join(", "))}">${tags.length ? `<span class="brw-tag">${escape(tags[0])}</span>${tags.length > 1 ? ` <span class="brw-quiet">+${tags.length - 1}</span>` : ""}` : ""}</div>
+${this.variables
+  .map((name) => {
+    const held = variableOf(plot, name);
+    const value = held ? describeValue(held) : "";
+    return `<div role="gridcell" class="brw-cell brw-c-var${held && typeof held.number === "number" ? " brw-number" : ""}" title="${escape(held ? `${held.name}: ${value}` : `No ${name}`)}">${escape(value)}</div>`;
+  })
+  .join("")}
 <div role="gridcell" class="brw-cell brw-c-time" title="${escape(period)}">${bar ? `<span class="brw-bar" style="left:${bar.left * 100}%;width:${bar.width * 100}%"></span>` : `<span class="brw-quiet">No period</span>`}</div>
 </div>`;
   }
@@ -750,6 +815,7 @@ export class PlotBrowserControl {
       .map((t) => `<li><span class="brw-tag">${escape(t)}</span>${writable ? ` <button type="button" class="brw-untag" data-untag="${escape(t)}" aria-label="Remove tag ${escape(t)}" title="Remove tag">×</button>` : ""}</li>`)
       .join("");
     const changed = describeTagsChanged(plot);
+    const variables = describeVariables(plot);
     const adder = !writable
       ? `<p class="brw-quiet">Tags cannot be changed here: ${escape(catalogue?.title ?? plot.store)} is read-only.</p>`
       : this.adding
@@ -760,6 +826,7 @@ export class PlotBrowserControl {
 <dt>Catalogue</dt><dd>${escape(catalogue?.title ?? plot.store)}${catalogue?.read_only ? ", read-only" : ""}</dd>
 <dt>Period</dt><dd>${escape(describePlotPeriod(plot))}</dd>
 ${plot.result ? `<dt>Saved result</dt><dd>Gathered from ${plural(plot.parents ?? 0, "plot")}</dd>` : `<dt>Platforms</dt><dd>${escape((plot.platforms ?? []).join(", ")) || `<span class="brw-quiet">None</span>`}</dd>`}
+${variables.length ? `<dt>Run variables</dt><dd><ul class="brw-vars">${variables.map((v) => `<li>${escape(v)}</li>`).join("")}</ul></dd>` : ""}
 <dt>Tags</dt><dd><ul class="brw-tags">${tagItems || `<li class="brw-quiet">None</li>`}</ul>${adder}${changed ? `<p class="brw-quiet">${escape(changed)}</p>` : ""}</dd>
 </dl>
 <div class="brw-actions">

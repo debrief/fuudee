@@ -3,7 +3,11 @@
    read-only and open. Wide: filters, list, and the map with the details beneath it, side by side;
    narrow: one column. */
 .brw {
-  --brw-cols: 32px minmax(160px, 2.2fr) minmax(80px, 1fr) minmax(80px, 1.2fr) minmax(70px, 1fr) minmax(160px, 2.6fr);
+  /* The list's columns: favourite, plot, catalogue, platforms and tags; then a column for each run
+     variable the plots shown hold (--brw-vars of them, set by browsercontrol.ts, BRW-43); then the timeline. */
+  --brw-cols: 32px minmax(160px, 2.2fr) minmax(80px, 1fr) minmax(80px, 1.2fr) minmax(70px, 1fr);
+  --brw-var: minmax(64px, 1fr);
+  --brw-time: minmax(160px, 2.6fr);
   /* Laid out by its own width, not the window's: a panel in the playground, a tab beside a plot in VS Code. */
   container-type: inline-size;
   height: 100%;
@@ -63,7 +67,14 @@
 .brw-notes { display: flex; flex-direction: column; gap: 2px; }
 .brw-problem { color: var(--vscode-editorWarning-foreground); }
 .brw-list { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border, transparent)); }
-.brw-head, .brw-row { display: grid; grid-template-columns: var(--brw-cols); align-items: center; }
+.brw-head, .brw-row { display: grid; grid-template-columns: var(--brw-cols) var(--brw-time); align-items: center; }
+.brw-has-vars .brw-head, .brw-has-vars .brw-row { grid-template-columns: var(--brw-cols) repeat(var(--brw-vars), var(--brw-var)) var(--brw-time); }
+.brw-c-var.brw-number { font-variant-numeric: tabular-nums; }
+/* A variable's name wraps in the heading, which the timeline's day row makes two lines high, rather than being cut. */
+.brw-head .brw-c-var { white-space: normal; }
+.brw-head .brw-c-var button { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
+.brw-filters h4 { margin: 6px 0 2px; font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+.brw-vars { margin: 0; padding: 0; list-style: none; }
 .brw-head { border-bottom: 1px solid var(--vscode-widget-border, var(--vscode-panel-border, transparent)); background: var(--vscode-sideBar-background, var(--vscode-editor-background)); }
 .brw-head button { width: 100%; text-align: left; background: transparent; border: none; color: var(--vscode-foreground); font-weight: 600; }
 .brw-head .brw-c-time { position: relative; display: flex; flex-direction: column; }
@@ -143,13 +154,13 @@
   .brw-side { overflow-y: visible; }
   .brw-details { max-height: 35vh; overflow: auto; }
   .brw-status { grid-row: 4; }
-  .brw-grid { --brw-cols: 32px minmax(140px, 2fr) 0 0 minmax(60px, 1fr) minmax(120px, 2fr); overflow: auto; }
+  .brw-grid { --brw-cols: 32px minmax(140px, 2fr) 0 0 minmax(60px, 1fr); --brw-var: minmax(56px, 1fr); --brw-time: minmax(120px, 2fr); overflow: auto; }
   .brw-c-cat, .brw-c-plat { padding: 0; visibility: hidden; }
 }
-/* Very narrow (a phone, a slim panel): the tags column goes too, to the details, so nothing scrolls sideways. */
+/* Very narrow (a phone, a slim panel): the tags and run variable columns go too, to the details, so nothing scrolls sideways. */
 @container (max-width: 420px) {
-  .brw-grid { --brw-cols: 32px minmax(0, 2fr) 0 0 0 minmax(60px, 1fr); }
-  .brw-c-tags { padding: 0; visibility: hidden; }
+  .brw-grid { --brw-cols: 32px minmax(0, 2fr) 0 0 0; --brw-var: 0; --brw-time: minmax(60px, 1fr); }
+  .brw-c-tags, .brw-c-var { padding: 0; visibility: hidden; }
 }
 @media (pointer: coarse) {
   .brw button { min-height: 32px; }

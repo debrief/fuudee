@@ -86,6 +86,7 @@ export function browserView(
           ...(p.tagsChanged && { tags_changed: p.tagsChanged }),
           ...(favourite && { favourite: true }),
           ...(p.result && { result: true, parents: p.result.parents }),
+          ...(!!p.variables?.length && { variables: p.variables.map((v) => ({ ...v })) }),
         };
       }),
     ),
