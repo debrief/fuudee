@@ -48,6 +48,7 @@ from debrief_io.runs import already_imported
 from debrief_kernel.time import format_utc, parse_utc
 from debrief_kernel.units import Quantity
 from debrief_sample import walkthrough
+from debrief_sample.runs import RUNS, run_text
 from debrief_schemas import DocumentKind, dump_document, models
 from debrief_stac import (
     Base,
@@ -782,6 +783,13 @@ def rep_tracks(name: str, data: bytes) -> str:
     except Exception:  # noqa: BLE001 - the import says what is wrong with the file
         return json.dumps({"tracks": []})
     return json.dumps({"tracks": tracks, **({"mode": mode} if mode else {})})
+
+
+def barrier_runs() -> str:
+    """The sample barrier trial's 24 runs (DEP-08), each REP file's name and text, for Try >
+    Import the barrier trial: a browser cannot be given the folder `python -m debrief_sample runs`
+    writes, so the page makes the same files."""
+    return json.dumps([{"name": run.file_name, "text": run_text(run)} for run in RUNS])
 
 
 def run_held(data: bytes) -> str:
