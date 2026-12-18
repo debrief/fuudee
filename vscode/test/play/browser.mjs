@@ -164,7 +164,10 @@ export async function playRunVariables(page, shot) {
   await page.locator(".context-menu [role=menuitem]", { hasText: "Import a folder of runs…" }).click();
   await page.locator("#pick-file").setInputFiles(runs);
   await page.locator(".toast", { hasText: /^Imported 4 runs\./ }).waitFor({ timeout: 60000 });
-  await showPanel(page, "browser");
+  // The plot closed, the browser is the home page, as wide as the map was: its panel beside the Tote
+  // is narrow enough that the variable columns fold away into the details (BRW-43).
+  await page.locator("#close-plot").click();
+  await page.locator("main.home #browser").waitFor();
   if (await browser.locator(".brw-clear").isVisible()) await browser.locator(".brw-clear").click();
 
   // A column for each variable, after the tags and before the timeline.
