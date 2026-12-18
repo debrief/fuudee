@@ -1,7 +1,0 @@
-{
- "number": "100",
- "title": "Schema versions: bump script, an empty migration registry in both languages, fast-path guards",
- "url": "https://github.com/debrief/fuudee/pull/100",
- "sha": "fd4056e",
- "built": "2026-11-07 15:31 UTC"
-}
