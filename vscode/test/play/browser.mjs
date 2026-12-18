@@ -206,7 +206,8 @@ export async function playRunVariables(page, shot) {
   await page.locator("#barrier-trial").click();
   await page.locator(".toast", { hasText: /^Imported 24 runs\./ }).waitFor({ timeout: 120000 });
   await browser.locator('.brw-head [data-variable="RED course"]').waitFor({ timeout: 60000 });
-  assert.deepEqual(await browser.locator(".brw-head .brw-c-var").allInnerTexts(), ["RED speed", "BLUE patrol", "RED course"]);
+  // Still sorted by RED speed, its heading keeps its arrow.
+  assert.deepEqual(await browser.locator(".brw-head .brw-c-var").allInnerTexts(), ["RED speed ▾", "BLUE patrol", "RED course"]);
   await value("BLUE patrol", "box").check();
   await browser.locator(".brw-count", { hasText: /^8 of \d+ plots/ }).waitFor();
   await shot("browser-08-barrier-trial");
