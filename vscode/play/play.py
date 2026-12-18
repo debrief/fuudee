@@ -964,6 +964,30 @@ def read_result(item: str) -> str:
     return json.dumps({"result": result.model_dump(mode="json", exclude_none=True)})
 
 
+# The most of a file the browser shows: a larger one is cut, and says so.
+SHOWN_LIMIT = 2_000_000
+
+
+def asset_text(item: str, key: str) -> str:
+    """A source or supporting file of the plot, as text, to read in the browser: VS Code
+    opens it from disk instead. A file that is not text is refused, as is one that has gone."""
+    try:
+        asset = _cat().assets(item)[key]
+    except (CatalogueError, KeyError, OSError, ValueError):
+        return json.dumps({"error": "That file is no longer in the plot."})
+    title = asset.title or Path(asset.href).name
+    media = asset.type or ""
+    if not (media.startswith("text/") or media in ("application/json", "application/geo+json")):
+        return json.dumps({"error": f"{title} is not a text file, so it cannot be shown here."})
+    try:
+        text = _cat().store.read_text(_cat().asset_path(item, key))
+    except (CatalogueError, OSError, UnicodeDecodeError) as error:
+        return json.dumps({"error": f"{title} could not be read: {error}"})
+    kind = str(asset.debrief_asset_kind or "file")
+    cut = len(text) > SHOWN_LIMIT
+    return json.dumps({"title": title, "kind": kind, "text": text[:SHOWN_LIMIT], "cut": cut})
+
+
 def _change_tags(plots: list[dict[str, str]], change: Any) -> str:
     """Each plot's tags changed in its item, not a revision (BRW-18): the plots that
     changed, and those left out with why (BRW-21)."""

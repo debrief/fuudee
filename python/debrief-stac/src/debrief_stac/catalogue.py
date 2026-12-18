@@ -508,7 +508,11 @@ class Catalogue:
         return load_document(DocumentKind.SAVED_RESULT, self.store.read_text(path)).result
 
     def plot_path(self, item_id: str) -> str:
-        return self._asset_path(self.read_item(item_id), PLOT_ASSET)
+        return self.asset_path(item_id, PLOT_ASSET)
+
+    def asset_path(self, item_id: str, key: str) -> str:
+        """Where the item's asset is in the store: its source, supporting file or payload."""
+        return self._asset_path(self.read_item(item_id), key)
 
     def history(self, item_id: str) -> History:
         """The plot's history: deltas, undo and replay (SUB-19 to SUB-21)."""

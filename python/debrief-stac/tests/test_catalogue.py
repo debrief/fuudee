@@ -116,6 +116,18 @@ def test_sources_are_immutable_and_hashed(catalogue: Catalogue, tmp_path: Path) 
         catalogue.add_source("serial-01", source, key="second")
 
 
+def test_asset_path_finds_a_source_in_the_store(catalogue: Catalogue, tmp_path: Path) -> None:
+    catalogue.create_plot("serial-01", "Serial 1")
+    source = tmp_path / "serial-01.rep"
+    source.write_text("951212 050000.000 NELSON @C 22 10 00.00 N 021 59 00.00 W 269.7 2.0 0\n")
+    catalogue.add_source("serial-01", source)
+    path = catalogue.asset_path("serial-01", "source-serial-01.rep")
+    assert path == "serial-01/sources/serial-01.rep"
+    assert catalogue.store.read_text(path) == source.read_text()
+    with pytest.raises(CatalogueError):
+        catalogue.asset_path("serial-01", "no-such-asset")
+
+
 def test_payloads_are_hashed_data_assets(catalogue: Catalogue, tmp_path: Path) -> None:
     catalogue.create_plot("serial-01", "Serial 1")
     payload = tmp_path / "bearings.parquet"

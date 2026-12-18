@@ -23,6 +23,7 @@ A capability that exists but can't be used here is shown, greyed, with the reaso
 | A tool library failed to load | Tools view, **Not available** | The library's error. The other libraries still load (TL-03). |
 | The tool service isn't running | Tools view | "The tool service stopped. Run 'Debrief: Restart tool service'." |
 | The catalogue is read-only | Catalogues view: lock icon, *read-only* | Tools that would change the plot are refused, with the reason. |
+| A supporting file that isn't text, in the browser | Outline, **Supporting files** | "survey.mp4 is not a text file, so it cannot be shown here." Sources and text files open to read, read-only, with **Download**; VS Code opens any of them in an editor. |
 | A tool can't run in the browser | *Phase 3, with the web build (CON-09)* | Where it can run |
 
 ```mermaid
