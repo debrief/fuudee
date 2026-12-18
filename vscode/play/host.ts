@@ -2114,6 +2114,8 @@ const outlineTree = new OutlineTree<OutlineNode>($("outline"), {
     const rows = keys.map((k) => outlineNow().node(k)).filter((n): n is OutlineNode => !!n);
     const picks = rows.filter(selectable).map((n) => n.key);
     if (rows.length === 1 && outlineRow(rows[0]).activate?.kind === "timeline") showPanel("panel-timeline");
+    // A source or supporting file opens to be read, as VS Code opens it in an editor.
+    if (rows.length === 1 && rows[0].kind === "file") void showFile(rows[0].key.slice("file:".length));
     if (picks.length) void chooseInOutline(picks);
     else outlineTree.mark(outlinePicks);
   },
@@ -3364,6 +3366,46 @@ function uploadFiles(spec: OpenSpec, many: boolean): Promise<PickedFile[] | unde
     dialog.showModal();
     input.focus();
   });
+}
+
+/**
+ * A source or supporting file of the plot open, shown read-only (SUB-10): VS Code opens it from
+ * disk in an editor; the browser has no disk, so Python reads it and it is shown here, with a
+ * button to download it. Only text is shown.
+ */
+async function showFile(key: string): Promise<void> {
+  if (!opened || !pythonReady) return toast("Files can be read once Python has started.", "warning");
+  const file = await pythonJson<{ title?: string; kind?: string; text?: string; cut?: boolean; error?: string }>("asset_text", opened.item.id, key);
+  if (file.error || file.text === undefined) return toast(file.error ?? "That file could not be read.", "warning");
+  const title = file.title ?? key;
+  const dialog = document.createElement("dialog");
+  dialog.className = "track-form file-view";
+  dialog.id = "file-view";
+  dialog.setAttribute("aria-label", title);
+  const said = file.kind === "source" ? "Source, as imported: never changed by Debrief." : "Supporting file, kept with the plot.";
+  const lines = file.text.split("\n").length - (file.text.endsWith("\n") ? 1 : 0);
+  const text = Object.assign(document.createElement("pre"), { id: "file-view-text", tabIndex: 0, textContent: file.text });
+  text.setAttribute("aria-label", `${title}, ${lines.toLocaleString("en-GB")} lines`);
+  const download = Object.assign(document.createElement("button"), { type: "button", textContent: "Download" });
+  const close = Object.assign(document.createElement("button"), { type: "button", className: "primary", textContent: "Close" });
+  const buttons = Object.assign(document.createElement("div"), { className: "buttons" });
+  buttons.append(download, close);
+  dialog.append(
+    Object.assign(document.createElement("h2"), { textContent: title }),
+    Object.assign(document.createElement("p"), { className: "detail", textContent: `${said} ${lines.toLocaleString("en-GB")} lines.${file.cut ? " Only the start is shown: download it to read it all." : ""}` }),
+    text,
+    buttons,
+  );
+  download.onclick = () => {
+    const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([file.text!], { type: "text/plain" })), download: title });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  };
+  close.onclick = () => dialog.close();
+  dialog.onclose = () => dialog.remove();
+  document.body.append(dialog);
+  dialog.showModal();
+  text.focus();
 }
 
 // --- Catalogues and collation (CAP-08 to CAP-12): the Catalogues panel model and the shared flows ---
