@@ -1,6 +1,6 @@
 import type { BrowserPlot, BrowserView } from "@debrief/schemas";
 import { describe, expect, it } from "vitest";
-import { axisOf, barOf, chips, cleared, describeCount, describeNothing, describeSet, describeUnmapped, matches, meets, rangeOf, renameReach, shown, sketchOf, SKETCH_POINTS, tagFacets, tagSuggestions } from "../../webview/browserlogic.js";
+import { axisOf, barOf, chips, cleared, describeCount, describeVariables, variableColumns, variableFacets, VARIABLE_COLUMNS, describeNothing, describeSet, describeUnmapped, matches, meets, rangeOf, renameReach, shown, sketchOf, SKETCH_POINTS, tagFacets, tagSuggestions } from "../../webview/browserlogic.js";
 
 const plot = (item: string, over: Partial<BrowserPlot> = {}): BrowserPlot => ({
   store: "study",
@@ -170,5 +170,69 @@ describe("sets and renaming (BRW-21, BRW-22, BRW-25)", () => {
     };
     expect(renameReach(v, "cpa")).toEqual({ changes: 2, fixed: 1 });
     expect(renameReach(v, "none")).toEqual({ changes: 0, fixed: 0 });
+  });
+});
+
+describe("run variables in the Plot browser (BRW-43, BRW-44)", () => {
+  const run = (n: number, course: number, speed: number, patrol: string, over: Partial<BrowserPlot> = {}) =>
+    plot(`run-${String(n).padStart(2, "0")}`, {
+      title: `Barrier trial, run ${n}`,
+      variables: [
+        { name: "RED course", number: course },
+        { name: "RED speed", number: speed },
+        { name: "BLUE patrol", text: patrol },
+      ],
+      ...over,
+    });
+  const trial: BrowserView = {
+    catalogues: view.catalogues,
+    plots: [
+      run(1, 315, 4, "box"),
+      run(2, 45, 8, "drifting"),
+      run(3, 135, 4, "Box"),
+      run(4, 45, 12, "north-south racetrack", { variables: [{ name: "red COURSE", number: 45 }, { name: "RED speed", number: 12 }, { name: "BLUE patrol", text: "north-south racetrack" }] }),
+      plot("exercise", { title: "Exercise without variables" }),
+    ],
+  };
+  const order = (state: Parameters<typeof shown>[1]) => shown(trial, state).map((p) => p.item);
+
+  it("offers each variable with its values counted, names and text matched ignoring case, numbers in numeric order", () => {
+    const facets = variableFacets(trial.plots);
+    expect(facets.map((f) => f.name)).toEqual(["RED course", "RED speed", "BLUE patrol"]);
+    expect(facets[0]).toMatchObject({ count: 4, values: [{ label: "45", count: 2 }, { label: "135" }, { label: "315" }] });
+    expect(facets[1].values.map((v) => v.label)).toEqual(["4", "8", "12"]);
+    expect(facets[2].values.map((v) => [v.label, v.count])).toEqual([
+      ["box", 2],
+      ["drifting", 1],
+      ["north-south racetrack", 1],
+    ]);
+  });
+  it("filters: values of a variable with OR, variables with AND, a plot without the variable left out", () => {
+    expect(order({ sort: "title", variables: [{ name: "red speed", values: ["4", "8"] }] })).toEqual(["run-01", "run-02", "run-03"]);
+    expect(order({ sort: "title", variables: [{ name: "RED speed", values: ["4"] }, { name: "BLUE patrol", values: ["BOX"] }] })).toEqual(["run-01", "run-03"]);
+    expect(order({ sort: "title", variables: [{ name: "RED course", values: ["45"] }] })).toEqual(["run-02", "run-04"]);
+  });
+  it("sorts by a variable: numbers in numeric order either way, plots without it last", () => {
+    expect(order({ sort: "variable", sort_variable: "RED speed", descending: false })).toEqual(["run-01", "run-03", "run-02", "run-04", "exercise"]);
+    expect(order({ sort: "variable", sort_variable: "red speed", descending: true })).toEqual(["run-04", "run-02", "run-01", "run-03", "exercise"]);
+    expect(order({ sort: "variable", sort_variable: "BLUE patrol" })).toEqual(["run-01", "run-03", "run-02", "run-04", "exercise"]);
+    // Sorted by a variable not named, the list sorts by title.
+    expect(order({ sort: "variable" })[0]).toBe("run-01");
+  });
+  it("shows each value as a chip that removes it, and Clear filters keeps the sort", () => {
+    const state = { sort: "variable" as const, sort_variable: "RED speed", variables: [{ name: "RED speed", values: ["4", "8"] }] };
+    const active = chips(state, trial.catalogues);
+    expect(active.map((c) => c.label)).toEqual(["RED speed: 4", "RED speed: 8"]);
+    expect(active[0].without.variables).toEqual([{ name: "RED speed", values: ["8"] }]);
+    expect(chips(active[1].without, trial.catalogues).map((c) => c.label)).toEqual(["RED speed: 4"]);
+    expect(chips({ variables: [{ name: "RED speed", values: ["4"] }] }, trial.catalogues)[0].without.variables).toEqual([]);
+    expect(cleared(state)).toEqual({ sort: "variable", sort_variable: "RED speed" });
+  });
+  it("gives the plots shown a column for each variable, up to a limit, and says them in the details", () => {
+    expect(variableColumns(trial.plots)).toEqual(["RED course", "RED speed", "BLUE patrol"]);
+    expect(variableColumns([trial.plots[4]])).toEqual([]);
+    const many = plot("many", { variables: Array.from({ length: VARIABLE_COLUMNS + 2 }, (_, i) => ({ name: `V${i}`, number: i })) });
+    expect(variableColumns([many])).toHaveLength(VARIABLE_COLUMNS);
+    expect(describeVariables(trial.plots[1])).toEqual(["RED course: 45", "RED speed: 8", "BLUE patrol: drifting"]);
   });
 });

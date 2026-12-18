@@ -61,21 +61,23 @@ Data-file schema compatibility is not a constraint on this work: Debrief is not 
 ### 3.3 Views
 
 - **BRW-05** The list (with its timeline column) and the map shall always show the same plots: those matching the current filters. Selecting a plot in one shall select it in the other.
-- **BRW-06** The list shall have one row per plot: title, period, catalogue, platforms, tags and favourite. Each column shall sort. The list shall be virtualised. A cell too narrow for its text shall show it whole in a tooltip and in the plot's details.
+- **BRW-06** The list shall have one row per plot: title, period, catalogue, platforms, tags and favourite, and the run variables of BRW-43. Each column shall sort. The list shall be virtualised. A cell too narrow for its text shall show it whole in a tooltip and in the plot's details.
 - **BRW-07** The map shall draw each plot's outline from its STAC bounding box. Hovering over or selecting a plot shall draw a simplified sketch of its tracks, read from its plot file. A plot with no bounding box shall be listed but not drawn, and the map shall say how many are missing.
 - **BRW-08** The timeline shall be the list's last column, sharing its rows: one bar per plot across its period, on one time axis for the plots shown. Choosing a day in the axis heading, or dragging across the axis, shall set the period filter.
 - **BRW-09** Choosing a plot (double-click, Enter, tap) shall open it in the plot editor. The open plot shall be marked in the list and map, with an icon and words.
-- **BRW-40** Beside the map (below it in a narrow pane), the details of the plot under the pointer, or else the selected plot, shall be shown whole: title, catalogue, period, platforms and tags.
+- **BRW-40** Beside the map (below it in a narrow pane), the details of the plot under the pointer, or else the selected plot, shall be shown whole: title, catalogue, period, platforms, run variables (CAP-39) and tags.
+- **BRW-43** When the plots listed hold run variables (CAP-39), the list shall give each variable a column before the timeline, named by the variable and showing each plot's value, the variables most plots hold first and then in their files' order, six at most (the rest are in the details and filters). Each such column shall sort: numbers in numeric order, text alphabetically, and plots without the variable last, whichever way. In a very narrow pane the columns fold away, as the tags column does. (Decision, product owner, 18 Dec 2026.)
 
 ### 3.4 Filters
 
-- **BRW-10** The analyst shall be able to filter by text (title, track names, tags), period, area, platform, catalogue, tag and favourites only.
-- **BRW-11** Filters of different kinds shall combine with AND; several values of one kind shall combine with OR.
+- **BRW-10** The analyst shall be able to filter by text (title, track names, tags), period, area, platform, catalogue, tag, favourites only and run variable (BRW-44).
+- **BRW-11** Filters of different kinds shall combine with AND; several values of one kind shall combine with OR. Each run variable is a kind of its own.
+- **BRW-44** The filter panel shall offer, once a plot holds one, each run variable with its values and how many plots hold each: names matched ignoring case, numbers in numeric order, text values matched ignoring case. Choosing values keeps the plots holding the variable at one of them; a plot without the variable is left out. Each value chosen is a chip (*RED speed: 8*) that removes it. Like every filter, these are view state (BRW-16) and read only the STAC items (BRW-15). (Decision, product owner, 18 Dec 2026.)
 - **BRW-12** Platform names shall match ignoring case and runs of spaces, as collation's proposals do.
 - **BRW-13** The map shall pan (drag) and zoom (scroll, + and − buttons, and **Show every plot**). A **Filter to map view** switch shall make the map's view the area filter: while it is on, panning and zooming change the list at once, and the map is edged in the accent colour. While it is off, panning and zooming change nothing else.
 - **BRW-14** Active filters shall show as removable chips, with a count (*42 of 310 plots*) and **Clear filters**. When nothing matches, the browser shall say which filters are active.
 - **BRW-15** Filtering shall read only the catalogues' STAC JSON, never a plot file (SUB-15).
-- **BRW-16** Filters, sort and layout shall be view state: restored when the pane reopens in the same workspace, never written to a catalogue. The filter panel (catalogues, tags, favourites) shall be open by default and fold to a narrow strip that shows how many filters are active.
+- **BRW-16** Filters, sort and layout shall be view state: restored when the pane reopens in the same workspace, never written to a catalogue. The filter panel (catalogues, tags, favourites, run variables) shall be open by default and fold to a narrow strip that shows how many filters are active.
 
 ### 3.5 Tags
 
@@ -136,3 +138,4 @@ Made in the same pull request as this document.
 1. Favourites: personal only (assumed), or also shareable?
 2. Should the open plot's platforms be offered as a quick filter (*plots with these platforms*)?
 3. The VS Code command behind **Focus** (BRW-37) is to be confirmed against the current VS Code release.
+4. A number variable swept over many values (a range of speeds, not two or three) lists every value; a *from* and *to* range filter for numbers would suit it better, and waits for such a study (BRW-44).

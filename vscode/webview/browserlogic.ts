@@ -8,7 +8,7 @@
  * plot file (BRW-15).
  */
 import { DEFAULT_SETTINGS, formatTime } from "@debrief/kernel";
-import type { BrowserArea, BrowserCatalogue, BrowserPlot, BrowserSortEnum, BrowserState, BrowserView, PlotInStore, PlotSketch, SketchTrack } from "@debrief/schemas";
+import type { BrowserArea, BrowserCatalogue, BrowserPlot, BrowserSortEnum, BrowserState, BrowserView, PlotInStore, PlotSketch, RunVariable, SketchTrack } from "@debrief/schemas";
 import { count, describePeriod } from "../src/format.js";
 
 /** A plot's key, its store and item: unique across the catalogues shown. */
@@ -19,6 +19,23 @@ export const platformKey = (name: string): string => name.replace(/\s+/g, " ").t
 
 /** A tag as tags are matched: ignoring case (BRW-19). */
 export const tagKey = (tag: string): string => tag.replace(/\s+/g, " ").trim().toLowerCase();
+
+/** A run variable's name as names are matched: ignoring case, as importing does (CAP-39). */
+export const variableKey = (name: string): string => name.trim().toLowerCase();
+
+/** A run variable's value as the list shows it and the filter keeps it: a number in figures, or its text. */
+export function describeValue(variable: RunVariable): string {
+  return typeof variable.number === "number" ? String(variable.number) : (variable.text ?? "");
+}
+
+/** A value as values are matched: text ignoring case. */
+const valueKey = (value: string): string => value.trim().toLowerCase();
+
+/** The plot's value of this run variable, if it holds it. */
+export function variableOf(plot: BrowserPlot, name: string): RunVariable | undefined {
+  const key = variableKey(name);
+  return (plot.variables ?? []).find((v) => variableKey(v.name) === key);
+}
 
 const ms = (time?: string | null): number | undefined => (time ? Date.parse(time) : undefined);
 
@@ -48,6 +65,13 @@ export function matches(plot: BrowserPlot, state: BrowserState): boolean {
   if (state.favourites_only && !plot.favourite) return false;
   if (state.kinds?.length && !state.kinds.includes(plot.result ? "result" : "plot")) return false;
   if (state.area && !meets(plot.bbox ?? undefined, state.area)) return false;
+  for (const filter of state.variables ?? []) {
+    if (!filter.values.length) continue;
+    const held = variableOf(plot, filter.name);
+    if (!held) return false;
+    const value = valueKey(describeValue(held));
+    if (!filter.values.some((v) => valueKey(v) === value)) return false;
+  }
   const filter = state.period;
   if (filter && (filter.start || filter.end)) {
     const period = periodOf(plot);
@@ -60,12 +84,16 @@ export function matches(plot: BrowserPlot, state: BrowserState): boolean {
 
 const collator = new Intl.Collator("en-GB", { numeric: true, sensitivity: "base" });
 
-/** The plots matching the filters, sorted as the analyst chose (BRW-06): by period, newest first, until they choose. */
+/**
+ * The plots matching the filters, sorted as the analyst chose (BRW-06): by period, newest first, until
+ * they choose. Sorted by a run variable (BRW-43), numbers go in numeric order and plots not holding it
+ * go last, whichever way.
+ */
 export function shown(view: BrowserView, state: BrowserState): BrowserPlot[] {
   const titles = new Map(view.catalogues.map((c) => [c.store, c.title]));
-  const sort: BrowserSortEnum = state.sort ?? "period";
+  const sort: BrowserSortEnum = state.sort === "variable" && !state.sort_variable ? "title" : (state.sort ?? "period");
   const descending = state.descending ?? sort === "period";
-  const value = (plot: BrowserPlot): string | number => {
+  const value = (plot: BrowserPlot): string | number | undefined => {
     switch (sort) {
       case "title":
         return plot.title;
@@ -79,12 +107,19 @@ export function shown(view: BrowserView, state: BrowserState): BrowserPlot[] {
         return (plot.tags ?? []).join(", ");
       case "favourite":
         return plot.favourite ? 1 : 0;
+      case "variable": {
+        const held = variableOf(plot, state.sort_variable!);
+        return held && (typeof held.number === "number" ? held.number : (held.text ?? undefined));
+      }
     }
   };
   const compare = (a: BrowserPlot, b: BrowserPlot): number => {
     const x = value(a);
     const y = value(b);
-    const by = typeof x === "number" && typeof y === "number" ? x - y : collator.compare(String(x), String(y));
+    // A plot without the value (a run variable it does not hold) goes last, whichever way.
+    const missing = Number(x === undefined) - Number(y === undefined);
+    if (missing) return missing;
+    const by = x === undefined || y === undefined ? 0 : typeof x === "number" && typeof y === "number" ? x - y : collator.compare(String(x), String(y));
     // Ties keep a fixed order, by title, so the list does not jump about.
     return (descending ? -by : by) || collator.compare(a.title, b.title) || plotKey(a).localeCompare(plotKey(b));
   };
@@ -124,6 +159,13 @@ export function chips(state: BrowserState, catalogues: readonly BrowserCatalogue
   }
   if (state.favourites_only) out.push({ key: "favourites", label: "Favourites only", without: { ...state, favourites_only: false } });
   if (state.kinds?.length === 1) out.push({ key: "kinds", label: state.kinds[0] === "result" ? "Results only" : "Plots only", without: { ...state, kinds: undefined } });
+  for (const filter of state.variables ?? []) {
+    for (const value of filter.values) {
+      const values = filter.values.filter((v) => v !== value);
+      const variables = (state.variables ?? []).flatMap((f) => (f === filter ? (values.length ? [{ ...f, values }] : []) : [f]));
+      out.push({ key: `variable:${variableKey(filter.name)}=${valueKey(value)}`, label: `${filter.name}: ${value}`, without: { ...state, variables } });
+    }
+  }
   const period = describeFilterPeriod(state.period);
   if (period) out.push({ key: "period", label: `Period: ${period}`, without: { ...state, period: undefined } });
   if (state.area) out.push({ key: "area", label: "In map view", without: { ...state, area: undefined, map_filter: undefined } });
@@ -132,7 +174,7 @@ export function chips(state: BrowserState, catalogues: readonly BrowserCatalogue
 
 /** The state with every filter cleared, keeping the sort and layout (Clear filters). */
 export function cleared(state: BrowserState): BrowserState {
-  return { sort: state.sort, descending: state.descending, filters_folded: state.filters_folded, map_folded: state.map_folded };
+  return { sort: state.sort, sort_variable: state.sort_variable, descending: state.descending, filters_folded: state.filters_folded, map_folded: state.map_folded };
 }
 
 /** How many of the plots are shown: "42 of 310 plots", or "310 plots" when all are. */
@@ -165,6 +207,54 @@ export function tagFacets(plots: readonly BrowserPlot[]): Facet[] {
     }
   }
   return [...found.values()].sort((a, b) => b.count - a.count || collator.compare(a.label, b.label));
+}
+
+/** A run variable as the filter panel offers it (BRW-44): its name, how many plots hold it, and each value with how many. */
+export interface VariableFacet {
+  name: string;
+  count: number;
+  values: Facet[];
+}
+
+/**
+ * The run variables the plots hold (CAP-39), names merged ignoring case (the first spelling met): those
+ * most plots hold first, then in the order first met, so a trial's variables keep their files' order.
+ * Each one's values: numbers in numeric order, then text.
+ */
+export function variableFacets(plots: readonly BrowserPlot[]): VariableFacet[] {
+  const found = new Map<string, { facet: VariableFacet; values: Map<string, Facet & { number?: number }> }>();
+  for (const plot of plots) {
+    for (const variable of plot.variables ?? []) {
+      const key = variableKey(variable.name);
+      let entry = found.get(key);
+      if (!entry) found.set(key, (entry = { facet: { name: variable.name, count: 0, values: [] }, values: new Map() }));
+      entry.facet.count++;
+      const value = describeValue(variable);
+      const facet = entry.values.get(valueKey(value)) ?? { value, label: value, count: 0, ...(typeof variable.number === "number" && { number: variable.number }) };
+      facet.count++;
+      entry.values.set(valueKey(value), facet);
+    }
+  }
+  const order = (a: Facet & { number?: number }, b: Facet & { number?: number }): number =>
+    a.number !== undefined && b.number !== undefined ? a.number - b.number : a.number !== undefined ? -1 : b.number !== undefined ? 1 : collator.compare(a.label, b.label);
+  const facets = [...found.values()].map(({ facet, values }) => ({ ...facet, values: [...values.values()].sort(order).map(({ value, label, count }) => ({ value, label, count })) }));
+  // Array.prototype.sort is stable: equal counts keep the order first met.
+  return facets.sort((a, b) => b.count - a.count);
+}
+
+/** The most run variables given a column of their own; the rest are in the details and filters (BRW-43). */
+export const VARIABLE_COLUMNS = 6;
+
+/** The run variables given a column for these plots, the ones the list shows (BRW-43). */
+export function variableColumns(plots: readonly BrowserPlot[]): string[] {
+  return variableFacets(plots)
+    .slice(0, VARIABLE_COLUMNS)
+    .map((f) => f.name);
+}
+
+/** The plot's run variables in words, one each, as its details say them: "RED speed: 8". */
+export function describeVariables(plot: BrowserPlot): string[] {
+  return (plot.variables ?? []).map((v) => `${v.name}: ${describeValue(v)}`);
 }
 
 /** Each catalogue and how many plots it holds, in the analyst's order. */

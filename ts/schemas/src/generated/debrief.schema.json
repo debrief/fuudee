@@ -949,6 +949,16 @@
         },
         "title": {
           "type": "string"
+        },
+        "variables": {
+          "description": "Its run variables, as its item keeps them (CAP-39): a column each in the list, and a filter (BRW-43, BRW-44).",
+          "items": {
+            "$ref": "#/$defs/RunVariable"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
         }
       },
       "required": [
@@ -967,7 +977,8 @@
         "catalogue",
         "platforms",
         "tags",
-        "favourite"
+        "favourite",
+        "variable"
       ],
       "title": "BrowserSortEnum",
       "type": "string"
@@ -1060,6 +1071,13 @@
             }
           ]
         },
+        "sort_variable": {
+          "description": "The run variable sorted by, when sort is variable (BRW-43).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "stores": {
           "description": "Only plots of these stores.",
           "items": {
@@ -1086,6 +1104,16 @@
             "string",
             "null"
           ]
+        },
+        "variables": {
+          "description": "Only plots holding each of these variables at one of its values (BRW-44).",
+          "items": {
+            "$ref": "#/$defs/BrowserVariableFilter"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
         }
       },
       "title": "BrowserState",
@@ -1109,6 +1137,28 @@
         "kind"
       ],
       "title": "BrowserStateChangedMessage",
+      "type": "object"
+    },
+    "BrowserVariableFilter": {
+      "additionalProperties": false,
+      "description": "The run-variable filter for one variable (BRW-44): plots holding the variable at any of these values. Numbers are written as the list shows them; text matches ignoring case.",
+      "properties": {
+        "name": {
+          "description": "The variable, as first spelt; matched ignoring case.",
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "values"
+      ],
+      "title": "BrowserVariableFilter",
       "type": "object"
     },
     "BrowserView": {

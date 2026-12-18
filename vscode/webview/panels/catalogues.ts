@@ -18,7 +18,7 @@
  * The catalogues are read by each host (VS Code from disk, the playground from Python); collation's
  * marks come from the tool service (debrief/coverage, debrief/review_flags). This only presents them.
  */
-import type { CoverageReport, ReviewFlag, StacItem, TagsChanged, TrackCoverage } from "@debrief/schemas";
+import type { CoverageReport, ReviewFlag, RunVariable, StacItem, TagsChanged, TrackCoverage } from "@debrief/schemas";
 import { count, describePeriod, describeTimes } from "../../src/format.js";
 import { rowActions } from "./actions.js";
 
@@ -39,6 +39,8 @@ export interface PlotSummary {
   tagsChanged?: TagsChanged;
   /** A saved cross-plot result, not a plot, and how many plots it came from (CAP-26). */
   result?: { parents: number };
+  /** Its run variables, in file order (CAP-39): the Plot browser's columns and filters (BRW-43, BRW-44). */
+  variables?: readonly RunVariable[];
 }
 
 /** A plot as its STAC item says it, for both hosts' readers: the item's own fields, named as the panels use them. */
@@ -55,6 +57,7 @@ export function summariseItem(item: StacItem): PlotSummary {
     tags: p["debrief:tags"] ?? [],
     tagsChanged: p["debrief:tags_changed"] ?? undefined,
     ...(p["debrief:item_kind"] === "result" && { result: { parents: p["debrief:parents"]?.length ?? 0 } }),
+    ...(!!p["debrief:variables"]?.length && { variables: p["debrief:variables"] }),
   };
 }
 

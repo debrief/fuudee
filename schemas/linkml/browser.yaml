@@ -53,6 +53,11 @@ classes:
       favourite: {range: boolean, description: "One of the analyst's favourites (BRW-23)."}
       result: {range: boolean, description: "A saved cross-plot result, not a plot: opening it shows its tables (CAP-26)."}
       parents: {range: integer, description: "A saved result's: how many plots it came from (CAP-26)."}
+      variables:
+        description: "Its run variables, as its item keeps them (CAP-39): a column each in the list, and a filter (BRW-43, BRW-44)."
+        range: RunVariable
+        multivalued: true
+        inlined_as_list: true
 
   BrowserView:
     description: Every plot the browser shows, and what it says of them.
@@ -102,6 +107,15 @@ classes:
       start: {range: UtcTimestamp}
       end: {range: UtcTimestamp}
 
+  BrowserVariableFilter:
+    description: >-
+      The run-variable filter for one variable (BRW-44): plots holding the
+      variable at any of these values. Numbers are written as the list
+      shows them; text matches ignoring case.
+    attributes:
+      name: {required: true, description: "The variable, as first spelt; matched ignoring case."}
+      values: {multivalued: true, required: true}
+
   BrowserState:
     description: >-
       The analyst's view of the browser: its filters, sort and layout
@@ -115,10 +129,16 @@ classes:
       favourites_only: {range: boolean}
       kinds: {range: ItemKindEnum, multivalued: true, description: "Only plots, or only saved results (CAP-26)."}
       period: {range: BrowserPeriod, inlined: true}
+      variables:
+        description: "Only plots holding each of these variables at one of its values (BRW-44)."
+        range: BrowserVariableFilter
+        multivalued: true
+        inlined_as_list: true
       area: {range: BrowserArea, inlined: true, description: "Only plots whose outline meets this area: the map's view while Filter to map view is on (BRW-13)."}
       map_filter: {range: boolean, description: "Filter to map view is on: panning and zooming set the area (BRW-13)."}
       map_folded: {range: boolean, description: "The map folded away (a narrow pane)."}
       sort: {range: BrowserSortEnum}
+      sort_variable: {description: "The run variable sorted by, when sort is variable (BRW-43)."}
       descending: {range: boolean}
       filters_folded: {range: boolean, description: "The filter panel folded to its strip; open by default (BRW-16)."}
 
@@ -132,3 +152,4 @@ enums:
       platforms: {}
       tags: {}
       favourite: {}
+      variable: {description: "A run variable's column, named by sort_variable (BRW-43)."}
