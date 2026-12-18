@@ -8,6 +8,7 @@ Debrief v4 replaces the 25-year-old Eclipse application with one shared core tha
 
 The **web demo** is Debrief running full screen in your browser, on the sample exercise, with five walkthroughs to start you off. Files of your own open too: they are read in your browser only, never sent anywhere, and gone when you close the tab.
 
+- **[Introducing Debrief v4](introduction/index.html)**: a short presentation for analysts who know legacy Debrief: what carries over, the Plot browser, run variables in REP files, and analysis across a whole trial. Press N for the speaker notes; print it to save a PDF.
 - **[Blog](blog/index.md)**: short posts as each capability lands.
 - **[Guides](guides/index.md)**: the style guide, interaction models and tool-author guide that keep Debrief consistent as it grows.
 
