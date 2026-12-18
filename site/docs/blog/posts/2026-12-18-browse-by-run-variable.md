@@ -27,4 +27,4 @@ Under **Run variables** in the filter panel, each variable lists its values and 
 
 The details of a run list its variables. With the runs you want shown, **Select all** and **Run tool on set…** run CPA or First detection on just those, and the gathered table has a column for each variable too.
 
-Try it in VS Code with the sample: `python -m debrief_sample runs FOLDER`, then **Import a folder of runs…** on a catalogue.
+Try it in the [playground](../../try.md): **Try › Import the barrier trial: 24 simulated runs** makes the sample trial's runs in your browser and imports them, then shows the Plot browser. In VS Code, run `python -m debrief_sample runs FOLDER`, then **Import a folder of runs…** on a catalogue.

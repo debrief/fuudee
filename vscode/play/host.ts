@@ -95,7 +95,7 @@ import { fetchJson, readSampleCatalogue, readSamplePlot } from "./samplecatalogu
 import { cancelSetRun, isSavedResult, openResult, runOnSet, saveResult as saveResultFlow, type CrossPlotHost } from "../webview/panels/flows/crossplot.js";
 import { collate as collateFlow, registerCollation, sayReviewFlags, type CollationHost } from "../webview/panels/flows/collation.js";
 import { importPlot, registerImportPlot, type ImportHost, type ImportOptions, type ImportReport } from "../webview/panels/flows/importplot.js";
-import { registerImportRuns } from "../webview/panels/flows/importruns.js";
+import { importRuns, registerImportRuns, type RunsHost } from "../webview/panels/flows/importruns.js";
 import { importNarrative, registerNarrativeImport, type NarrativeHost, type RememberedAnswers } from "../webview/panels/flows/narrative.js";
 import { importSensor, registerSensorImport, type SensorHost, type SensorRead } from "../webview/panels/flows/sensor.js";
 import { exportImage, registerExport, type ExportHost, type FindHost, type Traced } from "../webview/panels/flows/exportimage.js";
@@ -4288,18 +4288,30 @@ const importHost: ImportHost = {
 registerImportPlot(playHost, { ...importHost, fileAt: (name) => ({ name }) });
 // Importing a folder of simulation runs, one plot per REP file (webview/panels/flows/importruns.ts):
 // a browser cannot be given a folder to read, so the runs are the REP files uploaded together (§5).
-registerImportRuns(playHost, {
+// Try > Import the barrier trial gives the sample trial's runs (DEP-08), made by Python in the page, as
+// the folder `python -m debrief_sample runs` writes in VS Code.
+const BARRIER_TRIAL = "the sample barrier trial";
+const runsHost: RunsHost = {
   ...importHost,
-  pickRuns: async () => {
-    const files = await uploadFiles({ title: "Import a folder of runs", openLabel: "Choose the runs' REP files", filters: [{ name: "REP files", extensions: ["rep"] }] }, true);
+  pickRuns: async (_store, folder) => {
+    const files =
+      folder === BARRIER_TRIAL
+        ? (await pythonJson<{ name: string; text: string }[]>("barrier_runs")).map((run) => ({ name: run.name, data: new TextEncoder().encode(run.text) }))
+        : await uploadFiles({ title: "Import a folder of runs", openLabel: "Choose the runs' REP files", filters: [{ name: "REP files", extensions: ["rep"] }] }, true);
     if (!files) return undefined;
     const runs = files.filter((f) => /\.rep$/i.test(f.name)).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
     const held: (string | null)[] = [];
     for (const file of runs) held.push(await pythonJson<string | null>("run_held", file.data ?? new Uint8Array()));
-    return { from: "the files chosen", runs: runs.map((file, i) => ({ file, ...(held[i] && { item: held[i] as string }) })) };
+    return { from: folder ?? "the files chosen", runs: runs.map((file, i) => ({ file, ...(held[i] && { item: held[i] as string }) })) };
   },
   progress: (title, work) => progressNote(title, work),
-});
+};
+registerImportRuns(playHost, runsHost);
+$("barrier-trial").onclick = async () => {
+  const done = await importRuns(runsHost, { store: "play", folder: BARRIER_TRIAL });
+  // Its runs' variables are the Plot browser's columns and filters (BRW-43, BRW-44).
+  if (done && !("problem" in done)) showPanel("panel-browser");
+};
 $<HTMLInputElement>("file").onchange = async (e) => {
   const file = await uploaded(e.target as HTMLInputElement);
   if (file) await importPlot(importHost, { file });

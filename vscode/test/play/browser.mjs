@@ -8,7 +8,7 @@
 // (BRW-26, BRW-27), its gathered result opening in the results panel, a row's plot opened from it
 // (CAP-30). The plot closed, the browser takes the map's place as the home page (BRW-33), until a
 // plot is opened from it. Then a trial's runs, imported with their variables, are sorted and filtered
-// by them (BRW-43, BRW-44).
+// by them (BRW-43, BRW-44), and the sample barrier trial is imported from Try.
 import assert from "node:assert/strict";
 import { showPanel } from "./dock.mjs";
 import { choose, form } from "./questions.mjs";
@@ -199,9 +199,21 @@ export async function playRunVariables(page, shot) {
   await browser.locator(".brw-chip", { hasText: "RED speed: 12" }).click();
   await browser.locator(".brw-count", { hasText: /^1 of \d+ plots/ }).waitFor();
   await browser.locator(".brw-clear").click();
+
+  // The sample's barrier trial (DEP-08), from Try: its 24 runs made in the page and imported as a
+  // folder of runs, their three variables the browser's columns, those most plots hold first.
+  await page.locator("#open-try").click();
+  await page.locator("#barrier-trial").click();
+  await page.locator(".toast", { hasText: /^Imported 24 runs\./ }).waitFor({ timeout: 120000 });
+  await browser.locator('.brw-head [data-variable="RED course"]').waitFor({ timeout: 60000 });
+  assert.deepEqual(await browser.locator(".brw-head .brw-c-var").allInnerTexts(), ["RED speed", "BLUE patrol", "RED course"]);
+  await value("BLUE patrol", "box").check();
+  await browser.locator(".brw-count", { hasText: /^8 of \d+ plots/ }).waitFor();
+  await shot("browser-08-barrier-trial");
+  await browser.locator(".brw-clear").click();
 }
 
 export const plays = [
   { name: "browser", start: "arranged", cost: 40, play: ({ page, shot }) => playBrowser(page, shot) },
-  { name: "browser-variables", after: "browser", cost: 12, play: ({ page, shot }) => playRunVariables(page, shot) },
+  { name: "browser-variables", after: "browser", cost: 35, play: ({ page, shot }) => playRunVariables(page, shot) },
 ];
