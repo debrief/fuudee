@@ -430,4 +430,4 @@ Taken by the product owner so a simulated trial can be analysed across its runs 
 
 ## Decisions on the published site, December 2026
 
-- [x] 18 Dec 2026, product owner: **a pull request's site preview is removed when it closes**, merged or not, and the previews of pull requests already closed were removed from `gh-pages` (125 of them; they stay in that branch's history). Kept previews had grown the published site to 3.4 GB, over GitHub Pages' 1 GB, and publishing PR 161's preview timed out. Supersedes keeping every preview so earlier versions could be read later.
+- [x] 18 Dec 2026, product owner: **a pull request's site preview is kept after it closes**, as before. Removing it on close (#162) was not asked for and is reverted. The previews of the 125 pull requests closed by then were removed from `gh-pages` on 18 Dec, when the published site had reached 3.4 GB (GitHub Pages allows 1 GB) and publishing timed out; they remain in that branch's history. Kept previews will reach the limit again, so what makes a preview large is to be cut next.
