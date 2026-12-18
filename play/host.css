@@ -219,6 +219,10 @@ main.home { padding-top: 0; }
 .track-form .form-warning { max-width: 32em; margin: 0 0 8px; padding: 4px 6px; border-left: 3px solid var(--vscode-inputValidation-errorBorder); }
 /* What a form explains, not warns of: the neutral bar an information toast has. */
 .track-form .form-info { max-width: 32em; margin: 0 0 8px; padding: 4px 6px; border-left: 3px solid var(--vscode-focusBorder); }
+/* A source or supporting file, read in the browser: as wide and tall as the window allows, in the editor's font. */
+.file-view { width: min(90vw, 72em); }
+.file-view pre { margin: 0 0 8px; max-height: 65vh; overflow: auto; padding: 6px; font-family: var(--vscode-editor-font-family, monospace); font-size: 12px; white-space: pre; background: var(--vscode-editor-background); border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border)); }
+.file-view pre:focus { outline: 1px solid var(--vscode-focusBorder); }
 /* A box to tick, beside what it says. */
 .track-form .form-row.form-check { grid-template-columns: auto 1fr; align-items: center; column-gap: 6px; }
 .track-form .form-check .form-note { grid-column: 1 / -1; }
