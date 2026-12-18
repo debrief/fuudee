@@ -3,8 +3,8 @@
 When PREVIEW_PR is set (by .github/workflows/preview.yml), every page gets a
 banner naming the pull request, the commit it was built from and a link to
 all previews, and the build writes preview.json for the index of previews.
-Previews are kept after their pull requests close, so this is how a reader
-of an old preview knows what they are looking at.
+This is how a reader of a preview knows what they are looking at; a preview
+is removed when its pull request closes.
 """
 
 import json
