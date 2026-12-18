@@ -35,9 +35,8 @@ li {{ border-top: 1px solid var(--line); padding: 10px 0; }}
 </head>
 <body>
 <h1>Debrief v4 previews</h1>
-<p class="lead">Every pull request that changed the site was previewed, and each preview is kept,
-so earlier versions can still be read and played with. The published site is
-<a href="../">here</a>.</p>
+<p class="lead">Each open pull request that changes the site has a preview here, removed when
+the pull request closes. The published site is <a href="../">here</a>.</p>
 <ul>
 {items}
 </ul>
