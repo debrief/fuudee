@@ -4,7 +4,8 @@ name: Preview site
 # https://debrief.github.io/fuudee/pr-preview/pr-N/, linked from a comment.
 # Previews are kept after their pull requests close, so earlier versions can be
 # read and played with later: each page names its pull request, and
-# pr-preview/ lists them all. Screenshots of the pages a pull request changes
+# pr-preview/ lists them all. To keep them small, a preview carries only the
+# blog posts its pull request adds or changes. Screenshots of the pages a pull request changes
 # go in its description, kept on the pr-screenshots branch. Pull requests from
 # forks get neither: they cannot write here.
 on:
@@ -45,6 +46,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      # Only the blog posts this pull request adds or changes, with their images: the whole
+      # blog's screenshots were most of each kept preview (scripts/trim_preview_blog.py).
+      - name: Leave out the blog posts this pull request does not change
+        run: |
+          git diff --name-only "${{ github.event.pull_request.base.sha }}...$SHA" > changed.txt
+          python3 scripts/trim_preview_blog.py site/docs https://debrief.github.io/fuudee/ $(cat changed.txt)
       - name: Build the site
         env:
           PREVIEW_PR: ${{ github.event.pull_request.number }}
@@ -58,7 +65,6 @@ jobs:
           export PLAYWRIGHT_DIR="$RUNNER_TEMP/playwright"
           npm install --no-save --prefix "$PLAYWRIGHT_DIR" playwright@1.64.1
           (cd "$PLAYWRIGHT_DIR" && npx playwright install --with-deps chromium)
-          git diff --name-only "${{ github.event.pull_request.base.sha }}...$SHA" > changed.txt
           node scripts/preview_shots.mjs preview-site "shots/pr-$PR/${SHA::7}" $(cat changed.txt)
       - uses: rossjrw/pr-preview-action@v1
         with:
