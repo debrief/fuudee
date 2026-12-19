@@ -2,15 +2,14 @@ name: Preview site
 
 # A pull request that changes the site gets a live copy of it at
 # https://debrief.github.io/fuudee/pr-preview/pr-N/, linked from a comment.
-# A preview is removed when its pull request closes: Pages publishes at most
-# 1 GB, and each preview is about 50 MB with the playground (kept ones had
-# reached 3.4 GB by December 2026, and publishing timed out). Each page names
-# its pull request, and pr-preview/ lists the previews there are. Screenshots of the pages a pull request changes
+# Previews are kept after their pull requests close, so earlier versions can be
+# read and played with later: each page names its pull request, and
+# pr-preview/ lists them all. Screenshots of the pages a pull request changes
 # go in its description, kept on the pr-screenshots branch. Pull requests from
 # forks get neither: they cannot write here.
 on:
   pull_request:
-    types: [opened, reopened, synchronize, closed]
+    types: [opened, reopened, synchronize]
     # The playground (site/docs/play) is built from the extension and the Python packages.
     paths: ["site/**", "python/**", "ts/**", "vscode/**", "scripts/build_site.sh", "scripts/build_playground.sh", "scripts/preview_shots.mjs", "pyproject.toml", "uv.lock", ".github/workflows/preview.yml"]
 
@@ -30,7 +29,7 @@ env:
 
 jobs:
   preview:
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.action != 'closed'
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     env:
       PR: ${{ github.event.pull_request.number }}
@@ -101,7 +100,7 @@ jobs:
               "## Site preview",
               "",
               `Live preview: ${preview} (updated for ${SHA.slice(0, 7)}; it can take a minute to appear). ` +
-                "It is removed when this pull request closes; [all previews](https://debrief.github.io/fuudee/pr-preview/).",
+                "It is kept after this pull request closes; [all previews](https://debrief.github.io/fuudee/pr-preview/).",
               "",
               ...shots.flatMap((s) => [
                 `<details open><summary><a href="${preview}${s.url}">${s.title}</a> (<code>${s.source}</code>)</summary>`,
@@ -119,28 +118,3 @@ jobs:
             const marked = /<!-- site-preview:start -->[\s\S]*<!-- site-preview:end -->/;
             const updated = marked.test(body) ? body.replace(marked, () => section) : `${body}\n\n${section}`;
             await github.rest.pulls.update({ ...context.repo, pull_number: Number(PR), body: updated });
-
-  # When the pull request closes, merged or not, its preview goes, and the list of previews is written again.
-  remove:
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.action == 'closed'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: rossjrw/pr-preview-action@v1
-        with:
-          preview-branch: gh-pages
-          umbrella-dir: pr-preview
-          action: remove
-      - name: List every preview
-        run: |
-          git fetch origin gh-pages
-          mkdir previews preview-index
-          git archive origin/gh-pages pr-preview | tar -x -C previews
-          python3 scripts/preview_index.py previews/pr-preview preview-index/index.html
-      - uses: JamesIves/github-pages-deploy-action@v4
-        with:
-          branch: gh-pages
-          folder: preview-index
-          target-folder: pr-preview
-          clean: false
-          commit-message: List pull-request previews
