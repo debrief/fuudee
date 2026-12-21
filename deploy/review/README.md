@@ -38,6 +38,10 @@ Send reviewers the address (`heroku apps:info --app debrief-review`) and the pas
 
 To update it, push again. Each push rebuilds the image, which takes several minutes.
 
+## The copy of `main`
+
+The Heroku app `fuudee3` deploys each push to `main` automatically, at https://fuudee3-23386745414e.herokuapp.com/. The site's home page links to it beside the web demo, so the address is public: keep `PASSWORD` set on it. If the app is ever recreated, its address changes; update the link in `site/docs/index.md`.
+
 ## Review apps
 
 The `fuudee` pipeline makes a review app of each pull request, a preview of that change in VS Code; GitHub links to it from the pull request. [`app.json`](../../app.json) tells Heroku how: the container stack, a Basic dyno and an optional `PASSWORD`.
