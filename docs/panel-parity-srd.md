@@ -92,6 +92,7 @@ Only the differences listed here are acceptable. Any other difference is a defec
 | "Starting Python…" state in the playground | Pyodide start-up. It shall reuse VS Code's loading row and disabled reasons, not invent new ones |
 | Where view state persists (webview state vs `localStorage`) | Platform; not visible |
 | Rendering: QuickPick vs inline form; native tree vs HTML tree; icon artwork | Cosmetic, within PAR-03 and PAR-10 |
+| VS Code's **About this copy of Debrief** and, on a review copy, its status bar entry naming the pull request and commit | For reviewers of a hosted review copy (deploy/review). The playground's pull request previews already name their pull request on each page, and it has no Command Palette |
 
 ## 6. Open issues
 

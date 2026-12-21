@@ -508,6 +508,7 @@
       {"command": "debrief.contextTracks.hidden", "title": "Context tracks: Hidden", "category": "Debrief", "enablement": "debrief.contextTracks", "toggled": {"condition": "debrief.contextTracks == hidden"}},
       {"command": "debrief.exportImage", "title": "Export image…", "category": "Debrief", "icon": "$(device-camera)", "enablement": "debrief.plotOpen"},
       {"command": "debrief.findImageSource", "title": "Find source of image…", "category": "Debrief", "icon": "$(search)"},
+      {"command": "debrief.about", "title": "About this copy of Debrief", "category": "Debrief", "icon": "$(info)"},
       {"command": "debrief.walkthroughs", "title": "Walkthroughs: learn Debrief on the sample exercise", "category": "Debrief", "icon": "$(mortar-board)"},
       {"command": "debrief.walkthrough.open", "title": "Open a fresh copy of the sample for a walkthrough…", "category": "Debrief"},
       {"command": "debrief.walkthrough.importLog", "title": "Import the walkthrough's navigation log", "category": "Debrief"},

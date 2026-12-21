@@ -163,6 +163,7 @@ export const ACTIONS: readonly Action[] = [
   { id: "debrief.contextTracks.hidden", title: "Context tracks: Hidden", enablement: [{ key: "debrief.contextTracks" }], toggled: [{ key: "debrief.contextTracks", is: "hidden" }], placements: [{ menu: "title", view: "debrief.time", when: [{ key: "debrief.contextTracks" }], group: "1_context@3" }] },
   { id: "debrief.exportImage", title: "Export image…", icon: "device-camera", enablement: [{ key: "debrief.plotOpen" }], placements: [{ menu: "title", view: "debrief.outline", when: [{ key: "debrief.plotOpen" }], group: "3_export@1" }, { menu: "editor", when: [{ key: "activeWebviewPanelId", is: "'debrief.map'" }], group: "navigation@1" }] },
   { id: "debrief.findImageSource", title: "Find source of image…", icon: "search", placements: [{ menu: "title", view: "debrief.catalogues", group: "2_trace@1" }] },
+  { id: "debrief.about", title: "About this copy of Debrief", icon: "info", only: "vscode" },
   { id: "debrief.walkthroughs", title: "Walkthroughs: learn Debrief on the sample exercise", icon: "mortar-board", placements: [{ menu: "title", view: "debrief.catalogues", group: "3_learn@1" }] },
   { id: "debrief.walkthrough.open", title: "Open a fresh copy of the sample for a walkthrough…" },
   { id: "debrief.walkthrough.importLog", title: "Import the walkthrough's navigation log", placements: [{ menu: "palette", hidden: true }] },

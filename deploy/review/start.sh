@@ -17,6 +17,8 @@ mkdir -p "$HOME"
 # Heroku may run the container as a user /etc/passwd does not name: the name a plot's
 # history gives the analyst is then USER's.
 export USER=reviewer
+# A review copy: the status bar names the build (with HEROKU_PR_NUMBER on a review app).
+export DEBRIEF_REVIEW=1
 
 # Each browser window has its own extension host and tool service, about 300 MB together,
 # kept after the window closes for the reconnection grace time: 10 minutes, not 3 hours.

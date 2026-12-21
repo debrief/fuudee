@@ -8,6 +8,10 @@ WORKDIR /src
 COPY schemas schemas
 COPY ts ts
 COPY vscode vscode
+# The commit About names (vscode/scripts/buildstamp.mjs). Heroku's build fills in vscode/BUILD_COMMIT
+# instead; a local build passes --build-arg DEBRIEF_COMMIT=$(git rev-parse HEAD).
+ARG DEBRIEF_COMMIT=""
+ENV DEBRIEF_COMMIT=$DEBRIEF_COMMIT
 RUN for p in schemas kernel config; do npm ci --prefix ts/$p && npm run --prefix ts/$p build; done
 RUN cd vscode && npm ci && npx --yes @vscode/vsce@4.0.0 package --no-dependencies --skip-license \
       --allow-missing-repository \
