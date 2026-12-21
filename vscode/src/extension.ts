@@ -80,6 +80,7 @@ import type { Host } from "../webview/panels/flows/register.js";
 import { operationContext as contextOf, registerOperations, runOperation as runOperationFlow, type OperationHost, type OperationState } from "../webview/panels/flows/operation.js";
 import { AFTER_OPEN, BESIDE, BY_HAND, LOG_FILE, openedEvent, openOnFirstRun, prepare, serviceEvent, toteCompares, TOURS, tourOfEvent, WalkthroughProgress } from "./walkthroughs.js";
 import { doneLabel, nextLabel, NO_SOLUTION, withSolution } from "../walkthroughs/contribute.mjs";
+import { bakedStamp, buildDetails, buildInfo, buildStatus, describeBuild } from "./build.js";
 
 /** What the integration tests and agents can inspect. */
 /** The Outline toolbar's context keys (product owner, 28 Oct 2026). */
@@ -1493,6 +1494,23 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
     context.subscriptions.push(vscode.commands.registerCommand(name, handler));
   /** What the shared features register their commands with (webview/panels/flows/register.ts): VS Code's commands. */
   const host: Host = { command };
+
+  // Which build this is: About, and on a review copy the status bar, name the pull request and commit.
+  const build = buildInfo(String(context.extension.packageJSON.version ?? ""), bakedStamp(), process.env);
+  command("debrief.about", async () => {
+    const copy = "Copy details";
+    if ((await vscode.window.showInformationMessage(describeBuild(build), copy)) === copy) await vscode.env.clipboard.writeText(buildDetails(build));
+  });
+  const status = buildStatus(build);
+  if (status) {
+    const item = vscode.window.createStatusBarItem("debrief.build", vscode.StatusBarAlignment.Left, -100);
+    item.name = "Debrief build";
+    item.text = status;
+    item.tooltip = describeBuild(build);
+    item.command = "debrief.about";
+    item.show();
+    context.subscriptions.push(item);
+  }
 
   command("debrief.openPlot", async (storeId: string, itemId: string) => {
     const store = storeById(storeId);

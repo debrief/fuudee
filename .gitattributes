@@ -1,3 +1,5 @@
 # Generated files: collapsed in GitHub's pull request diffs so reviews show the real change.
 schemas/fixtures/** linguist-generated=true
 **/generated/** linguist-generated=true
+# The commit a GitHub source archive was made from, filled in by git archive: Heroku builds from one (vscode/scripts/buildstamp.mjs).
+vscode/BUILD_COMMIT export-subst

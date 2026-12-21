@@ -11,7 +11,7 @@ Nothing persists. Every start copies a fresh workspace from the image, so a rest
 | [`heroku.yml`](../../heroku.yml) | Tells Heroku to build `review.Dockerfile` |
 | [`app.json`](../../app.json) | Tells a pipeline how to make a review app (below) |
 | [`review.Dockerfile`](../../review.Dockerfile) | At the repository root, because Heroku builds with the Dockerfile's folder as its context. Packages the extension as a VSIX, installs Debrief's Python packages from `uv.lock` on Python 3.12, builds the sample catalogue and installs the extension into code-server 4.141 (VS Code 1.141) |
-| `start.sh` | Copies the seed to `/tmp/debrief-review` and starts code-server on `$PORT` behind `$PASSWORD`, or open to all without one |
+| `start.sh` | Copies the seed to `/tmp/debrief-review` and starts code-server on `$PORT` behind `$PASSWORD`, or open to all without one. Marks it a review copy (`DEBRIEF_REVIEW`), so the status bar names the build |
 | `settings.json` | The reviewers' VS Code settings: Debrief's Python, no telemetry, no update checks, no AI features, no secondary side bar (empty with AI off) |
 
 ## Deploying
@@ -47,6 +47,14 @@ The `fuudee` pipeline makes a review app of each pull request, a preview of that
 - Each review app is a Basic dyno (512 MB) of its own, billed while it exists, and destroyed when its pull request closes. Basic is enough for one reviewer at a time (decision, Ian Mayo, 31 Oct 2026); it swaps with more. Set stale review apps to be destroyed after a few days without a push.
 - Only a branch with `heroku.yml` and `app.json` (this one, and `main` once it is merged) can make one. A pull request opened before that needs `main` merged into it first.
 
+## Which build is this?
+
+The status bar names the build on a review copy: the pull request and commit on a review app (`$(git-pull-request) #171 · 0123456`), or the commit alone. Click it, or run **Debrief: About this copy of Debrief**, for the version, pull request, branch and commit, with a button to copy them. A desktop install has the command but no status bar entry.
+
+- The pull request and branch are the review app's own config vars, `HEROKU_PR_NUMBER` and `HEROKU_BRANCH`, read when it starts. Heroku sets them on review apps made automatically for a pull request.
+- The commit is stamped in when the extension is bundled (`vscode/scripts/buildstamp.mjs`). Heroku builds from GitHub's source archive, which has no `.git`, so `vscode/BUILD_COMMIT` holds `$Format:%H$` and `.gitattributes` has git fill it in as the archive is made. A local `docker build` passes `--build-arg DEBRIEF_COMMIT=$(git rev-parse HEAD)`; without it, About says "a local build".
+- If Heroku's dyno metadata is turned on (`heroku labs:enable runtime-dyno-build-metadata`), its `HEROKU_BUILD_COMMIT` wins.
+
 ## Size
 
 Measured locally, 30 Oct 2026: code-server alone takes about 380 MB, and each open browser window adds an extension host and a tool service, about 300 MB together. So a Standard-2X dyno (1 GB) serves two reviewers at once. More than that, it swaps and slows; past 2 GB, Heroku restarts it. For more reviewers, use `performance-m` (2.5 GB, about seven).
@@ -56,7 +64,7 @@ A closed window's memory is freed 10 minutes later (`--reconnection-grace-time`)
 ## Running it locally
 
 ```bash
-docker build -f review.Dockerfile -t debrief-review .
+docker build -f review.Dockerfile --build-arg DEBRIEF_COMMIT=$(git rev-parse HEAD) -t debrief-review .
 ```
 
 ```bash

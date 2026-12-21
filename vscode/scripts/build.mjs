@@ -3,6 +3,7 @@ import { build } from "esbuild";
 import { cpSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { writeMessageValidator } from "./messagevalidator.mjs";
+import { buildStamp } from "./buildstamp.mjs";
 
 const production = process.argv.includes("--production");
 // One geographiclib in each bundle, this folder's: @debrief/kernel (ts/kernel) is linked from outside
@@ -21,6 +22,8 @@ await build({
   format: "cjs",
   target: "node20",
   external: ["vscode"],
+  // Which build this is, for About (src/build.ts).
+  define: { __DEBRIEF_BUILD__: JSON.stringify(buildStamp()) },
 });
 
 await build({
