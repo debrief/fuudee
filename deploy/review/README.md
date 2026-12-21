@@ -45,6 +45,7 @@ The `fuudee` pipeline makes a review app of each pull request, a preview of that
 - Set `PASSWORD` once, in the pipeline's **Review apps → Configure → config vars**, so every review app shares it.
 - **Without `PASSWORD`, a review app is open to anyone with its address**, and the terminal gives them a shell on the dyno. Scanners look for open code-server instances, so keep such an app for a short test and destroy it afterwards.
 - Each review app is a Basic dyno (512 MB) of its own, billed while it exists, and destroyed when its pull request closes. Basic is enough for one reviewer at a time (decision, Ian Mayo, 31 Oct 2026); it swaps with more. Set stale review apps to be destroyed after a few days without a push.
+- When a review app is deployed, a comment on its pull request links to it, updated on each deploy ([`review-app.yml`](../../.github/workflows/review-app.yml)). It takes the address from the deployment Heroku reports to GitHub; with the pipeline's predictable URL pattern that is `https://pr-preview--pr-<number>.herokuapp.com`.
 - Only a branch with `heroku.yml` and `app.json` (this one, and `main` once it is merged) can make one. A pull request opened before that needs `main` merged into it first.
 
 ## Which build is this?
