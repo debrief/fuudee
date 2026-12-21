@@ -14,7 +14,8 @@ permissions:
 
 jobs:
   comment:
-    if: github.event.deployment_status.state == 'success' && github.event.deployment_status.environment_url != ''
+    # Heroku's deploys only: GitHub Pages reports its deploys here too.
+    if: github.event.deployment_status.state == 'success' && github.event.deployment_status.environment_url != '' && github.event.deployment.environment != 'github-pages'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/github-script@v7
