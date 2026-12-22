@@ -1,7 +1,7 @@
 {
  "number": "167",
- "title": "Tool service: list and describe plots, and a list of tools an agent can hold",
+ "title": "Tool service an agent can use, and the trial of a model driving it",
  "url": "https://github.com/debrief/fuudee/pull/167",
- "sha": "c213d27",
- "built": "2026-12-22 11:30 UTC"
+ "sha": "7bf5b67",
+ "built": "2026-12-22 11:42 UTC"
 }
