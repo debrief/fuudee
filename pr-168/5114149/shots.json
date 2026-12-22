@@ -1,0 +1,41 @@
+{
+ "shots": [
+  {
+   "source": "blog/posts/2026-12-22-both-side-bars.md",
+   "url": "blog/2026/12/22/both-side-bars/",
+   "title": "A tidier Debrief in VS Code: the plot on the left, the analysis on the right",
+   "file": "blog-posts-2026-12-22-both-side-bars.png"
+  },
+  {
+   "source": "guides/interaction-models/browser-layout.md",
+   "url": "guides/interaction-models/browser-layout/",
+   "title": "Browser layout",
+   "file": "guides-interaction-models-browser-layout.png"
+  },
+  {
+   "source": "guides/interaction-models/plot-browser.md",
+   "url": "guides/interaction-models/plot-browser/",
+   "title": "Plot browser",
+   "file": "guides-interaction-models-plot-browser.png"
+  },
+  {
+   "source": "guides/interaction-models/time-controller.md",
+   "url": "guides/interaction-models/time-controller/",
+   "title": "Time controller",
+   "file": "guides-interaction-models-time-controller.png"
+  },
+  {
+   "source": "guides/interaction-models/timeline.md",
+   "url": "guides/interaction-models/timeline/",
+   "title": "Timeline and narrative",
+   "file": "guides-interaction-models-timeline.png"
+  },
+  {
+   "source": "guides/interaction-models/tma.md",
+   "url": "guides/interaction-models/tma/",
+   "title": "TMA solutions",
+   "file": "guides-interaction-models-tma.png"
+  }
+ ],
+ "more": 2
+}
