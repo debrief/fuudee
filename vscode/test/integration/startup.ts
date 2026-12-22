@@ -27,8 +27,9 @@ async function waitFor<T>(probe: () => T | undefined, timeoutMs = 30000): Promis
   }
 }
 
-/** The right side bar, and the Timeline in the panel if this scenario has it. */
+/** Both side bars, and the Timeline in the panel if this scenario has it. */
 async function showViews(expanded: string[]): Promise<void> {
+  await vscode.commands.executeCommand("workbench.view.extension.debrief");
   await vscode.commands.executeCommand("workbench.view.extension.debrief-analysis");
   if (expanded.includes("debrief.timeline")) await vscode.commands.executeCommand("workbench.view.extension.debrief-timeline");
 }

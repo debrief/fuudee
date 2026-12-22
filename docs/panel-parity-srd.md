@@ -82,7 +82,7 @@ Only the differences listed here are acceptable. Any other difference is a defec
 | Difference | Reason |
 |---|---|
 | Playground's **Try** menu, **Reset layout** and sample-plot list | Demo only; VS Code has no equivalent need |
-| Docking and layout (tab groups vs VS Code's side bars and panel areas) | Platform |
+| Docking and layout (tab groups vs VS Code's side bars, Explorer and panel areas), and the link from an empty Outline to Catalogues in the Explorer | Platform |
 | **Show the Timeline** and **Bearings and TMA** on VS Code's map title bar | On a laptop VS Code's panel can fold Debrief's tabs behind its own; the playground's Timeline and Bearings tabs are in sight (product owner's layout, 22 Dec 2026) |
 | Where the popped-out Bearings opens | VS Code moves an editor into a new window; the playground opens a browser window. Both are placed by the platform. The pop-out itself, its placeholder, Bring back and the linking are the same in both (decision, product owner, 30 Oct 2026) |
 | Files: VS Code saves and opens files on disk; the playground uploads and downloads them | Platform. The flow and its questions stay the same (PAR-09) |

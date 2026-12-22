@@ -14,7 +14,7 @@ import * as vscode from "vscode";
 import type { BrowserState, BrowserView, MessageOf, PlotInStore, PlotSketch, SetRunProgress } from "@debrief/schemas";
 import { checkMessage } from "../messages.js";
 import { receiveBrowser } from "../../webview/dispatch.js";
-import { SHOW_ANALYSIS } from "../analysisbar.js";
+import { SHOW_ANALYSIS, SHOW_DEBRIEF } from "../sidebars.js";
 import { startup } from "../startup.js";
 import { WebviewHost } from "./webviewhost.js";
 
@@ -49,7 +49,7 @@ export interface BrowserActions {
  * extension whether the Side Bars or Panel were showing, so leaving Focus shows them all.
  */
 export const FOCUS_ON = ["workbench.action.maximizeEditorHideSidebar", "workbench.action.closePanel"] as const;
-export const FOCUS_OFF = ["workbench.action.evenEditorWidths", SHOW_ANALYSIS, "workbench.view.extension.debrief", "workbench.action.togglePanel"] as const;
+export const FOCUS_OFF = ["workbench.action.evenEditorWidths", SHOW_ANALYSIS, SHOW_DEBRIEF, "workbench.action.togglePanel"] as const;
 
 export class PlotBrowserPanel {
   private readonly host: WebviewHost<vscode.WebviewPanel>;

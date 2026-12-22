@@ -1,5 +1,5 @@
 /**
- * Coverage, a view at the foot of the Debrief side bar (CAP-08 to CAP-12): the same
+ * Coverage, a view in the right side bar below the Tote (CAP-08 to CAP-12): the same
  * component as the playground's (webview/coveragecontrol.ts). Collation is done in the
  * catalogue browser (CAP-08): the Catalogues tree lists each item's tracks and the
  * periods each has data for, marks new data and products that may need review; this view

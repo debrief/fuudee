@@ -46,7 +46,7 @@ The activity bar icon (`vscode/media/debrief.svg`) is drawn in one colour, which
 
 The same layout rules apply to native views, webviews and the web build (CON-05, CON-07).
 
-- **Debrief's side bars.** On the left, what there is: the outline of the open plot, then catalogues, with history and coverage folded. On the right, what you do with it: time, tote and tools. What needs width, the Timeline and Bearings, goes in the panel below the map (product owner, 22 Dec 2026).
+- **Debrief's side bars.** On the left, what most work needs, in the order legacy Debrief's users know: time, the outline of the open plot, tools. On the right, what is looked at beside it: tote, coverage and history. Catalogues are in VS Code's Explorer, where an analyst goes for files. What needs width, the Timeline and Bearings, goes in the panel below the map (product owner, 22 Dec 2026).
 - **The browser.** A top bar (the plot, menus for import, export and the demonstrations, Reset layout) over the panels docked around the map, task-grouped: time, the Tote with the tools and history as tabs beside it, and the outline and catalogue on the left; the Timeline under the map; the walkthroughs alone on the right ([browser layout](../interaction-models/browser-layout.md)).
 - **The map.** It takes the main editor area. Tool forms and results open beside it, so the map stays in view while the analyst works.
 - **Forms.** A single column, at most about 34 characters wide for each field. The explanation comes first, then the judgement, then the fields; buttons go last, primary first.

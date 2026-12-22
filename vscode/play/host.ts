@@ -230,7 +230,7 @@ const local = (receive: (raw: unknown) => Promise<void>) => (message: WebviewMes
 let opened: Opened | undefined;
 let selection: string[] = [];
 let time: TimeState | undefined;
-// The time controller is at the top of the side column, as at the top of VS Code's right side bar:
+// The time controller is at the top of the side column, as at the top of VS Code's side bar:
 // the same component. Current time and the window move the map at once; the window
 // is saved in the plot when the reader lets go of it.
 let timePending = false;

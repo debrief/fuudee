@@ -1,5 +1,5 @@
 /**
- * The Tote, a view in the right side bar below the Time view (CAP-06, CAP-07).
+ * The Tote, a view at the top of the right side bar (CAP-06, CAP-07).
  * A webview, the same component the playground shows (webview/totecontrol.ts).
  *
  * The values come from the tool service, one request per change of current time

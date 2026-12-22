@@ -297,13 +297,11 @@ export function walkthroughs(): void {
       const containers = extension.packageJSON.contributes.viewsContainers as Record<string, { id: string }[]>;
       assert.ok(containers.panel.some((c) => c.id === "debrief-bearings"), "Bearings' container is in the panel");
       assert.ok(!containers.activitybar?.some((c) => c.id === "debrief-bearings"), "not in the side bar");
-      // The Timeline is there too, a tab before it; Time, Tote and Tools are in the right side bar (product owner, 22 Dec 2026).
+      // The Timeline is there too, a tab before it; Debrief's side bars hold the rest (test/unit/sidebars.test.ts; product owner, 22 Dec 2026).
       assert.deepEqual(containers.panel.map((c) => c.id), ["debrief-timeline", "debrief-bearings"]);
-      assert.deepEqual(containers.secondarySidebar.map((c) => c.id), ["debrief-analysis"]);
       const viewsIn = (container: string) => (extension.packageJSON.contributes.views[container] as { id: string }[]).map((v) => v.id);
       assert.deepEqual(viewsIn("debrief-bearings"), ["debrief.bearings"]);
       assert.deepEqual(viewsIn("debrief-timeline"), ["debrief.timeline"]);
-      assert.deepEqual(viewsIn("debrief-analysis"), ["debrief.time", "debrief.tote", "debrief.tools"]);
       await open("tma");
       // Opened with the towed array selected in the Outline and Bearings showing it, in sight in the panel; its wild bearing a step of its own.
       await waitFor("Bearings showing the towed array", () => (api.bearings()?.sensor_id === towed && api.bearings()?.cuts?.length ? true : undefined), 60000);

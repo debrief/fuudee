@@ -4,7 +4,7 @@
 
 **Answer.** Yes, a little, but not much. Opening the sidebar with a plot open, the views are usable in about 0.4 s on the CI machine (median; p90 about 0.85 s). One view alone takes 0.22 to 0.33 s. VS Code loads the views in parallel and loads collapsed ones only when they are expanded, so the collapsed Tote costs nothing. Merging the three into one webview would save about 0.1 s at the median on this machine, less on a laptop. Merging would also give up things VS Code's separate views provide. **Decision (product owner, 15 Oct 2026): keep three views, with the small tweaks below.**
 
-**Update, 22 Dec 2026.** The views moved (product owner): Time and Tote are in the right side bar, both open, and the Timeline is in the panel below the map. So a first plot now loads Time and Tote, not Time and Timeline, and the Timeline costs nothing until its tab is opened. This replaces the first tweak recommended below. The figures in this note are of the layout before; `npm run measure:startup` now measures the new one and has not been run on it yet.
+**Update, 22 Dec 2026.** The views moved (product owner): Time is in Debrief's side bar on the left, Tote and Coverage are open in the right one, and the Timeline is in the panel below the map. So a first plot now loads three views, Time, Tote and Coverage, not two, and the Timeline costs nothing until its tab is opened. This replaces the first tweak recommended below. The figures in this note are of the layout before; `npm run measure:startup` now measures the new one and has not been run on it yet.
 
 ## Method
 

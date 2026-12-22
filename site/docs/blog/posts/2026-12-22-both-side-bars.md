@@ -5,15 +5,15 @@ categories: [Capability]
 slug: both-side-bars
 ---
 
-# A tidier Debrief in VS Code: the plot on the left, the analysis on the right
+# A tidier Debrief in VS Code, laid out for legacy Debrief users
 
-Debrief's views in VS Code used to share one side bar, eight of them stacked, so the Outline of the open plot showed only a few tracks at a time. They now have a side bar each side of the map, and the panel below it.
+Debrief's views in VS Code used to share one side bar, eight of them stacked, so the Outline of the open plot showed only a few tracks at a time. They are now arranged round the map, in an order that people coming from legacy Debrief will recognise.
 
 <!-- more -->
 
 *The examples use the sample exercise; nothing here is from a real exercise.*
 
-![Debrief in VS Code with serial 1 of the sample exercise open: on the left the Outline lists all ten tracks, the annotations and the supporting files, with Catalogues below and History and Coverage folded; the map is in the middle; on the right are the time controller, the Tote comparing BLUE ONE and RED ONE, and the Tools for the two selected tracks](images/phase-4/layout-both-side-bars.png)
+![Debrief in VS Code with serial 1 of the sample exercise open: on the left the time controller, the Outline listing all ten tracks, and the Tools for the two selected tracks; the map in the middle; on the right the Tote comparing BLUE ONE and RED ONE, then Coverage and History](images/phase-4/layout-both-side-bars.png)
 
 Before, the same plot looked like this:
 
@@ -21,11 +21,14 @@ Before, the same plot looked like this:
 
 ## What goes where
 
-- **Left: what there is.** The Outline of the open plot, with most of the height, then Catalogues. History and Coverage are folded at the foot.
-- **Right: what you do with it.** The time controller, the Tote and the Tools stay in sight together, so you can select two tracks, read the range between them and run a tool without scrolling.
+- **Left: most of your work.** Time, then the Outline, then the Tools.
+- **Right: what you look at beside it.** The Tote, Coverage and History.
 - **Below the map: what needs width.** The Timeline and Bearings are tabs of the panel. The map's title bar has a button for each.
+- **In the Explorer: Catalogues.** They sit with your other files, where you import plot files. VS Code starts the section folded, at the foot of the Explorer; open it once and it stays open.
 
-![Bearings opened below the map from its button on the map's title bar, showing the 132 cuts of BLUE ONE's towed array over time, with the Outline, Time, Tote and Tools still in sight](images/phase-4/layout-bearings-panel.png)
+![The Explorer with the workspace's files above and Catalogues below, listing the sample exercise's four serials, serial 1 open on the map](images/phase-4/layout-explorer-catalogues.png)
+
+Open a plot from Catalogues and Debrief's own side bar comes forward. With a plot already open the Explorer stays, so you can go from one to the next; press the Debrief icon to go back.
 
 ## Make it yours
 
