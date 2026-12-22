@@ -1,0 +1,41 @@
+{
+ "shots": [
+  {
+   "source": "blog/posts/2026-12-22-both-side-bars.md",
+   "url": "blog/2026/12/22/both-side-bars/",
+   "title": "A tidier Debrief in VS Code, laid out for legacy Debrief users",
+   "file": "blog-posts-2026-12-22-both-side-bars.png"
+  },
+  {
+   "source": "guides/interaction-models/browser-layout.md",
+   "url": "guides/interaction-models/browser-layout/",
+   "title": "Browser layout",
+   "file": "guides-interaction-models-browser-layout.png"
+  },
+  {
+   "source": "guides/interaction-models/collation.md",
+   "url": "guides/interaction-models/collation/",
+   "title": "Collation",
+   "file": "guides-interaction-models-collation.png"
+  },
+  {
+   "source": "guides/interaction-models/plot-browser.md",
+   "url": "guides/interaction-models/plot-browser/",
+   "title": "Plot browser",
+   "file": "guides-interaction-models-plot-browser.png"
+  },
+  {
+   "source": "guides/interaction-models/time-controller.md",
+   "url": "guides/interaction-models/time-controller/",
+   "title": "Time controller",
+   "file": "guides-interaction-models-time-controller.png"
+  },
+  {
+   "source": "guides/interaction-models/timeline.md",
+   "url": "guides/interaction-models/timeline/",
+   "title": "Timeline and narrative",
+   "file": "guides-interaction-models-timeline.png"
+  }
+ ],
+ "more": 4
+}
