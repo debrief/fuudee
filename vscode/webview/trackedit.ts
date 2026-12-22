@@ -436,6 +436,8 @@ export function fixHandleIndices(points: [number, number][], size: [number, numb
 
 const drName = (name: string) => `${name} (${DR_TAG})`;
 const DR_FOLLOW_ON = "the fixes after follow on, by dead reckoning";
+/** What a drag of one leg of a TMA solution leaves alone (CAP-21), as the step's notes say it. */
+const LEGS_STAY = "the other legs stay where they are";
 
 // --- Gestures: a drag, or a run of arrow keys, on a handle ----------------------------
 
@@ -516,6 +518,8 @@ export interface Target {
   indices: number[];
   /** Whether that is fewer than all of them. */
   part: boolean;
+  /** Whether they are one leg of a TMA solution split into legs: the other legs stay where they are (CAP-21). */
+  leg?: boolean;
   pivot: LonLat;
   /** The period sent, if only the fixes in the window change. */
   period?: { start: string; end: string };
@@ -561,7 +565,8 @@ function drChange(g: Gesture, t: Target, r: Reckoning, settings: FormatSettings)
     if (!made) return refusedLeg(t, edit, settings);
     let readout = `${name}: moving ${formatQuantity(edit.distance!, settings)} ${formatBearing(edit.bearing!, settings)}`;
     const into = made.leg && formatTime(t.times[made.leg.index], settings);
-    if (made.leg) readout += `; leg into ${into} now ${drCourseSpeed(made.leg.course, made.leg.speed, settings)}; it and the fixes after follow, by dead reckoning`;
+    if (t.leg) readout += `; ${LEGS_STAY}`;
+    else if (made.leg) readout += `; leg into ${into} now ${drCourseSpeed(made.leg.course, made.leg.speed, settings)}; it and the fixes after follow, by dead reckoning`;
     else if (t.part) readout += `; dead reckoning starts from the first fix, so every fix follows`;
     return { positions: made.positions, edit, readout };
   }
@@ -571,7 +576,8 @@ function drChange(g: Gesture, t: Target, r: Reckoning, settings: FormatSettings)
     const made = drTurned(t.positions, t.times, r, t.indices, pivot, edit.angle!.value);
     const after = t.indices[t.indices.length - 1] < t.times.length - 1;
     let readout = `${name}: rotating ${describeTurn(angleIn(g.degrees, settings), settings)} about ${formatPosition({ longitude: pivot[0], latitude: pivot[1] }, settings)}`;
-    if (t.part) readout += `; the courses in the time window turn${after ? `, and ${DR_FOLLOW_ON}` : ""}`;
+    if (t.leg) readout += `; every course in the leg turns, and ${LEGS_STAY}`;
+    else if (t.part) readout += `; the courses in the time window turn${after ? `, and ${DR_FOLLOW_ON}` : ""}`;
     return { positions: made.positions, edit, readout };
   }
   return undefined;
@@ -605,7 +611,7 @@ function endChange(g: Gesture, end: Anchor, t: Target, settings: FormatSettings)
     if (t.reckoning) {
       const made = drStretched(t.positions, t.times, t.reckoning, t.indices, anchor, factor);
       if (!made) return refusedLeg(t, edit, settings);
-      const readout = before.metres > 0 ? `${stretchReadout(drName(t.name), before.speed * factor, before.speed, false, settings)}; ${drTail("every speed", "is scaled", t)}` : `${drName(t.name)} ends where it starts, so it cannot be stretched: shear it instead.`;
+      const readout = before.metres > 0 ? `${stretchReadout(drName(t.name), before.speed * factor, before.speed, false, settings)}; ${t.leg ? `every speed in the leg is scaled, and ${LEGS_STAY}` : drTail("every speed", "is scaled", t)}` : `${drName(t.name)} ends where it starts, so it cannot be stretched: shear it instead.`;
       return { positions: made.positions, edit, readout, handle: made.positions[dragged], unchanged: before.metres === 0 || edit.speed!.value === was };
     }
     const positions = stretched(t.positions, t.times, t.indices, anchor, factor);
@@ -618,7 +624,7 @@ function endChange(g: Gesture, end: Anchor, t: Target, settings: FormatSettings)
   if (t.reckoning) {
     const made = drSheared(t.positions, t.times, t.reckoning, t.indices, anchor, to);
     if (!made) return refusedLeg(t, edit, settings);
-    const readout = `${shearReadout(drName(t.name), legOf(made.positions, t.times, t.indices), end, edit, false, settings)}; ${drTail("one set and drift is added to every leg", "", t)}`;
+    const readout = `${shearReadout(drName(t.name), legOf(made.positions, t.times, t.indices), end, edit, false, settings)}; ${t.leg ? `one set and drift is added throughout the leg, and ${LEGS_STAY}` : drTail("one set and drift is added to every leg", "", t)}`;
     return { positions: made.positions, edit, readout, handle: made.positions[dragged] };
   }
   const positions = sheared(t.positions, t.times, t.indices, anchor, to);

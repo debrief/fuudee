@@ -109,6 +109,7 @@ import {
   bearingsTitle,
   type BearingsShown,
   featureIdsOfPicks,
+  mapRowOf,
   fixKey,
   type Operation,
   type OperationContext,
@@ -597,7 +598,7 @@ async function select(ids: string[], fromMap = false, keys?: string[]): Promise<
   selection = ids;
   outlinePicks = keys ?? ids;
   bearingsFollow();
-  if (!fromMap) post(map, { kind: "set_selection", selection: { plot: opened?.item.id ?? "", feature_ids: ids } });
+  if (!fromMap) post(map, { kind: "set_selection", selection: { plot: opened?.item.id ?? "", feature_ids: ids }, ...(keys && opened && mapRowOf(outlineIndex(opened.plot), outlinePicked())) });
   renderOutline(!keys);
   if (formTool) sendForm();
   await refreshOffered();

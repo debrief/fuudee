@@ -741,6 +741,17 @@ export async function playTma(page, shot) {
   assert.ok(same(await legOf(2)(), leg2Fitted), "the later leg stays where it was");
   assert.ok(!same(await legOf(1)(), leg1Was), "the first leg moved");
 
+  // The Outline's row chosen is what the map drags: the solution, all of it; a leg, that leg alone, This leg pressed.
+  const drags = (said) => page.waitForFunction((want) => document.querySelector(".frame-map").contentDocument.querySelector('.track-handle[data-role="move"]')?.getAttribute("aria-label")?.startsWith(want), said);
+  await outlineRow(solutionId).click();
+  await drags("Contact 1 solution: move");
+  assert.equal(await legButton.getAttribute("aria-pressed"), "false");
+  await outlineRow(`${solutionId}#leg2`).click();
+  await drags("Contact 1 solution, leg 2 of 2: move");
+  assert.equal(await legButton.getAttribute("aria-pressed"), "true");
+  await outlineRow(`${solutionId}#leg1`).click();
+  await drags("Contact 1 solution, leg 1 of 2: move");
+
   // A second solution by two clicks on the map: on the first cut's line, then on the last's, of a
   // run of cuts selected in the Outline (click the first, Shift-click the last).
   const sensorShown = async (id) => {

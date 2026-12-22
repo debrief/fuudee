@@ -16,7 +16,7 @@
  *   coverage (for it or some of its cuts); something unrelated keeps what it shows.
  */
 import { convert, DEFAULT_SETTINGS, fixed, formatRange, formatTime, UNIT_LABELS, bearingText, degrees, metres, placeOfCut, sensorsOf, sideOf, legBounds, splitAtFix, type FormatSettings, type CutFeature, type SensorEntry } from "@debrief/kernel";
-import type { DebriefFeatureCollection, TmaRequest } from "@debrief/schemas";
+import type { DebriefFeatureCollection, SetSelectionMessage, TmaRequest } from "@debrief/schemas";
 
 type PlotFeature = DebriefFeatureCollection["features"][number];
 type Track = Extract<PlotFeature, { properties: { kind: "track" } }>;
@@ -100,6 +100,22 @@ export function pickOf(index: OutlineIndex, key: string): OutlinePick | undefine
 /** The features a selection of rows selects on the map: a cut itself; a leg or a fix, its solution. */
 export function featureIdsOfPicks(picks: readonly OutlinePick[]): string[] {
   return [...new Set(picks.map((p) => (p.kind === "leg" || p.kind === "fix" ? p.solution : p.id)))];
+}
+
+/**
+ * What the map is told of the rows chosen, so it drags what was chosen (CAP-21): nothing unless
+ * they are all one TMA solution's. Its own row, or several of its legs, stand for the whole
+ * solution; one leg, for that leg; positions of one leg, for the leg they are in.
+ */
+export function mapRowOf(index: OutlineIndex, picks: readonly OutlinePick[]): Pick<SetSelectionMessage, "outline_row" | "leg"> {
+  const ids = featureIdsOfPicks(picks);
+  const solution = ids.length === 1 ? index.solutions.get(ids[0]) : undefined;
+  if (!solution) return {};
+  if (picks.some((p) => p.kind === "feature")) return { outline_row: "solution" };
+  const legs = new Set(picks.map((p) => (p.kind === "leg" ? p.leg : p.kind === "fix" ? legOfFix(solution, p.index) : 0)));
+  const [leg] = legs;
+  if (picks.every((p) => p.kind === "fix")) return legs.size === 1 ? { outline_row: "position", leg } : {};
+  return legs.size === 1 ? { outline_row: "leg", leg } : { outline_row: "solution" };
 }
 
 /** The rows that show a selection of features made elsewhere (the map, Bearings): each feature's own row. */

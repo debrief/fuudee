@@ -2008,6 +2008,7 @@ function handle(message: WebviewMessage): void {
     restyle();
     editor.setSelection([...selection]);
     trackEditor.setSelection([...selection]);
+    trackEditor.followOutline(message.outline_row ?? undefined, message.leg ?? undefined);
   } else if (message.kind === "set_time") {
     showTime(message.time);
   } else if (message.kind === "set_viewport") {

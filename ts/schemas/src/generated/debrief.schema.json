@@ -6614,6 +6614,16 @@
       "title": "OpenRevisionReply",
       "type": "object"
     },
+    "OutlineRowEnum": {
+      "description": "Which of its rows in the Outline a TMA solution selected alone was chosen by (set_selection).",
+      "enum": [
+        "solution",
+        "leg",
+        "position"
+      ],
+      "title": "OutlineRowEnum",
+      "type": "string"
+    },
     "ParameterDeclaration": {
       "additionalProperties": false,
       "description": "",
@@ -9783,11 +9793,29 @@
     },
     "SetSelectionMessage": {
       "additionalProperties": false,
-      "description": "Host to map: the selection changed elsewhere (selection).",
+      "description": "Host to map: the selection changed elsewhere (selection); chosen in the Outline and one TMA solution's, the row chosen and its leg, so the map drags what was chosen (CAP-21).",
       "properties": {
         "kind": {
           "const": "set_selection",
           "type": "string"
+        },
+        "leg": {
+          "description": "Which leg of the solution selected was chosen, or holds the position chosen, from 1.",
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "outline_row": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OutlineRowEnum"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "selection": {
           "$ref": "#/$defs/Selection"

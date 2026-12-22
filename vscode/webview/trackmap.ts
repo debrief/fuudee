@@ -49,7 +49,8 @@
  * - A TMA solution (CAP-21; product owner, 24 Oct 2026) is a DR track like any other,
  *   dragged the same way; split into legs, the control offers This leg too: the leg clicked
  *   on the map, else the leg current time is in, dragged on its own, the other legs staying
- *   where they are (product owner, 25 Oct 2026; the joins solved again when saved). While one is
+ *   where they are (product owner, 25 Oct 2026; the joins solved again when saved). A leg chosen
+ *   in the Outline is the one dragged; the solution chosen there, all of it. While one is
  *   dragged the map says where it is now to the bearing view (tma_preview), which works its
  *   residuals out again as it moves; and that the drag ended, or was put back.
  * - Nothing here changes current time, the window or the selection. If the
@@ -57,7 +58,7 @@
  */
 import { keptLegs, legIndices, legNear, DEFAULT_SETTINGS, formatTime, densify, reckoningOf, type LonLat, type Reckoning } from "@debrief/kernel";
 import L from "leaflet";
-import type { DebriefFeatureCollection, WebviewMessage } from "@debrief/schemas";
+import type { DebriefFeatureCollection, SetSelectionMessage, WebviewMessage } from "@debrief/schemas";
 import {
   changesNothing,
   defaultPivotIndex,
@@ -148,7 +149,7 @@ export class TrackEditor {
   private selection: string[] = [];
   private selected?: Selected;
   private extent: Extent = "whole";
-  /** With This leg: the leg the analyst picked by clicking it on the map; otherwise the one current time is in. */
+  /** With This leg: the leg the analyst picked by clicking it on the map or choosing it in the Outline; otherwise the one current time is in. */
   private pickedLeg?: number;
   /** What dragging an end of the period does. */
   private mode: EndMode = "shear";
@@ -235,7 +236,7 @@ export class TrackEditor {
         };
         const whole = button("whole", "Whole track", "Move, rotate, shear or stretch every fix of the track");
         const inWindow = button("window", "Time window", "Change only the fixes in the time window; the track jumps where they meet the rest");
-        const leg = button("leg", "This leg", "A TMA solution split into legs: change only one leg, the one you click on the map (at first the one current time is in); the other legs stay where they are, the joins either side solved again");
+        const leg = button("leg", "This leg", "A TMA solution split into legs: change only one leg, the one you click on the map or choose in the Outline (at first the one current time is in); the other legs stay where they are, the joins either side solved again");
         // What dragging an end of the period does: shear (most used with TMA legs) or stretch.
         const ends = L.DomUtil.create("div", "track-ends", box);
         ends.setAttribute("role", "group");
@@ -270,6 +271,20 @@ export class TrackEditor {
     if (this.drag || this.nudge || this.run.saving) return;
     if (extent !== this.extent) this.pickedLeg = undefined;
     this.extent = extent;
+    this.render(true);
+  }
+
+  /**
+   * A TMA solution's row chosen in the Outline: a leg, and that leg alone is dragged; the solution,
+   * and all of it is. A position leaves what changes as it is, but This leg is then the leg it is in.
+   */
+  followOutline(row: SetSelectionMessage["outline_row"], leg: number | undefined): void {
+    if (!row || !this.selected?.tma?.legStarts.length || this.drag || this.nudge || this.run.saving) return;
+    if (row === "leg") this.extent = "leg";
+    else if (this.extent !== "leg") return;
+    else if (row === "solution") this.extent = "whole";
+    this.pickedLeg = this.extent === "leg" ? leg : undefined;
+    this.chosenPivot = undefined;
     this.render(true);
   }
 
@@ -355,6 +370,7 @@ export class TrackEditor {
       part: indices.length < s.times.length,
       pivot: fixed ? s.positions[index!] : (this.chosenPivot ?? s.positions[index!]),
       ...(inWindow && !leg && { period: time.range }),
+      ...(leg && { leg: true }),
       ...(leg && indices.length < s.times.length && { period: { start: s.fixTimes[indices[0]], end: s.fixTimes[indices[indices.length - 1]] } }),
       fixTimes: s.fixTimes,
       jump: s.jump,

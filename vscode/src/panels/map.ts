@@ -11,7 +11,7 @@ import { receiveMap } from "../../webview/dispatch.js";
 import { WebviewHost } from "./webviewhost.js";
 import { startup } from "../startup.js";
 import { displayed, hiddenIds } from "../hidden.js";
-import type { ContextTracksEnum, ImageRequest, LineStringGeometry, MessageKind, MessageOf, RenderedImage, RevisionShown, TimelineEntry, TmaRequest, ToteView } from "@debrief/schemas";
+import type { ContextTracksEnum, ImageRequest, LineStringGeometry, MessageKind, MessageOf, RenderedImage, RevisionShown, SetSelectionMessage, TimelineEntry, TmaRequest, ToteView } from "@debrief/schemas";
 import { NarrativeOnMap, narrativeOnMapOf, timelineEntries } from "../timeline.js";
 import { toteOf } from "../../webview/totelogic.js";
 
@@ -68,6 +68,15 @@ export class MapPanel {
       // The narrative box, island state too: turned off or on in the Timeline.
       this.showNarrative();
     });
+  }
+
+  /** The Outline's row the map was last told of, for tests and agents. */
+  outlineRow?: Pick<SetSelectionMessage, "outline_row" | "leg">;
+
+  /** Rows chosen in the Outline: the map drags what was chosen of a TMA solution, the leg or all of it (CAP-21). */
+  followOutline(row: Pick<SetSelectionMessage, "outline_row" | "leg">): void {
+    this.outlineRow = row;
+    if (row.outline_row) this.post({ kind: "set_selection", selection: this.selectionMessage(this.session.selection), ...row });
   }
 
   private selectionMessage(ids: string[]) {

@@ -37,6 +37,12 @@ enums:
       annotation: {description: "A time-only annotation: a note or a period of interest."}
       fix_comment: {description: "A comment on one of a track's fixes."}
       coverage: {description: "A period a track has data for, from one source: the plot itself or the catalogue item supplying it (CAP-05, CAP-08)."}
+  OutlineRowEnum:
+    description: Which of its rows in the Outline a TMA solution selected alone was chosen by (set_selection).
+    permissible_values:
+      solution: {description: "The solution's own row: the map drags all of it."}
+      leg: {description: "One of its legs: the map drags that leg alone."}
+      position: {description: "One of its positions: with This leg chosen on the map, the leg dragged is the one it is in."}
   WebviewMessageKindEnum:
     description: >-
       Every webview message's kind. Each has one class below, which says what
@@ -171,6 +177,11 @@ slots:
     range: integer
     minimum_value: 0
   selection: {range: Selection, inlined: true}
+  outline_row: {range: OutlineRowEnum}
+  leg:
+    description: Which leg of the solution selected was chosen, or holds the position chosen, from 1.
+    range: integer
+    minimum_value: 1
   viewport: {range: Viewport, inlined: true}
   time: {range: TimeState, inlined: true}
   saved_window:
@@ -408,8 +419,8 @@ classes:
 
   SetSelectionMessage:
     is_a: WebviewMessageBase
-    description: "Host to map: the selection changed elsewhere (selection)."
-    slots: [selection]
+    description: "Host to map: the selection changed elsewhere (selection); chosen in the Outline and one TMA solution's, the row chosen and its leg, so the map drags what was chosen (CAP-21)."
+    slots: [selection, outline_row, leg]
     slot_usage:
       kind: {equals_string: set_selection}
       selection: {required: true}
