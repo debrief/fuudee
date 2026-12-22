@@ -23,7 +23,7 @@
     
     
       
-        <title>A tidier Debrief in VS Code: the plot on the left, the analysis on the right - Debrief v4</title>
+        <title>A tidier Debrief in VS Code, laid out for legacy Debrief users - Debrief v4</title>
       
     
     
@@ -67,7 +67,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="pr-preview-banner" style="background:#fff4ce;color:#3b2f00;border-bottom:1px solid #e0c060;padding:6px 16px;font:14px/1.4 system-ui,sans-serif;text-align:center">Preview of <a style="color:inherit;text-decoration:underline" href="https://github.com/debrief/fuudee/pull/168">pull request #168</a>: VS Code: use both side bars, with the Timeline beside Bearings below the map. Built from 4a4d303 on 2026-12-22 11:42 UTC. <a style="color:inherit;text-decoration:underline" href="https://debrief.github.io/fuudee/pr-preview/">All previews</a></div>
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"><div class="pr-preview-banner" style="background:#fff4ce;color:#3b2f00;border-bottom:1px solid #e0c060;padding:6px 16px;font:14px/1.4 system-ui,sans-serif;text-align:center">Preview of <a style="color:inherit;text-decoration:underline" href="https://github.com/debrief/fuudee/pull/168">pull request #168</a>: VS Code: lay out the side bars for legacy Debrief users, with Catalogues in the Explorer. Built from 2bb6012 on 2026-12-22 14:12 UTC. <a style="color:inherit;text-decoration:underline" href="https://debrief.github.io/fuudee/pr-preview/">All previews</a></div>
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -76,7 +76,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#a-tidier-debrief-in-vs-code-the-plot-on-the-left-the-analysis-on-the-right" class="md-skip">
+        <a href="#a-tidier-debrief-in-vs-code-laid-out-for-legacy-debrief-users" class="md-skip">
           Skip to content
         </a>
       
@@ -110,7 +110,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              A tidier Debrief in VS Code: the plot on the left, the analysis on the right
+              A tidier Debrief in VS Code, laid out for legacy Debrief users
             
           </span>
         </div>
@@ -1782,21 +1782,23 @@
   
 
 
-<h1 id="a-tidier-debrief-in-vs-code-the-plot-on-the-left-the-analysis-on-the-right">A tidier Debrief in VS Code: the plot on the left, the analysis on the right<a class="headerlink" href="#a-tidier-debrief-in-vs-code-the-plot-on-the-left-the-analysis-on-the-right" title="Permanent link">&para;</a></h1>
-<p>Debrief's views in VS Code used to share one side bar, eight of them stacked, so the Outline of the open plot showed only a few tracks at a time. They now have a side bar each side of the map, and the panel below it.</p>
+<h1 id="a-tidier-debrief-in-vs-code-laid-out-for-legacy-debrief-users">A tidier Debrief in VS Code, laid out for legacy Debrief users<a class="headerlink" href="#a-tidier-debrief-in-vs-code-laid-out-for-legacy-debrief-users" title="Permanent link">&para;</a></h1>
+<p>Debrief's views in VS Code used to share one side bar, eight of them stacked, so the Outline of the open plot showed only a few tracks at a time. They are now arranged round the map, in an order that people coming from legacy Debrief will recognise.</p>
 <!-- more -->
 
 <p><em>The examples use the sample exercise; nothing here is from a real exercise.</em></p>
-<p><img alt="Debrief in VS Code with serial 1 of the sample exercise open: on the left the Outline lists all ten tracks, the annotations and the supporting files, with Catalogues below and History and Coverage folded; the map is in the middle; on the right are the time controller, the Tote comparing BLUE ONE and RED ONE, and the Tools for the two selected tracks" src="../../../../images/phase-4/layout-both-side-bars.png" /></p>
+<p><img alt="Debrief in VS Code with serial 1 of the sample exercise open: on the left the time controller, the Outline listing all ten tracks, and the Tools for the two selected tracks; the map in the middle; on the right the Tote comparing BLUE ONE and RED ONE, then Coverage and History" src="../../../../images/phase-4/layout-both-side-bars.png" /></p>
 <p>Before, the same plot looked like this:</p>
 <p><img alt="The layout before: Time, Tote, Catalogues, Coverage, Outline, Timeline and Tools stacked in the left side bar, the Outline showing three of the ten tracks and the Tools out of sight below" src="../../../../images/phase-4/layout-before.png" /></p>
 <h2 id="what-goes-where">What goes where<a class="headerlink" href="#what-goes-where" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Left: what there is.</strong> The Outline of the open plot, with most of the height, then Catalogues. History and Coverage are folded at the foot.</li>
-<li><strong>Right: what you do with it.</strong> The time controller, the Tote and the Tools stay in sight together, so you can select two tracks, read the range between them and run a tool without scrolling.</li>
+<li><strong>Left: most of your work.</strong> Time, then the Outline, then the Tools.</li>
+<li><strong>Right: what you look at beside it.</strong> The Tote, Coverage and History.</li>
 <li><strong>Below the map: what needs width.</strong> The Timeline and Bearings are tabs of the panel. The map's title bar has a button for each.</li>
+<li><strong>In the Explorer: Catalogues.</strong> They sit with your other files, where you import plot files. VS Code starts the section folded, at the foot of the Explorer; open it once and it stays open.</li>
 </ul>
-<p><img alt="Bearings opened below the map from its button on the map's title bar, showing the 132 cuts of BLUE ONE's towed array over time, with the Outline, Time, Tote and Tools still in sight" src="../../../../images/phase-4/layout-bearings-panel.png" /></p>
+<p><img alt="The Explorer with the workspace's files above and Catalogues below, listing the sample exercise's four serials, serial 1 open on the map" src="../../../../images/phase-4/layout-explorer-catalogues.png" /></p>
+<p>Open a plot from Catalogues and Debrief's own side bar comes forward. With a plot already open the Explorer stays, so you can go from one to the next; press the Debrief icon to go back.</p>
 <h2 id="make-it-yours">Make it yours<a class="headerlink" href="#make-it-yours" title="Permanent link">&para;</a></h2>
 <p>The right side bar opens by itself with the first plot you open in a workspace. Close it (<code>Ctrl+Alt+B</code>, or <code>Cmd+Option+B</code> on macOS) and it stays closed. On a laptop that is worth knowing: with both side bars open on a screen 1366 pixels wide, the map has about 710 of them.</p>
 <p>As with any VS Code view, drag one by its heading to put it somewhere else. If you had already moved Debrief's views, VS Code keeps them where you put them; <strong>View: Reset View Locations</strong> gives you the new layout.</p>

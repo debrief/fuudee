@@ -1,7 +1,7 @@
 {
  "number": "168",
- "title": "VS Code: use both side bars, with the Timeline beside Bearings below the map",
+ "title": "VS Code: lay out the side bars for legacy Debrief users, with Catalogues in the Explorer",
  "url": "https://github.com/debrief/fuudee/pull/168",
- "sha": "4a4d303",
- "built": "2026-12-22 11:42 UTC"
+ "sha": "2bb6012",
+ "built": "2026-12-22 14:12 UTC"
 }
