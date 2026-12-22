@@ -8,7 +8,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { ACTIONS, contribution, entryOf, holds, matches, placementWhen, rowActions, rowMenu, titleMenu, whenClause } from "../../webview/panels/actions.js";
+import { ACTIONS, contribution, editorMenu, entryOf, holds, matches, placementWhen, rowActions, rowMenu, titleMenu, whenClause } from "../../webview/panels/actions.js";
 import { withContribution } from "../../scripts/menutext.mjs";
 import { toteMenu } from "../../webview/totelogic.js";
 import { undoRedo } from "../../src/views/historyrows.js";
@@ -105,6 +105,15 @@ describe("the action catalogue", () => {
       ["debrief.importSensor", "3_import"],
     ]);
     expect(bar.find((e) => e.id === "debrief.toggleNorthArrow")?.checked).toBe(true);
+  });
+
+  it("leaves the Timeline's and Bearings' buttons on the map's title bar to VS Code (docs/panel-parity-srd.md §5)", () => {
+    const map = editorMenu({ "debrief.plotOpen": true, activeWebviewPanelId: "debrief.map" }).map((e) => e.id);
+    expect(map).toContain("debrief.exportImage");
+    for (const id of ["debrief.showTimeline", "debrief.showBearings"]) {
+      expect(map).not.toContain(id);
+      expect(contribution().menus["editor/title"].map((e) => e.command)).toContain(id);
+    }
   });
 });
 
