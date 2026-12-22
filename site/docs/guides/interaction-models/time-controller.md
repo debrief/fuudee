@@ -15,7 +15,7 @@ How an analyst sets the plot's time window and current time, plays through them,
 
 ## Model
 
-1. **One controller, every host.** VS Code shows it as the **Time** view at the top of the Debrief sidebar, above the catalogues, outline, tools and history. The playground shows the same component in its **Time** panel. The map only draws: it has no control of its own.
+1. **One controller, every host.** VS Code shows it as the **Time** view at the top of the right side bar, above the Tote and the tools. That side bar opens by itself with the first plot opened in a workspace; after that it stays as the analyst leaves it. The playground shows the same component in its **Time** panel. The map only draws: it has no control of its own.
 
     It is laid out as **big time and scrubber** (product owner, 28 Oct 2026, superseding the compact layout of 12 Oct, whose window slider sat on top and whose current time was small text in a corner). From the top:
 

@@ -34,6 +34,9 @@ export function smoke(): void {
       const opened = await openSerial1({ fresh: false });
       const names = opened.plot.features.flatMap((f) => (f.properties.kind === "plot" || f.properties.kind === "narrative" ? [] : [(f.properties as { name?: string }).name]));
       assert.ok(names.includes("BLUE ONE") && names.includes("RED ONE"));
+      // The right side bar was closed above: the first plot opened in a workspace shows it (Time, Tote and Tools).
+      await waitFor("the time controller in the right side bar", () => api.timeControllerShowing() || undefined);
+      await waitFor("the Tote in the right side bar", () => api.toteShowing() || undefined);
       await sleep(1500); // let the map settle before the picture
       await screenshot("01-sample-serial-open");
     });

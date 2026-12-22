@@ -63,7 +63,9 @@ export function registerBearings(host: Host, tma: TmaHost): void {
   registerCommands(host, BEARINGS_COMMANDS, {
     // Bearings, showing a sensor's cuts or a solution; with focus (a walkthrough's step, an agent),
     // something chosen there once: a cut, a period and its first guess, or the largest residual.
-    show: (target?: string | Target, focus?: TmaFocus) => tma.show(tma.idOf(target), focus),
+    // Only with a row named: VS Code's menus pass a second argument of their own (from the map's
+    // heading, which editor group it is), which is no focus.
+    show: (target?: string | Target, focus?: TmaFocus) => tma.show(tma.idOf(target), typeof target === "string" ? focus : undefined),
     // Bearings popped out into a window of its own, for a second monitor, as legacy's Stacked Dots
     // could be; brought back to the panel; its window brought to the front.
     popOut: () => tma.popOut(),

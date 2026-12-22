@@ -34,7 +34,7 @@ Taken by the product owner in requirements development, 7 to 15 Dec 2026, and lo
 | 8 | Filters | What items hold today, plus tags and favourites |
 | 9 | Hosts | VS Code, playground and web demo, one shared component |
 | 10 | Form of the UI design | An interactive mock-up at two pane widths |
-| 11 | VS Code's layout | A Focus button maximises the pane and hides the Side Bar and Panel; no setting is changed and the Activity Bar stays |
+| 11 | VS Code's layout | A Focus button maximises the pane and hides the side bars and Panel; no setting is changed and the Activity Bar stays |
 | 12 | Opening by itself | Yes: as Debrief's home page when a workspace with catalogues starts with no plot open; a setting turns it off |
 
 Data-file schema compatibility is not a constraint on this work: Debrief is not yet in production (product owner, 15 Dec 2026).
@@ -54,7 +54,7 @@ Data-file schema compatibility is not a constraint on this work: Debrief is not 
 - **BRW-34** The browser shall also open from the Catalogues view's title bar (**Browse plots**), the Command Palette (**Debrief: Browse plots**), and a catalogue's menu (**Browse this catalogue**, filtered to it).
 - **BRW-35** There shall be one browser tab. Asking for it again shall bring it forward with its filters kept.
 - **BRW-36** Opening a plot from the browser shall open it in a plot editor beside the browser, which stays open and marks the plot open.
-- **BRW-37** In VS Code, a **Focus** button shall maximise the browser's editor group and hide the Side Bar and Panel; pressing it again shall restore them. It shall change no VS Code setting, and the Activity Bar stays.
+- **BRW-37** In VS Code, a **Focus** button shall maximise the browser's editor group and hide the side bars and Panel; pressing it again shall restore them. It shall change no VS Code setting, and the Activity Bar stays.
 - **BRW-38** A composite run started while Focus has hidden the Panel shall bring the Panel back, so its result can be seen.
 - **BRW-39** The browser shall refresh when a catalogue it shows changes (an import, a save, a plot file added), keeping filters and selection.
 

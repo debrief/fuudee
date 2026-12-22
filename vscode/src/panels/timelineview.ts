@@ -1,5 +1,5 @@
 /**
- * The Timeline, a view in the Debrief sidebar (CAP-05, CAP-19, CAP-20): narrative
+ * The Timeline, a view in the panel below the map (CAP-05, CAP-19, CAP-20): narrative
  * entries, time-only annotations and fix comments in one list on one Zulu time axis.
  * A webview, the same component as the playground's Timeline panel
  * (webview/timelinecontrol.ts), replacing the native tree it was: a native tree cannot

@@ -85,7 +85,7 @@ jobs:
         include:
           - vscode: "1.141.0"
             checks: true
-          - vscode: "1.95.0"
+          - vscode: "1.106.0"
             checks: false
     steps:
       - uses: actions/checkout@v4
@@ -278,7 +278,7 @@ jobs:
         working-directory: vscode
         run: |
           results=()
-          for version in 1.141.0 1.95.0; do results+=("../parity/parity-vscode-$version/vscode.json"); done
+          for version in 1.141.0 1.106.0; do results+=("../parity/parity-vscode-$version/vscode.json"); done
           # The playground's, from whichever part played the parity check.
           playground=$(ls ../parity/parity-playground-*/playground.json 2>/dev/null | head -n 1 || true)
           playground=${playground:-../parity/parity-playground-N/playground.json}

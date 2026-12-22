@@ -10,7 +10,7 @@ import { debrief, feature, island, openSerial1, sample, screenshot, sleep, waitF
 type Window = { start: string; end: string };
 
 export function time(): void {
-  // --- The time controller (CAP-28): a view at the top of the Debrief sidebar --------
+  // --- The time controller (CAP-28): a view at the top of the right side bar --------
   feature("time", () => {
     let api: DebriefApi;
     let period: Window;
@@ -23,7 +23,7 @@ export function time(): void {
     });
 
     test("keeps the time window in the plot's view, never a step in its history", async () => {
-      await waitFor("the time controller in the sidebar", () => api.timeControllerShowing() || undefined);
+      await waitFor("the time controller in the right side bar", () => api.timeControllerShowing() || undefined);
       // The time window is view state: saved in the plot file (its island), never a step in its history.
       const narrow = { start: "2023-06-15T09:00:00.000Z", end: "2023-06-15T10:00:00.000Z" };
       const checks = api.viewChecks();
