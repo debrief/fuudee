@@ -30,7 +30,7 @@ from debrief_kernel.units import Quantity as UnitQuantity
 from debrief_schemas import models
 from debrief_schemas.documents import DocumentValidationError, load_view
 from debrief_stac import frequencies
-from debrief_tools.methods import Params, Refusal, Refused, shaped
+from debrief_tools.methods import Params, Refusal, Refused, passed_on, shaped
 
 QUANTITY = {
     "type": "object",
@@ -134,6 +134,14 @@ def _not_blank(value: str) -> str:
     return value
 
 
+class Plots(Params):
+    store: Annotated[StrictStr | None, Refusal("store must be a store's id")] = None
+    text: Annotated[StrictStr | None, Refusal("text must be text")] = None
+    limit: Annotated[StrictInt, Field(ge=1), Refusal("limit must be a whole number, 1 or more")] = (
+        100
+    )
+
+
 class CreateCatalogue(Params):
     location: Annotated[StrictStr, Refusal("create_catalogue needs a location and a title")]
     title: Annotated[
@@ -185,7 +193,7 @@ class GatherRuns(Params):
     track_names: Annotated[list[StrictStr], Refusal("track_names must be a list of track names")]
     parameters: Annotated[ParameterValues, Refusal("parameters must be a list of values")] = []
     runs: Annotated[
-        list[Annotated[dict[str, Any], shaped(models.CrossPlotRun)]],
+        list[Annotated[dict[str, Any], passed_on("A plot's run, as run_on_plot answered it.")]],
         Field(min_length=1),
         Refusal("gather_runs needs runs, one for each plot of the set"),
     ]
@@ -197,7 +205,7 @@ class SaveResult(Params):
     title: Annotated[StrictStr | None, Refusal("title must be text")] = None
     result: Annotated[
         dict[str, Any],
-        shaped(models.CrossPlotResult),
+        passed_on("The result, as gather_runs answered it."),
         Refusal("save_result needs the result, as gather_runs gave it"),
     ]
     allow_newer_schema: StrictBool = False

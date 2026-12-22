@@ -1547,10 +1547,13 @@ class TimeRange(ConfiguredBaseModel):
                        'BrowserPlot',
                        'BrowserPeriod',
                        'TimelineEntry',
+                       'PlotListed',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
     end: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
                        'TrackSupply',
                        'CoverageReport',
@@ -1559,10 +1562,13 @@ class TimeRange(ConfiguredBaseModel):
                        'BrowserPlot',
                        'BrowserPeriod',
                        'TimelineEntry',
+                       'PlotListed',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
 
     @field_validator('start')
     def pattern_start(cls, v):
@@ -1633,6 +1639,8 @@ class ParameterValue(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     value: Union[Angle, AngularRate, Duration, Length, Speed, bool, float, str] = Field(default=..., json_schema_extra = { "linkml_meta": {'any_of': [{'range': 'float'},
                     {'range': 'string'},
@@ -1771,6 +1779,8 @@ class ProvRecord(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -1905,6 +1915,8 @@ class ToolRef(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     version: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ToolRef', 'InnerSchemaRef', 'ToolDeclaration']} })
 
@@ -1967,6 +1979,8 @@ class AgentRef(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     model: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['AgentRef']} })
 
@@ -2067,10 +2081,12 @@ class ItemRef(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     revision: str = Field(default=..., description="""The item's revision when it was read: the content hash of its plot (its whole-plot details included), so any recorded change to the item, of data or details, is a new revision.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
                        'TrackSupply',
                        'ItemRevision',
@@ -2149,6 +2165,8 @@ class TrackFeature(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -2230,6 +2248,8 @@ class TrackProperties(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     platform_class: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties']} })
     times: list[str] = Field(default=..., description="""One per position, non-decreasing.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties',
@@ -2239,7 +2259,9 @@ class TrackProperties(ConfiguredBaseModel):
     speeds: Optional[SpeedSeries] = Field(default=None, description="""Speed over ground at each position.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties', 'TmaSolutionRow', 'TmaOwnship']} })
     courses: Optional[AngleSeries] = Field(default=None, description="""Course over ground at each position, true north, clockwise.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties', 'TmaSolutionRow', 'TmaOwnship']} })
     depths: Optional[LengthSeries] = Field(default=None, description="""Depth below the sea surface at each position, positive down. Absent where depth is not known.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties']} })
-    style: Optional[TrackStyle] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties', 'AnnotationProperties']} })
+    style: Optional[TrackStyle] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties',
+                       'AnnotationProperties',
+                       'AnnotationDescribed']} })
     fix_marks: Optional[list[FixMark]] = Field(default=None, description="""Fixes with a colour, a label or a comment of their own, or always showing their time label or symbol, in time order, each found by its time (CAP-01, EXT-14). Most fixes have none, so only marked fixes are listed. Content: each change is a recorded, undoable step (SUB-22).""", json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties']} })
     plotting_mode: Optional[PlottingModeEnum] = Field(default=None, description="""How the track is plotted: over the ground (otg, as logged; also when left out) or by dead reckoning (dr), chosen as it was imported and changed as a recorded, undoable step (CAP-01, SUB-22). The geometry is always the positions as plotted, so other GeoJSON tools draw what Debrief draws.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties', 'TrackEdit']} })
     logged_positions: Optional[LineStringGeometry] = Field(default=None, description="""A track plotted by dead reckoning: its positions as logged, over the ground, one per fix, so plotting it over the ground again puts them back. Left out for a legacy plot's DR leg, which saved only the positions it worked out.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties']} })
@@ -2265,7 +2287,9 @@ class TrackProperties(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetHiddenParams',
                        'SensorCutRow',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed']} })
     supplies: Optional[list[TrackSupply]] = Field(default=None, description="""Which catalogue item supplies each period of the track (CAP-09): where two items have data for the platform over the same period, the analyst chooses which supplies it, and the track is stitched from the chosen periods. In time order, not overlapping, each from its first fix to its last. Left out, the plot itself supplies the whole track, as imported. Content: each change is a recorded, undoable step (SUB-22), naming the items and periods.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties']} })
     platform_links: Optional[list[SourceTrackRef]] = Field(default=None, description="""Tracks in other catalogue items the analyst confirmed, or linked by hand, as this track's platform (CAP-09; decision, product owner, 16 Oct 2026). Tracks whose names match this one's, ignoring case and spaces, are proposed until confirmed or refused. Each change is a recorded, undoable step.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties']} })
     platform_unlinks: Optional[list[SourceTrackRef]] = Field(default=None, description="""Tracks in other catalogue items whose names match this one's but which the analyst said are another platform: no longer proposed.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties']} })
@@ -2410,6 +2434,8 @@ class TmaRequest(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     colour: Optional[str] = Field(default=None, description="""The solution track's colour, lower-case hex RGB; left out, Debrief's TMA colour.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TmaRequest',
                        'TrackStyle',
@@ -2427,6 +2453,7 @@ class TmaRequest(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetColourParams',
                        'SensorRow',
+                       'TrackDescribed',
                        'FixMarkChanges']} })
     range: Optional[Length] = Field(default=None, description="""First guess by form: how far along the first cut's bearing, from where it was taken, the solution starts.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TmaRequest',
                        'SensorCutProperties',
@@ -2551,6 +2578,8 @@ class SourceTrackRef(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
 
 
@@ -2630,10 +2659,12 @@ class TrackSupply(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     revision: Optional[str] = Field(default=None, description="""The item's revision when the period was taken from it; left out where the plot supplies it itself.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
                        'TrackSupply',
                        'ItemRevision',
@@ -2658,10 +2689,13 @@ class TrackSupply(ConfiguredBaseModel):
                        'BrowserPlot',
                        'BrowserPeriod',
                        'TimelineEntry',
+                       'PlotListed',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
     end: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
                        'TrackSupply',
                        'CoverageReport',
@@ -2670,10 +2704,13 @@ class TrackSupply(ConfiguredBaseModel):
                        'BrowserPlot',
                        'BrowserPeriod',
                        'TimelineEntry',
+                       'PlotListed',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
 
     @field_validator('revision')
     def pattern_revision(cls, v):
@@ -2737,6 +2774,7 @@ class TrackStyle(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetColourParams',
                        'SensorRow',
+                       'TrackDescribed',
                        'FixMarkChanges']} })
     legacy_symbology: Optional[str] = Field(default=None, description="""The REP symbology code the colour came from, such as \"@C\", kept for export.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TrackStyle', 'SensorProperties']} })
 
@@ -2799,6 +2837,7 @@ class FixMark(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetColourParams',
                        'SensorRow',
+                       'TrackDescribed',
                        'FixMarkChanges']} })
     label: Optional[str] = Field(default=None, description="""Text drawn on the map beside the fix.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FixMark',
                        'SensorCutProperties',
@@ -2937,6 +2976,8 @@ class AnnotationFeature(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -2985,7 +3026,9 @@ class AnnotationProperties(ConfiguredBaseModel):
                        'WebviewMessageBase',
                        'ListedStep',
                        'HostRequest']} })
-    style: AnnotationStyleEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties', 'AnnotationProperties']} })
+    style: AnnotationStyleEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties',
+                       'AnnotationProperties',
+                       'AnnotationDescribed']} })
     name: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ParameterValue',
                        'ToolRef',
                        'AgentRef',
@@ -3022,6 +3065,8 @@ class AnnotationProperties(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     text: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['AnnotationProperties',
                        'AnnotationSpec',
@@ -3030,8 +3075,10 @@ class AnnotationProperties(ConfiguredBaseModel):
                        'RunVariable',
                        'BrowserState',
                        'TimelineEntry',
+                       'PlotsParams',
                        'NarrativeParams',
-                       'NarrativeRow']} })
+                       'NarrativeRow',
+                       'AnnotationDescribed']} })
     time: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['FixMark',
                        'AnnotationProperties',
                        'AnnotationSpec',
@@ -3083,7 +3130,9 @@ class AnnotationProperties(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetHiddenParams',
                        'SensorCutRow',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed']} })
     provenance: Optional[list[ProvRecord]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties',
                        'AnnotationProperties',
                        'NarrativeProperties',
@@ -3127,6 +3176,7 @@ class AnnotationAppearance(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetColourParams',
                        'SensorRow',
+                       'TrackDescribed',
                        'FixMarkChanges']} })
     line_style: Optional[LineStyleEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['AnnotationAppearance']} })
     line_width: Optional[int] = Field(default=None, description="""Width of its line in screen pixels.""", ge=1, le=10, json_schema_extra = { "linkml_meta": {'domain_of': ['AnnotationAppearance']} })
@@ -3205,6 +3255,8 @@ class AnnotationSpec(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     text: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['AnnotationProperties',
                        'AnnotationSpec',
@@ -3213,8 +3265,10 @@ class AnnotationSpec(ConfiguredBaseModel):
                        'RunVariable',
                        'BrowserState',
                        'TimelineEntry',
+                       'PlotsParams',
                        'NarrativeParams',
-                       'NarrativeRow']} })
+                       'NarrativeRow',
+                       'AnnotationDescribed']} })
     positions: Optional[conlist(min_length=1, item_type=conlist(min_length=2, max_length=2, item_type=float))] = Field(default=None, description="""[longitude, latitude] pairs: the line's positions, or the area's corners (not closed); one, the centre or position, for a circle, ellipse, label or marker; none for a note.""", json_schema_extra = { "linkml_meta": {'array': {'dimensions': [{'minimum_cardinality': 1}, {'exact_cardinality': 2}],
                    'exact_number_dimensions': 2},
          'domain_of': ['AnnotationSpec']} })
@@ -3316,6 +3370,8 @@ class NarrativeFeature(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -3405,8 +3461,10 @@ class NarrativeProperties(ConfiguredBaseModel):
                        'RunVariable',
                        'BrowserState',
                        'TimelineEntry',
+                       'PlotsParams',
                        'NarrativeParams',
-                       'NarrativeRow']} })
+                       'NarrativeRow',
+                       'AnnotationDescribed']} })
     track_id: Optional[str] = Field(default=None, description="""The track the entry belongs to, where one is known: by default the track named as its source. A track since deleted leaves the link, which is then ignored.""", json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeProperties',
                        'NarrativeSpec',
                        'PreviewSource',
@@ -3482,8 +3540,10 @@ class NarrativeSpec(ConfiguredBaseModel):
                        'RunVariable',
                        'BrowserState',
                        'TimelineEntry',
+                       'PlotsParams',
                        'NarrativeParams',
-                       'NarrativeRow']} })
+                       'NarrativeRow',
+                       'AnnotationDescribed']} })
     track_id: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeProperties',
                        'NarrativeSpec',
                        'PreviewSource',
@@ -3550,6 +3610,8 @@ class SensorFeature(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -3631,6 +3693,8 @@ class SensorProperties(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     host_track_id: str = Field(default=..., description="""The track carrying the sensor (ownship): its cuts are drawn from that track's position at each cut's time (or its array's, astern). A track split: the cuts from the split on go with the second part, as a sensor of its own (a new id) where the sensor had cuts before it too; cuts between the parts' fixes keep the position they were drawn from. Tracks merged: sensors of one name are one again, the merged track's.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SensorProperties',
                        'SensorObservationsProperties',
@@ -3652,6 +3716,7 @@ class SensorProperties(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetColourParams',
                        'SensorRow',
+                       'TrackDescribed',
                        'FixMarkChanges']} })
     legacy_symbology: Optional[str] = Field(default=None, description="""The REP symbology code its colour came from, such as \"@A\", kept for export.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TrackStyle', 'SensorProperties']} })
     array_offset: Optional[Length] = Field(default=None, description="""How far astern of the ship the sensor is (a towed array), so its cuts are drawn, and port and starboard told, from the array's position, not the ship's (product owner, 24 Oct 2026). Left out, the sensor is at the ship. Set by the analyst as a recorded, undoable step, or read from a legacy plot (its Offset, astern).""", json_schema_extra = { "linkml_meta": {'domain_of': ['SensorProperties']} })
@@ -3666,7 +3731,9 @@ class SensorProperties(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetHiddenParams',
                        'SensorCutRow',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed']} })
     provenance: Optional[list[ProvRecord]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties',
                        'AnnotationProperties',
                        'NarrativeProperties',
@@ -3735,6 +3802,8 @@ class SensorCutFeature(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -3846,6 +3915,7 @@ class SensorCutProperties(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetColourParams',
                        'SensorRow',
+                       'TrackDescribed',
                        'FixMarkChanges']} })
     hidden: Optional[bool] = Field(default=None, description="""Not drawn on the map. Content, like hiding any feature (SUB-22).""", json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties',
                        'AnnotationProperties',
@@ -3857,7 +3927,9 @@ class SensorCutProperties(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetHiddenParams',
                        'SensorCutRow',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed']} })
 
     @field_validator('time')
     def pattern_time(cls, v):
@@ -3970,6 +4042,8 @@ class SensorObservationsFeature(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -4051,6 +4125,8 @@ class SensorObservationsProperties(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     sensor_name: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SensorObservationsProperties']} })
     host_track_id: str = Field(default=..., description="""The track carrying the sensor.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SensorProperties',
@@ -4078,7 +4154,9 @@ class SensorObservationsProperties(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetHiddenParams',
                        'SensorCutRow',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed']} })
     provenance: Optional[list[ProvRecord]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties',
                        'AnnotationProperties',
                        'NarrativeProperties',
@@ -4164,6 +4242,8 @@ class InnerSchemaRef(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     version: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ToolRef', 'InnerSchemaRef', 'ToolDeclaration']} })
 
@@ -4220,6 +4300,8 @@ class PayloadColumn(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     quantity_kind: Optional[QuantityKindEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['PayloadColumn',
                        'ParameterDeclaration',
@@ -4285,6 +4367,8 @@ class PlotFeature(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -4353,10 +4437,12 @@ class PlotProperties(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     description: Optional[str] = Field(default=None, description="""What the plot is for. Content.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotProperties',
                        'StacItemProperties',
                        'StacCatalog',
@@ -4530,6 +4616,8 @@ class NamedSet(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -4575,6 +4663,8 @@ class NamedSet(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     feature_ids: list[str] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['NamedSet', 'Selection']} })
 
@@ -4621,7 +4711,8 @@ class DebriefFeatureCollection(ConfiguredBaseModel):
     named_sets: Optional[list[NamedSet]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['DebriefFeatureCollection',
                        'ToolResult',
                        'HistoryStep',
-                       'Delta']} })
+                       'Delta',
+                       'DescribeReply']} })
     provenance: list[ProvRecord] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties',
                        'AnnotationProperties',
                        'NarrativeProperties',
@@ -4690,10 +4781,12 @@ class StacLink(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
 
 
 class StacAsset(ConfiguredBaseModel):
@@ -4740,10 +4833,12 @@ class StacAsset(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     roles: Optional[list[str]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['StacAsset']} })
     debrief_asset_kind: AssetKindEnum = Field(default=..., alias="debrief:asset_kind", json_schema_extra = { "linkml_meta": {'domain_of': ['StacAsset']} })
     debrief_content_hash: Optional[str] = Field(default=None, alias="debrief:content_hash", description="""Required for sources (SUB-11).""", json_schema_extra = { "linkml_meta": {'domain_of': ['StacAsset']} })
@@ -4792,10 +4887,12 @@ class StacItemProperties(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     description: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['PlotProperties',
                        'StacItemProperties',
                        'StacCatalog',
@@ -4975,6 +5072,8 @@ class RunVariable(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     number: Optional[float] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['RunVariable']} })
     text: Optional[str] = Field(default=None, description="""The value as text, 1 character or more, no spaces at either end.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnnotationProperties',
@@ -4984,8 +5083,10 @@ class RunVariable(ConfiguredBaseModel):
                        'RunVariable',
                        'BrowserState',
                        'TimelineEntry',
+                       'PlotsParams',
                        'NarrativeParams',
-                       'NarrativeRow']} })
+                       'NarrativeRow',
+                       'AnnotationDescribed']} })
 
     @field_validator('name')
     def pattern_name(cls, v):
@@ -5095,12 +5196,15 @@ class TrackCoverage(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     fixes: int = Field(default=..., ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['TrackCoverage',
                        'CoverageSource',
                        'ImportReply',
                        'NarrativePreview',
-                       'SensorPreview']} })
+                       'SensorPreview',
+                       'TrackDescribed']} })
     spans: list[TimeRange] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TrackCoverage', 'CoverageSource']} })
 
 
@@ -5153,6 +5257,8 @@ class StacItem(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -5237,6 +5343,8 @@ class StacCatalog(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -5269,10 +5377,12 @@ class StacCatalog(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     description: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlotProperties',
                        'StacItemProperties',
                        'StacCatalog',
@@ -5469,6 +5579,8 @@ class ToolDeclaration(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     version: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ToolRef', 'InnerSchemaRef', 'ToolDeclaration']} })
     title: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
@@ -5494,10 +5606,12 @@ class ToolDeclaration(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     explanation: str = Field(default=..., description="""Short user-facing explanation of what the tool does (CAP-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ToolDeclaration', 'ParameterDeclaration', 'MeasureDefinition']} })
     judgement: Optional[str] = Field(default=None, description="""Any judgement the tool involves, shown on its form (CAP-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ToolDeclaration']} })
     applies_to: list[str] = Field(default=..., description="""Feature kinds from the taxonomy, or \"*\" for any (TL-06). Debrief offers a tool only if every selected item matches (TL-08).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ToolDeclaration']} })
@@ -5578,6 +5692,8 @@ class ParameterDeclaration(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     title: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
                        'TrackSupply',
@@ -5602,10 +5718,12 @@ class ParameterDeclaration(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     explanation: Optional[str] = Field(default=None, description="""Shown beside the field on the form (CAP-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ToolDeclaration', 'ParameterDeclaration', 'MeasureDefinition']} })
     kind: ParameterKindEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'AgentRef',
@@ -5679,7 +5797,8 @@ class ToolResult(ConfiguredBaseModel):
     named_sets: Optional[list[NamedSet]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['DebriefFeatureCollection',
                        'ToolResult',
                        'HistoryStep',
-                       'Delta']} })
+                       'Delta',
+                       'DescribeReply']} })
     state_change: Optional[SharedStateChange] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ToolResult']} })
 
 
@@ -5712,10 +5831,12 @@ class NonSpatialResult(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     presentation: ResultPresentationEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['NonSpatialResult']} })
     columns: list[ResultColumn] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PayloadRef', 'NonSpatialResult']} })
 
@@ -5762,6 +5883,8 @@ class ResultColumn(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     quantity_kind: Optional[QuantityKindEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['PayloadColumn',
                        'ParameterDeclaration',
@@ -5844,6 +5967,8 @@ class MeasureDefinition(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -5876,10 +6001,12 @@ class MeasureDefinition(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     label: str = Field(default=..., description="""Its row heading in the Tote, before the unit, short enough for a narrow view.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FixMark',
                        'SensorCutProperties',
                        'MeasureDefinition',
@@ -5940,6 +6067,8 @@ class MeasureGroup(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -5972,10 +6101,12 @@ class MeasureGroup(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     description: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['PlotProperties',
                        'StacItemProperties',
                        'StacCatalog',
@@ -6087,6 +6218,8 @@ class ToteRow(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     colour: Optional[str] = Field(default=None, description="""The track's colour, lower-case hex, to key the row to the map.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TmaRequest',
                        'TrackStyle',
@@ -6104,6 +6237,7 @@ class ToteRow(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetColourParams',
                        'SensorRow',
+                       'TrackDescribed',
                        'FixMarkChanges']} })
     status: ToteRowStatusEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ToteRow', 'ListedStep']} })
     note: Optional[str] = Field(default=None, description="""Why there are no values, for the analyst, such as \"Starts 09:30:00Z\".""", json_schema_extra = { "linkml_meta": {'domain_of': ['ToteRow',
@@ -6224,6 +6358,8 @@ class ToteTrack(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -6269,6 +6405,8 @@ class ToteTrack(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     colour: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TmaRequest',
                        'TrackStyle',
@@ -6286,6 +6424,7 @@ class ToteTrack(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetColourParams',
                        'SensorRow',
+                       'TrackDescribed',
                        'FixMarkChanges']} })
 
     @field_validator('colour')
@@ -6327,10 +6466,12 @@ class NarrativeImportAnswers(ConfiguredBaseModel):
     tracks: Optional[list[PlatformTrack]] = Field(default=None, description="""The track the analyst said each platform is, by the track's name.""", json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers',
                        'CoverageItem',
                        'PlotSketch',
+                       'PlotListed',
                        'NarrativeChoices',
                        'ImportReply',
                        'RepTracksReply',
-                       'SensorPreview']} })
+                       'SensorPreview',
+                       'DescribeReply']} })
 
     @field_validator('dialect')
     def pattern_dialect(cls, v):
@@ -6439,6 +6580,8 @@ class KnownStore(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -6471,10 +6614,12 @@ class KnownStore(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     kind: StoreKindEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'AgentRef',
                        'TrackProperties',
@@ -6591,10 +6736,12 @@ class CoverageReport(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     start: Optional[str] = Field(default=None, description="""The earliest time any source shown has data.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
                        'TrackSupply',
                        'CoverageReport',
@@ -6603,10 +6750,13 @@ class CoverageReport(ConfiguredBaseModel):
                        'BrowserPlot',
                        'BrowserPeriod',
                        'TimelineEntry',
+                       'PlotListed',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
     end: Optional[str] = Field(default=None, description="""The latest time any source shown has data.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
                        'TrackSupply',
                        'CoverageReport',
@@ -6615,10 +6765,13 @@ class CoverageReport(ConfiguredBaseModel):
                        'BrowserPlot',
                        'BrowserPeriod',
                        'TimelineEntry',
+                       'PlotListed',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
     platforms: list[CoveragePlatform] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CoverageReport', 'NewDataMark', 'BrowserPlot', 'BrowserState']} })
     items: list[CoverageItem] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CoverageReport']} })
     review: Optional[ReviewFlag] = Field(default=None, description="""The plot drew from items since revised, so it may need review (CAP-12).""", json_schema_extra = { "linkml_meta": {'domain_of': ['CoverageReport']} })
@@ -6710,6 +6863,8 @@ class CoveragePlatform(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     colour: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TmaRequest',
                        'TrackStyle',
@@ -6727,6 +6882,7 @@ class CoveragePlatform(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetColourParams',
                        'SensorRow',
+                       'TrackDescribed',
                        'FixMarkChanges']} })
     sources: list[CoverageSource] = Field(default=..., description="""The plot's own data first, then items' tracks linked or proposed.""", json_schema_extra = { "linkml_meta": {'domain_of': ['CoveragePlatform',
                        'CoveragePeriod',
@@ -6840,6 +6996,8 @@ class CoverageSource(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     title: str = Field(default=..., description="""The item's title.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
                        'TrackSupply',
@@ -6864,16 +7022,19 @@ class CoverageSource(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     link: CoverageLinkEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CoverageSource']} })
     fixes: int = Field(default=..., ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['TrackCoverage',
                        'CoverageSource',
                        'ImportReply',
                        'NarrativePreview',
-                       'SensorPreview']} })
+                       'SensorPreview',
+                       'TrackDescribed']} })
     spans: list[TimeRange] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TrackCoverage', 'CoverageSource']} })
     revised: Optional[bool] = Field(default=None, description="""The plot took data from this item at a revision it no longer has.""", json_schema_extra = { "linkml_meta": {'domain_of': ['CoverageSource', 'CoverageItem', 'ReviewFlag']} })
 
@@ -6892,10 +7053,13 @@ class CoveragePeriod(ConfiguredBaseModel):
                        'BrowserPlot',
                        'BrowserPeriod',
                        'TimelineEntry',
+                       'PlotListed',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
     end: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
                        'TrackSupply',
                        'CoverageReport',
@@ -6904,10 +7068,13 @@ class CoveragePeriod(ConfiguredBaseModel):
                        'BrowserPlot',
                        'BrowserPeriod',
                        'TimelineEntry',
+                       'PlotListed',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
     sources: list[int] = Field(default=..., description="""The platform's sources with data throughout the period, by their place in its list.""", json_schema_extra = { "linkml_meta": {'domain_of': ['CoveragePlatform',
                        'CoveragePeriod',
                        'NarrativePreview',
@@ -7011,10 +7178,12 @@ class CoverageItem(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     role: CoverageItemRoleEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CoverageItem']} })
     created: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['StacItemProperties', 'CoverageItem']} })
     start: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
@@ -7025,10 +7194,13 @@ class CoverageItem(ConfiguredBaseModel):
                        'BrowserPlot',
                        'BrowserPeriod',
                        'TimelineEntry',
+                       'PlotListed',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
     end: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
                        'TrackSupply',
                        'CoverageReport',
@@ -7037,10 +7209,13 @@ class CoverageItem(ConfiguredBaseModel):
                        'BrowserPlot',
                        'BrowserPeriod',
                        'TimelineEntry',
+                       'PlotListed',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
     revision: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
                        'TrackSupply',
                        'ItemRevision',
@@ -7060,10 +7235,12 @@ class CoverageItem(ConfiguredBaseModel):
     tracks: Optional[list[TrackCoverage]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers',
                        'CoverageItem',
                        'PlotSketch',
+                       'PlotListed',
                        'NarrativeChoices',
                        'ImportReply',
                        'RepTracksReply',
-                       'SensorPreview']} })
+                       'SensorPreview',
+                       'DescribeReply']} })
     new_data: Optional[NewDataMark] = Field(default=None, description="""Marked as new data for the plot (CAP-10).""", json_schema_extra = { "linkml_meta": {'domain_of': ['CoverageItem']} })
     revised: Optional[bool] = Field(default=None, description="""The plot took data from this item at a revision it no longer has (CAP-12).""", json_schema_extra = { "linkml_meta": {'domain_of': ['CoverageSource', 'CoverageItem', 'ReviewFlag']} })
 
@@ -7235,10 +7412,12 @@ class ReviewFlag(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     revised: list[ItemRef] = Field(default=..., description="""Each item revised since the product took data from it, at its revision now.""", json_schema_extra = { "linkml_meta": {'domain_of': ['CoverageSource', 'CoverageItem', 'ReviewFlag']} })
     note: str = Field(default=..., description="""What the flag says, for its tooltip and screen readers.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ToteRow',
                        'ToteResult',
@@ -7283,6 +7462,8 @@ class ImageExport(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -7558,6 +7739,7 @@ class FigureSource(ConfiguredBaseModel):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -7634,10 +7816,12 @@ class FigureSource(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     revision: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
                        'TrackSupply',
                        'ItemRevision',
@@ -7772,6 +7956,8 @@ class TmaSensorRow(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -7817,6 +8003,8 @@ class TmaSensorRow(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     host: Optional[str] = Field(default=None, description="""The name of the track carrying it.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TmaSensorRow', 'SensorInFile', 'SensorRow']} })
     colour: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TmaRequest',
@@ -7835,6 +8023,7 @@ class TmaSensorRow(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetColourParams',
                        'SensorRow',
+                       'TrackDescribed',
                        'FixMarkChanges']} })
     cuts: int = Field(default=..., description="""How many cuts it has.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TmaSensorRow',
                        'TmaSuggestion',
@@ -7893,6 +8082,8 @@ class TmaCut(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -7920,6 +8111,7 @@ class TmaCut(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetColourParams',
                        'SensorRow',
+                       'TrackDescribed',
                        'FixMarkChanges']} })
     time: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['FixMark',
                        'AnnotationProperties',
@@ -7968,7 +8160,9 @@ class TmaCut(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetHiddenParams',
                        'SensorCutRow',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed']} })
 
     @field_validator('colour')
     def pattern_colour(cls, v):
@@ -8040,6 +8234,8 @@ class TmaResidualRow(TmaCut):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -8067,6 +8263,7 @@ class TmaResidualRow(TmaCut):
                        'TimelineEntry',
                        'SetColourParams',
                        'SensorRow',
+                       'TrackDescribed',
                        'FixMarkChanges']} })
     time: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['FixMark',
                        'AnnotationProperties',
@@ -8115,7 +8312,9 @@ class TmaResidualRow(TmaCut):
                        'TimelineEntry',
                        'SetHiddenParams',
                        'SensorCutRow',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed']} })
 
     @field_validator('colour')
     def pattern_colour(cls, v):
@@ -8171,7 +8370,9 @@ class TmaResiduals(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetHiddenParams',
                        'SensorCutRow',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed']} })
 
 
 class TmaSuggestion(ConfiguredBaseModel):
@@ -8247,6 +8448,8 @@ class TmaSolutionRow(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -8292,6 +8495,8 @@ class TmaSolutionRow(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     contact: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TmaSolution', 'TmaRequest', 'TmaSolutionRow']} })
     colour: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TmaRequest',
@@ -8310,6 +8515,7 @@ class TmaSolutionRow(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetColourParams',
                        'SensorRow',
+                       'TrackDescribed',
                        'FixMarkChanges']} })
     period: TimeRange = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TmaSolution',
                        'TmaRequest',
@@ -8414,6 +8620,8 @@ class TmaOwnship(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -8459,6 +8667,8 @@ class TmaOwnship(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     colour: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TmaRequest',
                        'TrackStyle',
@@ -8476,6 +8686,7 @@ class TmaOwnship(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetColourParams',
                        'SensorRow',
+                       'TrackDescribed',
                        'FixMarkChanges']} })
     times: list[str] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties',
                        'TmaSolutionRow',
@@ -8540,17 +8751,23 @@ class TmaView(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     plot_id: Optional[str] = Field(default=None, description="""Which plot is open, as its host knows it.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TmaView', 'ShowTimelineMessage']} })
     read_only: Optional[bool] = Field(default=None, description="""An earlier revision is shown read-only, so nothing can be changed.""", json_schema_extra = { "linkml_meta": {'domain_of': ['KnownStore',
                        'TmaView',
                        'BrowserCatalogue',
                        'StoreListed',
                        'OpenParams']} })
-    sensors: Optional[list[TmaSensorRow]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TmaView', 'SensorPreview', 'SensorsReply', 'SensorImportReply']} })
+    sensors: Optional[list[TmaSensorRow]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TmaView',
+                       'SensorPreview',
+                       'DescribeReply',
+                       'SensorsReply',
+                       'SensorImportReply']} })
     sensor_id: Optional[str] = Field(default=None, description="""The sensor whose cuts are listed.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SensorCutProperties', 'TmaCut', 'TmaView']} })
     cuts: Optional[list[TmaCut]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TmaSensorRow',
                        'TmaSuggestion',
@@ -8625,6 +8842,7 @@ class PlotInStore(ConfiguredBaseModel):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -8676,6 +8894,7 @@ class BrowserCatalogue(ConfiguredBaseModel):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -8726,10 +8945,12 @@ class BrowserCatalogue(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     read_only: Optional[bool] = Field(default=None, description="""Its plots cannot be tagged (BRW-21, CON-10).""", json_schema_extra = { "linkml_meta": {'domain_of': ['KnownStore',
                        'TmaView',
                        'BrowserCatalogue',
@@ -8770,10 +8991,12 @@ class BrowserPlot(PlotInStore):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     start: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
                        'TrackSupply',
                        'CoverageReport',
@@ -8782,10 +9005,13 @@ class BrowserPlot(PlotInStore):
                        'BrowserPlot',
                        'BrowserPeriod',
                        'TimelineEntry',
+                       'PlotListed',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
     end: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
                        'TrackSupply',
                        'CoverageReport',
@@ -8794,13 +9020,16 @@ class BrowserPlot(PlotInStore):
                        'BrowserPlot',
                        'BrowserPeriod',
                        'TimelineEntry',
+                       'PlotListed',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
     bbox: Optional[list[float]] = Field(default=None, description="""[west, south, east, north] in WGS84 degrees: its outline on the map (BRW-07).""", json_schema_extra = { "linkml_meta": {'domain_of': ['StacItem', 'Viewport', 'BrowserPlot']} })
     platforms: Optional[list[str]] = Field(default=None, description="""Its tracks' names, and any participants its item lists.""", json_schema_extra = { "linkml_meta": {'domain_of': ['CoverageReport', 'NewDataMark', 'BrowserPlot', 'BrowserState']} })
-    tags: Optional[list[str]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'BrowserState', 'TaggedPlot']} })
+    tags: Optional[list[str]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'BrowserState', 'PlotListed', 'TaggedPlot']} })
     tags_changed: Optional[TagsChanged] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot']} })
     favourite: Optional[bool] = Field(default=None, description="""One of the analyst's favourites (BRW-23).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'FavouriteAskedMessage']} })
     result: Optional[bool] = Field(default=None, description="""A saved cross-plot result, not a plot: opening it shows its tables (CAP-26).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot',
@@ -8810,11 +9039,12 @@ class BrowserPlot(PlotInStore):
                        'SaveResultParams',
                        'HostAnswerParams']} })
     parents: Optional[int] = Field(default=None, description="""A saved result's: how many plots it came from (CAP-26).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot']} })
-    variables: Optional[list[RunVariable]] = Field(default=None, description="""Its run variables, as its item keeps them (CAP-39): a column each in the list, and a filter (BRW-43, BRW-44).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'BrowserState', 'CrossPlotRun']} })
+    variables: Optional[list[RunVariable]] = Field(default=None, description="""Its run variables, as its item keeps them (CAP-39): a column each in the list, and a filter (BRW-43, BRW-44).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'BrowserState', 'CrossPlotRun', 'PlotListed']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -8894,6 +9124,7 @@ class BrowserView(ConfiguredBaseModel):
                        'CrossPlotResult',
                        'TagsAskedMessage',
                        'SetRunAskedMessage',
+                       'PlotsReply',
                        'SetTagsParams']} })
     open: Optional[PlotInStore] = Field(default=None, description="""The plot open in the plot editor (BRW-09).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView']} })
     missing_favourites: Optional[int] = Field(default=None, description="""How many favourites name a plot that can no longer be found (BRW-24).""", ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView']} })
@@ -8918,10 +9149,12 @@ class PlotSketch(PlotInStore):
     tracks: list[SketchTrack] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers',
                        'CoverageItem',
                        'PlotSketch',
+                       'PlotListed',
                        'NarrativeChoices',
                        'ImportReply',
                        'RepTracksReply',
-                       'SensorPreview']} })
+                       'SensorPreview',
+                       'DescribeReply']} })
     problem: Optional[str] = Field(default=None, description="""Why the plot file could not be read, for the analyst.""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserCatalogue',
                        'PlotSketch',
                        'ImageSources',
@@ -8930,6 +9163,7 @@ class PlotSketch(PlotInStore):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -9013,6 +9247,8 @@ class SketchTrack(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     points: list[float] = Field(default=..., description="""Its positions, simplified: longitude then latitude, WGS84 degrees, in turn.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SketchTrack']} })
 
@@ -9043,10 +9279,13 @@ class BrowserPeriod(ConfiguredBaseModel):
                        'BrowserPlot',
                        'BrowserPeriod',
                        'TimelineEntry',
+                       'PlotListed',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
     end: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
                        'TrackSupply',
                        'CoverageReport',
@@ -9055,10 +9294,13 @@ class BrowserPeriod(ConfiguredBaseModel):
                        'BrowserPlot',
                        'BrowserPeriod',
                        'TimelineEntry',
+                       'PlotListed',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
 
     @field_validator('start')
     def pattern_start(cls, v):
@@ -9129,6 +9371,8 @@ class BrowserVariableFilter(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     values: list[str] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SpeedSeries',
                        'AngleSeries',
@@ -9150,10 +9394,12 @@ class BrowserState(ConfiguredBaseModel):
                        'RunVariable',
                        'BrowserState',
                        'TimelineEntry',
+                       'PlotsParams',
                        'NarrativeParams',
-                       'NarrativeRow']} })
+                       'NarrativeRow',
+                       'AnnotationDescribed']} })
     stores: Optional[list[str]] = Field(default=None, description="""Only plots of these stores.""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig', 'BrowserState', 'StoresReply', 'RenameTagParams']} })
-    tags: Optional[list[str]] = Field(default=None, description="""Only plots holding any of these tags, ignoring case.""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'BrowserState', 'TaggedPlot']} })
+    tags: Optional[list[str]] = Field(default=None, description="""Only plots holding any of these tags, ignoring case.""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'BrowserState', 'PlotListed', 'TaggedPlot']} })
     platforms: Optional[list[str]] = Field(default=None, description="""Only plots with any of these platforms (BRW-12).""", json_schema_extra = { "linkml_meta": {'domain_of': ['CoverageReport', 'NewDataMark', 'BrowserPlot', 'BrowserState']} })
     favourites_only: Optional[bool] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
     kinds: Optional[list[ItemKindEnum]] = Field(default=None, description="""Only plots, or only saved results (CAP-26).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState', 'ToolsForSelectionParams']} })
@@ -9171,7 +9417,7 @@ class BrowserState(ConfiguredBaseModel):
                        'SmoothTrackParams',
                        'MarkFixParams',
                        'SetSourcePreferenceParams']} })
-    variables: Optional[list[BrowserVariableFilter]] = Field(default=None, description="""Only plots holding each of these variables at one of its values (BRW-44).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'BrowserState', 'CrossPlotRun']} })
+    variables: Optional[list[BrowserVariableFilter]] = Field(default=None, description="""Only plots holding each of these variables at one of its values (BRW-44).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'BrowserState', 'CrossPlotRun', 'PlotListed']} })
     area: Optional[BrowserArea] = Field(default=None, description="""Only plots whose outline meets this area: the map's view while Filter to map view is on (BRW-13).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
     map_filter: Optional[bool] = Field(default=None, description="""Filter to map view is on: panning and zooming set the area (BRW-13).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
     map_folded: Optional[bool] = Field(default=None, description="""The map folded away (a narrow pane).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
@@ -9210,10 +9456,12 @@ class CrossPlotRun(PlotInStore):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     outcome: CrossPlotOutcomeEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotRun']} })
     reason: Optional[str] = Field(default=None, description="""Why it was skipped or failed, for the analyst.""", json_schema_extra = { "linkml_meta": {'domain_of': ['CrossPlotRun', 'PlotLeftOut']} })
     content_hash: Optional[str] = Field(default=None, description="""The plot's content hash when the tool read it (SUB-19).""", json_schema_extra = { "linkml_meta": {'domain_of': ['SourceRef',
@@ -9221,7 +9469,7 @@ class CrossPlotRun(PlotInStore):
                        'CrossPlotRun',
                        'NarrativePreview',
                        'SensorPreview']} })
-    variables: Optional[list[RunVariable]] = Field(default=None, description="""The plot's run variables, from its item (CAP-39, CAP-40).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'BrowserState', 'CrossPlotRun']} })
+    variables: Optional[list[RunVariable]] = Field(default=None, description="""The plot's run variables, from its item (CAP-39, CAP-40).""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'BrowserState', 'CrossPlotRun', 'PlotListed']} })
     result: Optional[ToolResult] = Field(default=None, description="""The tool's result on this plot; left out of a gathered result's provenance.""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot',
                        'CrossPlotRun',
                        'SavedResult',
@@ -9232,6 +9480,7 @@ class CrossPlotRun(PlotInStore):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -9285,6 +9534,7 @@ class CrossPlotTable(ConfiguredBaseModel):
                        'CrossPlotResult',
                        'TagsAskedMessage',
                        'SetRunAskedMessage',
+                       'PlotsReply',
                        'SetTagsParams']} })
 
 
@@ -9332,6 +9582,7 @@ class CrossPlotResult(ConfiguredBaseModel):
                        'CrossPlotResult',
                        'TagsAskedMessage',
                        'SetRunAskedMessage',
+                       'PlotsReply',
                        'SetTagsParams']} })
 
     @field_validator('started')
@@ -9436,6 +9687,8 @@ class TimelineEntry(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -9468,10 +9721,13 @@ class TimelineEntry(ConfiguredBaseModel):
                        'BrowserPlot',
                        'BrowserPeriod',
                        'TimelineEntry',
+                       'PlotListed',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
     end: Optional[str] = Field(default=None, description="""The end of its period; left out for a single time.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
                        'TrackSupply',
                        'CoverageReport',
@@ -9480,10 +9736,13 @@ class TimelineEntry(ConfiguredBaseModel):
                        'BrowserPlot',
                        'BrowserPeriod',
                        'TimelineEntry',
+                       'PlotListed',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
     source: str = Field(default=..., description="""Who wrote a narrative entry; an annotation's name; the track a fix comment is on; the item supplying a period of data.""", json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeProperties',
                        'NarrativeSpec',
                        'TimelineEntry',
@@ -9505,8 +9764,10 @@ class TimelineEntry(ConfiguredBaseModel):
                        'RunVariable',
                        'BrowserState',
                        'TimelineEntry',
+                       'PlotsParams',
                        'NarrativeParams',
-                       'NarrativeRow']} })
+                       'NarrativeRow',
+                       'AnnotationDescribed']} })
     track: Optional[str] = Field(default=None, description="""The track it belongs to: a narrative entry's track, or a fix's.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SourceTrackRef',
                        'TrackSupply',
                        'TrackCoverage',
@@ -9532,6 +9793,7 @@ class TimelineEntry(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetColourParams',
                        'SensorRow',
+                       'TrackDescribed',
                        'FixMarkChanges']} })
     hidden: Optional[bool] = Field(default=None, description="""An annotation or track hidden on the map.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties',
                        'AnnotationProperties',
@@ -9543,7 +9805,9 @@ class TimelineEntry(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetHiddenParams',
                        'SensorCutRow',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed']} })
 
     @field_validator('start')
     def pattern_start(cls, v):
@@ -12696,6 +12960,7 @@ class TagsAskedMessage(WebviewMessageBase):
                        'CrossPlotResult',
                        'TagsAskedMessage',
                        'SetRunAskedMessage',
+                       'PlotsReply',
                        'SetTagsParams']} })
     tags_added: Optional[list[str]] = Field(default=None, description="""Tags to add (tags_asked).""", json_schema_extra = { "linkml_meta": {'domain_of': ['TagsAskedMessage']} })
     tags_removed: Optional[list[str]] = Field(default=None, description="""Tags to remove (tags_asked).""", json_schema_extra = { "linkml_meta": {'domain_of': ['TagsAskedMessage']} })
@@ -12820,6 +13085,7 @@ class SetRunAskedMessage(WebviewMessageBase):
                        'CrossPlotResult',
                        'TagsAskedMessage',
                        'SetRunAskedMessage',
+                       'PlotsReply',
                        'SetTagsParams']} })
     kind: Literal["set_run_asked"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'AgentRef',
@@ -13016,7 +13282,8 @@ class HistoryStep(ConfiguredBaseModel):
     named_sets: Optional[list[NamedSet]] = Field(default=None, description="""Named sets added or replaced, by id.""", json_schema_extra = { "linkml_meta": {'domain_of': ['DebriefFeatureCollection',
                        'ToolResult',
                        'HistoryStep',
-                       'Delta']} })
+                       'Delta',
+                       'DescribeReply']} })
     deleted_named_set_ids: Optional[list[str]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['HistoryStep', 'Delta']} })
     order: Optional[list[str]] = Field(default=None, description="""Feature ids in the order the plot holds them after this change, when that is not the natural order (features kept in place, added ones last).""", json_schema_extra = { "linkml_meta": {'domain_of': ['HistoryStep', 'Delta']} })
     result_hash: str = Field(default=..., description="""Hash of the plot's content after this step: the plot file with its island and its history left out, as Debrief writes it (SUB-22).""", json_schema_extra = { "linkml_meta": {'domain_of': ['HistoryStep', 'Delta']} })
@@ -13082,7 +13349,8 @@ class Delta(ConfiguredBaseModel):
     named_sets: Optional[list[NamedSet]] = Field(default=None, description="""Named sets added or replaced, by id.""", json_schema_extra = { "linkml_meta": {'domain_of': ['DebriefFeatureCollection',
                        'ToolResult',
                        'HistoryStep',
-                       'Delta']} })
+                       'Delta',
+                       'DescribeReply']} })
     deleted_named_set_ids: Optional[list[str]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['HistoryStep', 'Delta']} })
     order: Optional[list[str]] = Field(default=None, description="""Feature ids in the order the plot holds them after this change.""", json_schema_extra = { "linkml_meta": {'domain_of': ['HistoryStep', 'Delta']} })
     result_hash: str = Field(default=..., description="""Content hash of the plot file after this delta, island left out.""", json_schema_extra = { "linkml_meta": {'domain_of': ['HistoryStep', 'Delta']} })
@@ -13232,6 +13500,7 @@ class PlotParams(ConfiguredBaseModel):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -13311,6 +13580,7 @@ class PlotChangeParams(PlotParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -13542,6 +13812,8 @@ class StoreListed(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -13574,10 +13846,12 @@ class StoreListed(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     read_only: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['KnownStore',
                        'TmaView',
                        'BrowserCatalogue',
@@ -13589,6 +13863,207 @@ class StoresReply(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
     stores: list[StoreListed] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig', 'BrowserState', 'StoresReply', 'RenameTagParams']} })
+
+
+class PlotsParams(ConfiguredBaseModel):
+    """
+    Which plots to list; nothing given, every plot of every catalogue.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    store: Optional[str] = Field(default=None, description="""The store to list; left out, every store.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
+                       'PlotParams',
+                       'PlotsParams',
+                       'CreateCatalogueReply',
+                       'SaveResultParams',
+                       'SaveResultReply',
+                       'ImportParams',
+                       'AddPlotFileParams',
+                       'FolderRunsParams',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ToteParams',
+                       'ReviewFlagListed',
+                       'FigureIdParams',
+                       'ExportImageParams',
+                       'OpenRevisionParams',
+                       'HostRequest']} })
+    text: Optional[str] = Field(default=None, description="""Words a plot must all hold, ignoring case, in its title, its id, its tracks' names or its tags.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnnotationProperties',
+                       'AnnotationSpec',
+                       'NarrativeProperties',
+                       'NarrativeSpec',
+                       'RunVariable',
+                       'BrowserState',
+                       'TimelineEntry',
+                       'PlotsParams',
+                       'NarrativeParams',
+                       'NarrativeRow',
+                       'AnnotationDescribed']} })
+    limit: Optional[int] = Field(default=None, description="""At most this many; left out, 100.""", ge=1, json_schema_extra = { "linkml_meta": {'domain_of': ['PlotsParams', 'NarrativeParams']} })
+
+
+class PlotListed(PlotInStore):
+    """
+    A plot as debrief/plots lists it, read from its catalogue item alone: enough for an agent to choose one and name it to the other methods.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    title: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
+                       'TrackSupply',
+                       'PlotProperties',
+                       'StacLink',
+                       'StacAsset',
+                       'StacItemProperties',
+                       'StacCatalog',
+                       'ToolDeclaration',
+                       'ParameterDeclaration',
+                       'NonSpatialResult',
+                       'MeasureDefinition',
+                       'MeasureGroup',
+                       'KnownStore',
+                       'CoverageReport',
+                       'CoverageSource',
+                       'CoverageItem',
+                       'ReviewFlag',
+                       'FigureSource',
+                       'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
+                       'CrossPlotRun',
+                       'StoreListed',
+                       'PlotListed',
+                       'CreateCatalogueParams',
+                       'SaveResultParams',
+                       'SaveResultReply',
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
+    start: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
+                       'TrackSupply',
+                       'CoverageReport',
+                       'CoveragePeriod',
+                       'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
+                       'TimelineEntry',
+                       'PlotListed',
+                       'NarrativePreview',
+                       'SensorInFile',
+                       'NarrativeParams',
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
+    end: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
+                       'TrackSupply',
+                       'CoverageReport',
+                       'CoveragePeriod',
+                       'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
+                       'TimelineEntry',
+                       'PlotListed',
+                       'NarrativePreview',
+                       'SensorInFile',
+                       'NarrativeParams',
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
+    tracks: list[str] = Field(default=..., description="""Its tracks' names.""", json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers',
+                       'CoverageItem',
+                       'PlotSketch',
+                       'PlotListed',
+                       'NarrativeChoices',
+                       'ImportReply',
+                       'RepTracksReply',
+                       'SensorPreview',
+                       'DescribeReply']} })
+    tags: Optional[list[str]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'BrowserState', 'PlotListed', 'TaggedPlot']} })
+    variables: Optional[list[RunVariable]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'BrowserState', 'CrossPlotRun', 'PlotListed']} })
+    store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
+                       'PlotParams',
+                       'PlotsParams',
+                       'CreateCatalogueReply',
+                       'SaveResultParams',
+                       'SaveResultReply',
+                       'ImportParams',
+                       'AddPlotFileParams',
+                       'FolderRunsParams',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ToteParams',
+                       'ReviewFlagListed',
+                       'FigureIdParams',
+                       'ExportImageParams',
+                       'OpenRevisionParams',
+                       'HostRequest']} })
+    item: str = Field(default=..., description="""The plot's id.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
+                       'SourceTrackRef',
+                       'TrackSupply',
+                       'ItemRevision',
+                       'FavouritePlot',
+                       'CoverageReport',
+                       'CoverageSource',
+                       'CoverageItem',
+                       'ReviewFlag',
+                       'FigureSource',
+                       'LoggedExport',
+                       'PlotInStore',
+                       'PlotParams',
+                       'SaveResultReply',
+                       'ImportReply',
+                       'AddPlotFileReply',
+                       'FolderRun',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ToteParams',
+                       'ItemAsked',
+                       'FigureIdParams',
+                       'ExportImageParams',
+                       'OpenRevisionParams',
+                       'HostRequest']} })
+
+    @field_validator('start')
+    def pattern_start(cls, v):
+        pattern=re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid start format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid start format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+    @field_validator('end')
+    def pattern_end(cls, v):
+        pattern=re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid end format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid end format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+
+class PlotsReply(ConfiguredBaseModel):
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    plots: list[PlotListed] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserView',
+                       'CrossPlotTable',
+                       'CrossPlotResult',
+                       'TagsAskedMessage',
+                       'SetRunAskedMessage',
+                       'PlotsReply',
+                       'SetTagsParams']} })
+    matched: int = Field(default=..., description="""How many plots match, those past the limit among them.""", ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['PlotsReply']} })
+    problems: list[str] = Field(default=..., description="""The catalogues and plots that could not be read, and why.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotsReply']} })
 
 
 class CreateCatalogueParams(ConfiguredBaseModel):
@@ -13618,10 +14093,12 @@ class CreateCatalogueParams(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
 
 
 class CreateCatalogueReply(ConfiguredBaseModel):
@@ -13631,6 +14108,7 @@ class CreateCatalogueReply(ConfiguredBaseModel):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -13658,6 +14136,7 @@ class SetTagsParams(ConfiguredBaseModel):
                        'CrossPlotResult',
                        'TagsAskedMessage',
                        'SetRunAskedMessage',
+                       'PlotsReply',
                        'SetTagsParams']} })
     add: Optional[list[str]] = Field(default=None, description="""Tags to add; one held already in other letters keeps its spelling.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SetTagsParams']} })
     remove: Optional[list[str]] = Field(default=None, description="""Tags to remove.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SetTagsParams']} })
@@ -13724,11 +14203,12 @@ class TaggedPlot(PlotInStore):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
-    tags: list[str] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'BrowserState', 'TaggedPlot']} })
+    tags: list[str] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'BrowserState', 'PlotListed', 'TaggedPlot']} })
     store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -13781,6 +14261,7 @@ class PlotLeftOut(PlotInStore):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -13853,6 +14334,7 @@ class RunOnPlotParams(PlotInStore):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -13955,6 +14437,7 @@ class SaveResultParams(ConfiguredBaseModel):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -13992,10 +14475,12 @@ class SaveResultParams(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     result: CrossPlotResult = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot',
                        'CrossPlotRun',
                        'SavedResult',
@@ -14036,6 +14521,7 @@ class SaveResultReply(ConfiguredBaseModel):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -14098,10 +14584,12 @@ class SaveResultReply(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
 
 
 class NarrativeChoices(ConfiguredBaseModel):
@@ -14118,10 +14606,12 @@ class NarrativeChoices(ConfiguredBaseModel):
     tracks: Optional[NameMap] = Field(default=None, description="""A platform's track: its id, or null for none.""", json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers',
                        'CoverageItem',
                        'PlotSketch',
+                       'PlotListed',
                        'NarrativeChoices',
                        'ImportReply',
                        'RepTracksReply',
-                       'SensorPreview']} })
+                       'SensorPreview',
+                       'DescribeReply']} })
     platform: Optional[str] = Field(default=None, description="""The source of entries whose document names none.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlatformTrack', 'NarrativeChoices', 'NarrativePreview']} })
     duplicates: Optional[DuplicatesEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeChoices']} })
 
@@ -14137,6 +14627,7 @@ class ImportParams(NarrativeChoices):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -14193,10 +14684,12 @@ class ImportParams(NarrativeChoices):
     tracks: Optional[NameMap] = Field(default=None, description="""A platform's track: its id, or null for none.""", json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers',
                        'CoverageItem',
                        'PlotSketch',
+                       'PlotListed',
                        'NarrativeChoices',
                        'ImportReply',
                        'RepTracksReply',
-                       'SensorPreview']} })
+                       'SensorPreview',
+                       'DescribeReply']} })
     platform: Optional[str] = Field(default=None, description="""The source of entries whose document names none.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlatformTrack', 'NarrativeChoices', 'NarrativePreview']} })
     duplicates: Optional[DuplicatesEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeChoices']} })
 
@@ -14232,17 +14725,20 @@ class ImportReply(ConfiguredBaseModel):
     tracks: list[str] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers',
                        'CoverageItem',
                        'PlotSketch',
+                       'PlotListed',
                        'NarrativeChoices',
                        'ImportReply',
                        'RepTracksReply',
-                       'SensorPreview']} })
+                       'SensorPreview',
+                       'DescribeReply']} })
     fixes: int = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TrackCoverage',
                        'CoverageSource',
                        'ImportReply',
                        'NarrativePreview',
-                       'SensorPreview']} })
-    annotations: Optional[int] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ImportReply']} })
-    narrative_entries: Optional[int] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ImportReply']} })
+                       'SensorPreview',
+                       'TrackDescribed']} })
+    annotations: Optional[int] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ImportReply', 'DescribeReply']} })
+    narrative_entries: Optional[int] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ImportReply', 'DescribeReply']} })
     omitted: list[str] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ImportReply',
                        'NarrativePreview',
                        'SensorPreview',
@@ -14264,6 +14760,7 @@ class AddPlotFileParams(ConfiguredBaseModel):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -14361,10 +14858,12 @@ class AddPlotFileReply(ConfiguredBaseModel):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     steps: int = Field(default=..., description="""How many steps came with it, the step recording its arrival included.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotHistory', 'AddPlotFileReply', 'HistoryReply']} })
 
 
@@ -14387,10 +14886,12 @@ class RepTracksReply(ConfiguredBaseModel):
     tracks: list[str] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers',
                        'CoverageItem',
                        'PlotSketch',
+                       'PlotListed',
                        'NarrativeChoices',
                        'ImportReply',
                        'RepTracksReply',
-                       'SensorPreview']} })
+                       'SensorPreview',
+                       'DescribeReply']} })
     mode: Optional[str] = Field(default=None, description="""otg or dr, when the file's ;;MODE: line says how its tracks are plotted: the host does not ask.""", json_schema_extra = { "linkml_meta": {'domain_of': ['RepTracksReply', 'SetArrayOffsetParams']} })
 
 
@@ -14401,6 +14902,7 @@ class FolderRunsParams(ConfiguredBaseModel):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -14494,6 +14996,7 @@ class PreviewNarrativeParams(ConfiguredBaseModel):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -14593,6 +15096,8 @@ class EarlierRead(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
 
     @field_validator('at')
@@ -14648,6 +15153,8 @@ class PreviewCount(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     count: int = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PreviewCount', 'PreviewSource']} })
 
@@ -14691,6 +15198,8 @@ class PreviewSource(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     count: int = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PreviewCount', 'PreviewSource']} })
     track_id: Optional[str] = Field(default=None, description="""The track it would belong to; null for none.""", json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeProperties',
@@ -14741,6 +15250,8 @@ class NarrativePreview(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     format: str = Field(default=..., description="""rep, docx, doc or pdf.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PayloadRef',
                        'ImageExport',
@@ -14759,7 +15270,8 @@ class NarrativePreview(ConfiguredBaseModel):
                        'CoverageSource',
                        'ImportReply',
                        'NarrativePreview',
-                       'SensorPreview']} })
+                       'SensorPreview',
+                       'TrackDescribed']} })
     types: list[PreviewCount] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeChoices',
                        'NarrativePreview',
                        'NarrativeParams',
@@ -14781,10 +15293,13 @@ class NarrativePreview(ConfiguredBaseModel):
                        'BrowserPlot',
                        'BrowserPeriod',
                        'TimelineEntry',
+                       'PlotListed',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
     end: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
                        'TrackSupply',
                        'CoverageReport',
@@ -14793,10 +15308,13 @@ class NarrativePreview(ConfiguredBaseModel):
                        'BrowserPlot',
                        'BrowserPeriod',
                        'TimelineEntry',
+                       'PlotListed',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
     plot_start: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativePreview']} })
     plot_end: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativePreview']} })
     outside: int = Field(default=..., description="""Entries outside the plot's tracks' period.""", json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativePreview']} })
@@ -14915,6 +15433,7 @@ class PreviewSensorParams(ConfiguredBaseModel):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -15008,6 +15527,8 @@ class SensorInFile(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     cuts: int = Field(default=..., description="""Its cuts with a bearing.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TmaSensorRow',
                        'TmaSuggestion',
@@ -15028,10 +15549,13 @@ class SensorInFile(ConfiguredBaseModel):
                        'BrowserPlot',
                        'BrowserPeriod',
                        'TimelineEntry',
+                       'PlotListed',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
     end: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
                        'TrackSupply',
                        'CoverageReport',
@@ -15040,10 +15564,13 @@ class SensorInFile(ConfiguredBaseModel):
                        'BrowserPlot',
                        'BrowserPeriod',
                        'TimelineEntry',
+                       'PlotListed',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
     host_track_id: Optional[str] = Field(default=None, description="""The plot's track that would carry it; null: ask.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SensorProperties',
                        'SensorObservationsProperties',
                        'SensorInFile',
@@ -15107,6 +15634,8 @@ class TrackListed(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -15152,6 +15681,8 @@ class TrackListed(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
 
 
@@ -15197,8 +15728,14 @@ class SensorPreview(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
-    sensors: list[SensorInFile] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TmaView', 'SensorPreview', 'SensorsReply', 'SensorImportReply']} })
+    sensors: list[SensorInFile] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TmaView',
+                       'SensorPreview',
+                       'DescribeReply',
+                       'SensorsReply',
+                       'SensorImportReply']} })
     cuts: int = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TmaSensorRow',
                        'TmaSuggestion',
                        'TmaSolutionRow',
@@ -15212,14 +15749,17 @@ class SensorPreview(ConfiguredBaseModel):
                        'CoverageSource',
                        'ImportReply',
                        'NarrativePreview',
-                       'SensorPreview']} })
+                       'SensorPreview',
+                       'TrackDescribed']} })
     tracks: list[TrackListed] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers',
                        'CoverageItem',
                        'PlotSketch',
+                       'PlotListed',
                        'NarrativeChoices',
                        'ImportReply',
                        'RepTracksReply',
-                       'SensorPreview']} })
+                       'SensorPreview',
+                       'DescribeReply']} })
     omitted: list[str] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ImportReply',
                        'NarrativePreview',
                        'SensorPreview',
@@ -15260,6 +15800,7 @@ class ToteParams(ConfiguredBaseModel):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -15385,6 +15926,7 @@ class ReviewFlagListed(ReviewFlag):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -15460,10 +16002,12 @@ class ReviewFlagListed(ReviewFlag):
                        'BrowserPlot',
                        'CrossPlotRun',
                        'StoreListed',
+                       'PlotListed',
                        'CreateCatalogueParams',
                        'SaveResultParams',
                        'SaveResultReply',
-                       'AddPlotFileReply']} })
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
     revised: list[ItemRef] = Field(default=..., description="""Each item revised since the product took data from it, at its revision now.""", json_schema_extra = { "linkml_meta": {'domain_of': ['CoverageSource', 'CoverageItem', 'ReviewFlag']} })
     note: str = Field(default=..., description="""What the flag says, for its tooltip and screen readers.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ToteRow',
                        'ToteResult',
@@ -15497,6 +16041,7 @@ class OpenParams(PlotParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -15595,6 +16140,7 @@ class HistoryParams(PlotParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -15758,6 +16304,7 @@ class MoveParams(PlotParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -15835,6 +16382,7 @@ class GotoParams(MoveParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -15917,6 +16465,7 @@ class SetColourParams(PlotChangeParams):
                        'TimelineEntry',
                        'SetColourParams',
                        'SensorRow',
+                       'TrackDescribed',
                        'FixMarkChanges']} })
     colour_name: Optional[str] = Field(default=None, description="""The colour's name, for the step's name.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SetColourParams', 'MarkFixParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
@@ -15931,6 +16480,7 @@ class SetColourParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -16007,7 +16557,9 @@ class SetHiddenParams(PlotChangeParams):
                        'TimelineEntry',
                        'SetHiddenParams',
                        'SensorCutRow',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
                        'SetTagsParams',
                        'RenameTagParams',
@@ -16020,6 +16572,7 @@ class SetHiddenParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -16107,6 +16660,7 @@ class SetTrackFrequenciesParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -16183,6 +16737,7 @@ class SetViewParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -16260,6 +16815,7 @@ class AddAnnotationParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -16364,6 +16920,7 @@ class EditAnnotationParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -16442,6 +16999,7 @@ class DeleteFeaturesParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -16514,6 +17072,7 @@ class SetNorthArrowParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -16586,6 +17145,7 @@ class AddNarrativeParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -16675,6 +17235,7 @@ class EditNarrativeParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -16751,10 +17312,12 @@ class ImportNarrativeParams(NarrativeChoices, PlotChangeParams):
     tracks: Optional[NameMap] = Field(default=None, description="""A platform's track: its id, or null for none.""", json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers',
                        'CoverageItem',
                        'PlotSketch',
+                       'PlotListed',
                        'NarrativeChoices',
                        'ImportReply',
                        'RepTracksReply',
-                       'SensorPreview']} })
+                       'SensorPreview',
+                       'DescribeReply']} })
     platform: Optional[str] = Field(default=None, description="""The source of entries whose document names none.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlatformTrack', 'NarrativeChoices', 'NarrativePreview']} })
     duplicates: Optional[DuplicatesEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeChoices']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
@@ -16769,6 +17332,7 @@ class ImportNarrativeParams(NarrativeChoices, PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -16894,10 +17458,12 @@ class NarrativeParams(PlotParams):
                        'RunVariable',
                        'BrowserState',
                        'TimelineEntry',
+                       'PlotsParams',
                        'NarrativeParams',
-                       'NarrativeRow']} })
+                       'NarrativeRow',
+                       'AnnotationDescribed']} })
     offset: Optional[int] = Field(default=None, ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeParams', 'NarrativeReply', 'SetArrayOffsetParams']} })
-    limit: Optional[int] = Field(default=None, ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeParams']} })
+    limit: Optional[int] = Field(default=None, ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['PlotsParams', 'NarrativeParams']} })
     sources: Optional[list[str]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['CoveragePlatform',
                        'CoveragePeriod',
                        'NarrativePreview',
@@ -16917,10 +17483,13 @@ class NarrativeParams(PlotParams):
                        'BrowserPlot',
                        'BrowserPeriod',
                        'TimelineEntry',
+                       'PlotListed',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
     end: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
                        'TrackSupply',
                        'CoverageReport',
@@ -16929,10 +17498,13 @@ class NarrativeParams(PlotParams):
                        'BrowserPlot',
                        'BrowserPeriod',
                        'TimelineEntry',
+                       'PlotListed',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
     at: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRevision',
                        'TagsChanged',
                        'ImageExport',
@@ -16945,6 +17517,7 @@ class NarrativeParams(PlotParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -17072,6 +17645,8 @@ class NarrativeRow(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -17125,8 +17700,10 @@ class NarrativeRow(ConfiguredBaseModel):
                        'RunVariable',
                        'BrowserState',
                        'TimelineEntry',
+                       'PlotsParams',
                        'NarrativeParams',
-                       'NarrativeRow']} })
+                       'NarrativeRow',
+                       'AnnotationDescribed']} })
     track_id: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeProperties',
                        'NarrativeSpec',
                        'PreviewSource',
@@ -17185,6 +17762,8 @@ class NarrativeTally(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     entries: int = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativePreview',
                        'NarrativeImportReply',
@@ -17262,6 +17841,7 @@ class SensorsParams(PlotParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -17350,6 +17930,8 @@ class SensorCutRow(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -17409,7 +17991,9 @@ class SensorCutRow(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetHiddenParams',
                        'SensorCutRow',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed']} })
 
     @field_validator('time')
     def pattern_time(cls, v):
@@ -17457,6 +18041,8 @@ class SensorRow(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -17502,6 +18088,8 @@ class SensorRow(ConfiguredBaseModel):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     host_track_id: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['SensorProperties',
                        'SensorObservationsProperties',
@@ -17524,6 +18112,7 @@ class SensorRow(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetColourParams',
                        'SensorRow',
+                       'TrackDescribed',
                        'FixMarkChanges']} })
     hidden: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties',
                        'AnnotationProperties',
@@ -17535,7 +18124,9 @@ class SensorRow(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetHiddenParams',
                        'SensorCutRow',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed']} })
     array_offset_m: Optional[float] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['SensorRow']} })
     array_mode: Optional[ArrayModeEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['SensorProperties', 'SensorRow']} })
     cuts: int = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TmaSensorRow',
@@ -17557,10 +18148,13 @@ class SensorRow(ConfiguredBaseModel):
                        'BrowserPlot',
                        'BrowserPeriod',
                        'TimelineEntry',
+                       'PlotListed',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
     end: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
                        'TrackSupply',
                        'CoverageReport',
@@ -17569,11 +18163,487 @@ class SensorRow(ConfiguredBaseModel):
                        'BrowserPlot',
                        'BrowserPeriod',
                        'TimelineEntry',
+                       'PlotListed',
                        'NarrativePreview',
                        'SensorInFile',
                        'NarrativeParams',
-                       'SensorRow']} })
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
     cut_list: Optional[list[SensorCutRow]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['SensorRow']} })
+
+    @field_validator('start')
+    def pattern_start(cls, v):
+        pattern=re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid start format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid start format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+    @field_validator('end')
+    def pattern_end(cls, v):
+        pattern=re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid end format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid end format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+
+class DescribeParams(PlotParams):
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    store: str = Field(default=..., description="""The store's id in the analyst's configuration.""", json_schema_extra = { "linkml_meta": {'domain_of': ['FigureSource',
+                       'PlotInStore',
+                       'BrowserCatalogue',
+                       'PlotParams',
+                       'PlotsParams',
+                       'CreateCatalogueReply',
+                       'SaveResultParams',
+                       'SaveResultReply',
+                       'ImportParams',
+                       'AddPlotFileParams',
+                       'FolderRunsParams',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ToteParams',
+                       'ReviewFlagListed',
+                       'FigureIdParams',
+                       'ExportImageParams',
+                       'OpenRevisionParams',
+                       'HostRequest']} })
+    item: str = Field(default=..., description="""The plot's id.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
+                       'SourceTrackRef',
+                       'TrackSupply',
+                       'ItemRevision',
+                       'FavouritePlot',
+                       'CoverageReport',
+                       'CoverageSource',
+                       'CoverageItem',
+                       'ReviewFlag',
+                       'FigureSource',
+                       'LoggedExport',
+                       'PlotInStore',
+                       'PlotParams',
+                       'SaveResultReply',
+                       'ImportReply',
+                       'AddPlotFileReply',
+                       'FolderRun',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ToteParams',
+                       'ItemAsked',
+                       'FigureIdParams',
+                       'ExportImageParams',
+                       'OpenRevisionParams',
+                       'HostRequest']} })
+    base: Optional[PlotBase] = Field(default=None, description="""The base the caller last saw; left out, the change is not checked against one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
+    agent: Optional[AgentRef] = Field(default=None, description="""Who is asking; a method that changes the plot records it (SUB-24).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'CrossPlotResult',
+                       'PlotParams',
+                       'SetTagsParams',
+                       'RenameTagParams',
+                       'GatherRunsParams',
+                       'SaveResultParams',
+                       'ImportParams',
+                       'AddPlotFileParams',
+                       'PreviewNarrativeParams',
+                       'PreviewSensorParams',
+                       'ListedStep',
+                       'ExportImageParams',
+                       'HostRequest']} })
+
+
+class TrackDescribed(ConfiguredBaseModel):
+    """
+    A track as debrief/describe lists it, without its positions.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    id: str = Field(default=..., description="""Its feature id, which other methods take.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'TrackFeature',
+                       'AnnotationFeature',
+                       'NarrativeFeature',
+                       'SensorFeature',
+                       'SensorCutFeature',
+                       'SensorObservationsFeature',
+                       'PlotFeature',
+                       'NamedSet',
+                       'StacItem',
+                       'StacCatalog',
+                       'MeasureDefinition',
+                       'MeasureGroup',
+                       'ToteTrack',
+                       'KnownStore',
+                       'ImageExport',
+                       'TmaSensorRow',
+                       'TmaCut',
+                       'TmaSolutionRow',
+                       'TmaOwnship',
+                       'TimelineEntry',
+                       'StoreListed',
+                       'TrackListed',
+                       'NarrativeRow',
+                       'SensorCutRow',
+                       'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
+                       'FigureIdReply',
+                       'ExportImageParams',
+                       'StampedImage',
+                       'ExportedImage',
+                       'FindImageSourceParams',
+                       'TracedImage',
+                       'OpenRevisionParams',
+                       'HostRequest',
+                       'HostAnswerParams']} })
+    name: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ParameterValue',
+                       'ToolRef',
+                       'AgentRef',
+                       'TrackProperties',
+                       'TmaRequest',
+                       'SourceTrackRef',
+                       'AnnotationProperties',
+                       'AnnotationSpec',
+                       'SensorProperties',
+                       'SensorObservationsProperties',
+                       'InnerSchemaRef',
+                       'PayloadColumn',
+                       'NamedSet',
+                       'RunVariable',
+                       'TrackCoverage',
+                       'ToolDeclaration',
+                       'ParameterDeclaration',
+                       'ResultColumn',
+                       'ToteRow',
+                       'ToteTrack',
+                       'CoveragePlatform',
+                       'CoverageSource',
+                       'TmaSensorRow',
+                       'TmaSolutionRow',
+                       'TmaOwnship',
+                       'SketchTrack',
+                       'BrowserVariableFilter',
+                       'EarlierRead',
+                       'PreviewCount',
+                       'PreviewSource',
+                       'NarrativePreview',
+                       'SensorInFile',
+                       'TrackListed',
+                       'SensorPreview',
+                       'NarrativeTally',
+                       'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
+                       'MergeTracksParams']} })
+    colour: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TmaRequest',
+                       'TrackStyle',
+                       'FixMark',
+                       'AnnotationAppearance',
+                       'SensorProperties',
+                       'SensorCutProperties',
+                       'ToteRow',
+                       'ToteTrack',
+                       'CoveragePlatform',
+                       'TmaSensorRow',
+                       'TmaCut',
+                       'TmaSolutionRow',
+                       'TmaOwnship',
+                       'TimelineEntry',
+                       'SetColourParams',
+                       'SensorRow',
+                       'TrackDescribed',
+                       'FixMarkChanges']} })
+    hidden: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties',
+                       'AnnotationProperties',
+                       'SensorProperties',
+                       'SensorCutProperties',
+                       'SensorObservationsProperties',
+                       'TmaCut',
+                       'TmaResiduals',
+                       'TimelineEntry',
+                       'SetHiddenParams',
+                       'SensorCutRow',
+                       'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed']} })
+    fixes: int = Field(default=..., ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['TrackCoverage',
+                       'CoverageSource',
+                       'ImportReply',
+                       'NarrativePreview',
+                       'SensorPreview',
+                       'TrackDescribed']} })
+    start: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
+                       'TrackSupply',
+                       'CoverageReport',
+                       'CoveragePeriod',
+                       'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
+                       'TimelineEntry',
+                       'PlotListed',
+                       'NarrativePreview',
+                       'SensorInFile',
+                       'NarrativeParams',
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
+    end: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
+                       'TrackSupply',
+                       'CoverageReport',
+                       'CoveragePeriod',
+                       'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
+                       'TimelineEntry',
+                       'PlotListed',
+                       'NarrativePreview',
+                       'SensorInFile',
+                       'NarrativeParams',
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
+    solution_of: Optional[str] = Field(default=None, description="""The contact, when the track is a TMA solution.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TrackDescribed']} })
+
+    @field_validator('start')
+    def pattern_start(cls, v):
+        pattern=re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid start format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid start format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+    @field_validator('end')
+    def pattern_end(cls, v):
+        pattern=re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid end format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid end format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+
+class AnnotationDescribed(ConfiguredBaseModel):
+    """
+    An annotation as debrief/describe lists it, without its positions.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    id: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
+                       'TrackFeature',
+                       'AnnotationFeature',
+                       'NarrativeFeature',
+                       'SensorFeature',
+                       'SensorCutFeature',
+                       'SensorObservationsFeature',
+                       'PlotFeature',
+                       'NamedSet',
+                       'StacItem',
+                       'StacCatalog',
+                       'MeasureDefinition',
+                       'MeasureGroup',
+                       'ToteTrack',
+                       'KnownStore',
+                       'ImageExport',
+                       'TmaSensorRow',
+                       'TmaCut',
+                       'TmaSolutionRow',
+                       'TmaOwnship',
+                       'TimelineEntry',
+                       'StoreListed',
+                       'TrackListed',
+                       'NarrativeRow',
+                       'SensorCutRow',
+                       'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
+                       'FigureIdReply',
+                       'ExportImageParams',
+                       'StampedImage',
+                       'ExportedImage',
+                       'FindImageSourceParams',
+                       'TracedImage',
+                       'OpenRevisionParams',
+                       'HostRequest',
+                       'HostAnswerParams']} })
+    name: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ParameterValue',
+                       'ToolRef',
+                       'AgentRef',
+                       'TrackProperties',
+                       'TmaRequest',
+                       'SourceTrackRef',
+                       'AnnotationProperties',
+                       'AnnotationSpec',
+                       'SensorProperties',
+                       'SensorObservationsProperties',
+                       'InnerSchemaRef',
+                       'PayloadColumn',
+                       'NamedSet',
+                       'RunVariable',
+                       'TrackCoverage',
+                       'ToolDeclaration',
+                       'ParameterDeclaration',
+                       'ResultColumn',
+                       'ToteRow',
+                       'ToteTrack',
+                       'CoveragePlatform',
+                       'CoverageSource',
+                       'TmaSensorRow',
+                       'TmaSolutionRow',
+                       'TmaOwnship',
+                       'SketchTrack',
+                       'BrowserVariableFilter',
+                       'EarlierRead',
+                       'PreviewCount',
+                       'PreviewSource',
+                       'NarrativePreview',
+                       'SensorInFile',
+                       'TrackListed',
+                       'SensorPreview',
+                       'NarrativeTally',
+                       'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
+                       'MergeTracksParams']} })
+    style: AnnotationStyleEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties',
+                       'AnnotationProperties',
+                       'AnnotationDescribed']} })
+    text: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['AnnotationProperties',
+                       'AnnotationSpec',
+                       'NarrativeProperties',
+                       'NarrativeSpec',
+                       'RunVariable',
+                       'BrowserState',
+                       'TimelineEntry',
+                       'PlotsParams',
+                       'NarrativeParams',
+                       'NarrativeRow',
+                       'AnnotationDescribed']} })
+    hidden: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TrackProperties',
+                       'AnnotationProperties',
+                       'SensorProperties',
+                       'SensorCutProperties',
+                       'SensorObservationsProperties',
+                       'TmaCut',
+                       'TmaResiduals',
+                       'TimelineEntry',
+                       'SetHiddenParams',
+                       'SensorCutRow',
+                       'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed']} })
+
+
+class DescribeReply(PlotReply):
+    """
+    What a plot holds, by name and feature id, without positions: what an agent needs to turn a track's name into the id other methods take. Sensors' cuts and narrative entries are counted, not listed (debrief/sensors and debrief/narrative list them).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    title: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ItemRef',
+                       'TrackSupply',
+                       'PlotProperties',
+                       'StacLink',
+                       'StacAsset',
+                       'StacItemProperties',
+                       'StacCatalog',
+                       'ToolDeclaration',
+                       'ParameterDeclaration',
+                       'NonSpatialResult',
+                       'MeasureDefinition',
+                       'MeasureGroup',
+                       'KnownStore',
+                       'CoverageReport',
+                       'CoverageSource',
+                       'CoverageItem',
+                       'ReviewFlag',
+                       'FigureSource',
+                       'TmaView',
+                       'BrowserCatalogue',
+                       'BrowserPlot',
+                       'CrossPlotRun',
+                       'StoreListed',
+                       'PlotListed',
+                       'CreateCatalogueParams',
+                       'SaveResultParams',
+                       'SaveResultReply',
+                       'AddPlotFileReply',
+                       'DescribeReply']} })
+    start: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
+                       'TrackSupply',
+                       'CoverageReport',
+                       'CoveragePeriod',
+                       'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
+                       'TimelineEntry',
+                       'PlotListed',
+                       'NarrativePreview',
+                       'SensorInFile',
+                       'NarrativeParams',
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
+    end: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TimeRange',
+                       'TrackSupply',
+                       'CoverageReport',
+                       'CoveragePeriod',
+                       'CoverageItem',
+                       'BrowserPlot',
+                       'BrowserPeriod',
+                       'TimelineEntry',
+                       'PlotListed',
+                       'NarrativePreview',
+                       'SensorInFile',
+                       'NarrativeParams',
+                       'SensorRow',
+                       'TrackDescribed',
+                       'DescribeReply']} })
+    tracks: list[TrackDescribed] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['NarrativeImportAnswers',
+                       'CoverageItem',
+                       'PlotSketch',
+                       'PlotListed',
+                       'NarrativeChoices',
+                       'ImportReply',
+                       'RepTracksReply',
+                       'SensorPreview',
+                       'DescribeReply']} })
+    sensors: list[SensorRow] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TmaView',
+                       'SensorPreview',
+                       'DescribeReply',
+                       'SensorsReply',
+                       'SensorImportReply']} })
+    annotations: list[AnnotationDescribed] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ImportReply', 'DescribeReply']} })
+    named_sets: list[NamedSet] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['DebriefFeatureCollection',
+                       'ToolResult',
+                       'HistoryStep',
+                       'Delta',
+                       'DescribeReply']} })
+    narrative_entries: int = Field(default=..., ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['ImportReply', 'DescribeReply']} })
+    recovered: list[str] = Field(default=..., description="""What opening the plot had to repair after a crash, for the analyst (NFR-10).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotReply']} })
+    base: PlotBase = Field(default=..., description="""Where the plot's history stands now.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
+    latest: int = Field(default=..., description="""How many steps the history holds.""", ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['RevisionShown',
+                       'HistoryHead',
+                       'PlotReply',
+                       'OpenRevisionReply']} })
 
     @field_validator('start')
     def pattern_start(cls, v):
@@ -17605,7 +18675,11 @@ class SensorRow(ConfiguredBaseModel):
 class SensorsReply(PlotReply):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
-    sensors: list[SensorRow] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TmaView', 'SensorPreview', 'SensorsReply', 'SensorImportReply']} })
+    sensors: list[SensorRow] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TmaView',
+                       'SensorPreview',
+                       'DescribeReply',
+                       'SensorsReply',
+                       'SensorImportReply']} })
     recovered: list[str] = Field(default=..., description="""What opening the plot had to repair after a crash, for the analyst (NFR-10).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotReply']} })
     base: PlotBase = Field(default=..., description="""Where the plot's history stands now.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotParams', 'PlotReply']} })
     latest: int = Field(default=..., description="""How many steps the history holds.""", ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['RevisionShown',
@@ -17659,6 +18733,7 @@ class ResolveAmbiguityParams(PlotChangeParams, AmbiguityResolution):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -17740,6 +18815,7 @@ class ImportSensorParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -17799,7 +18875,11 @@ class ImportSensorParams(PlotChangeParams):
 class SensorImportReply(PlotChangeReply):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
-    sensors: list[str] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TmaView', 'SensorPreview', 'SensorsReply', 'SensorImportReply']} })
+    sensors: list[str] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TmaView',
+                       'SensorPreview',
+                       'DescribeReply',
+                       'SensorsReply',
+                       'SensorImportReply']} })
     cuts: int = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TmaSensorRow',
                        'TmaSuggestion',
                        'TmaSolutionRow',
@@ -17876,6 +18956,7 @@ class SetArrayOffsetParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -17954,6 +19035,7 @@ class CutsParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -18034,6 +19116,7 @@ class TmaResidualsParams(PlotParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -18173,6 +19256,8 @@ class TmaCreateParams(PlotChangeParams, TmaRequest):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     colour: Optional[str] = Field(default=None, description="""The solution track's colour, lower-case hex RGB; left out, Debrief's TMA colour.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TmaRequest',
                        'TrackStyle',
@@ -18190,6 +19275,7 @@ class TmaCreateParams(PlotChangeParams, TmaRequest):
                        'TimelineEntry',
                        'SetColourParams',
                        'SensorRow',
+                       'TrackDescribed',
                        'FixMarkChanges']} })
     range: Optional[Length] = Field(default=None, description="""First guess by form: how far along the first cut's bearing, from where it was taken, the solution starts.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TmaRequest',
                        'SensorCutProperties',
@@ -18222,6 +19308,7 @@ class TmaCreateParams(PlotChangeParams, TmaRequest):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -18362,6 +19449,8 @@ class TmaSuggestParams(PlotParams, TmaRequest):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     colour: Optional[str] = Field(default=None, description="""The solution track's colour, lower-case hex RGB; left out, Debrief's TMA colour.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TmaRequest',
                        'TrackStyle',
@@ -18379,6 +19468,7 @@ class TmaSuggestParams(PlotParams, TmaRequest):
                        'TimelineEntry',
                        'SetColourParams',
                        'SensorRow',
+                       'TrackDescribed',
                        'FixMarkChanges']} })
     range: Optional[Length] = Field(default=None, description="""First guess by form: how far along the first cut's bearing, from where it was taken, the solution starts.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TmaRequest',
                        'SensorCutProperties',
@@ -18403,6 +19493,7 @@ class TmaSuggestParams(PlotParams, TmaRequest):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -18616,6 +19707,7 @@ class TmaSplitLegParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -18728,6 +19820,7 @@ class TmaExcludeCutParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -18824,6 +19917,7 @@ class EditTrackParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -18934,6 +20028,7 @@ class SplitTrackParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -19049,6 +20144,8 @@ class MergeTracksParams(PlotChangeParams):
                        'SensorPreview',
                        'NarrativeTally',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'MergeTracksParams']} })
     allow_newer_schema: Optional[bool] = Field(default=None, description="""The analyst agreed to writing a newer schema into the catalogue (SUB-35).""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlotChangeParams',
                        'SetTagsParams',
@@ -19062,6 +20159,7 @@ class MergeTracksParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -19157,6 +20255,7 @@ class FindJumpsParams(PlotParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -19358,6 +20457,7 @@ class RemoveJumpsParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -19453,6 +20553,7 @@ class SmoothingPreviewParams(PlotParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -19556,6 +20657,7 @@ class SmoothTrackParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -19772,6 +20874,7 @@ class FixMarkChanges(ConfiguredBaseModel):
                        'TimelineEntry',
                        'SetColourParams',
                        'SensorRow',
+                       'TrackDescribed',
                        'FixMarkChanges']} })
     label: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['FixMark',
                        'SensorCutProperties',
@@ -19858,6 +20961,7 @@ class MarkFixParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -19934,6 +21038,7 @@ class CoverageParams(PlotParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -20089,6 +21194,7 @@ class TakeNewDataParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -20261,6 +21367,7 @@ class SetSourcePreferenceParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -20360,6 +21467,7 @@ class LinkTracksParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -20441,6 +21549,7 @@ class DismissNewDataParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -20512,6 +21621,7 @@ class ClearReviewFlagParams(PlotChangeParams):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -20575,6 +21685,7 @@ class FigureIdParams(ConfiguredBaseModel):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -20674,6 +21785,8 @@ class FigureIdReply(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -20751,6 +21864,7 @@ class ExportImageParams(ConfiguredBaseModel):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -20838,6 +21952,8 @@ class ExportImageParams(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -20955,6 +22071,8 @@ class StampedImage(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -21071,6 +22189,8 @@ class ExportedImage(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -21182,6 +22302,8 @@ class FindImageSourceParams(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -21223,6 +22345,8 @@ class TracedImage(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -21281,6 +22405,7 @@ class OpenRevisionParams(ConfiguredBaseModel):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -21362,6 +22487,8 @@ class OpenRevisionParams(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -21493,6 +22620,8 @@ class HostRequest(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -21521,6 +22650,7 @@ class HostRequest(ConfiguredBaseModel):
                        'PlotInStore',
                        'BrowserCatalogue',
                        'PlotParams',
+                       'PlotsParams',
                        'CreateCatalogueReply',
                        'SaveResultParams',
                        'SaveResultReply',
@@ -21633,6 +22763,8 @@ class HostAnswerParams(ConfiguredBaseModel):
                        'NarrativeRow',
                        'SensorCutRow',
                        'SensorRow',
+                       'TrackDescribed',
+                       'AnnotationDescribed',
                        'FigureIdReply',
                        'ExportImageParams',
                        'StampedImage',
@@ -21878,6 +23010,9 @@ ToolsForSelectionParams.model_rebuild()
 ToolsForSelectionReply.model_rebuild()
 StoreListed.model_rebuild()
 StoresReply.model_rebuild()
+PlotsParams.model_rebuild()
+PlotListed.model_rebuild()
+PlotsReply.model_rebuild()
 CreateCatalogueParams.model_rebuild()
 CreateCatalogueReply.model_rebuild()
 SetTagsParams.model_rebuild()
@@ -21939,6 +23074,10 @@ NarrativeReply.model_rebuild()
 SensorsParams.model_rebuild()
 SensorCutRow.model_rebuild()
 SensorRow.model_rebuild()
+DescribeParams.model_rebuild()
+TrackDescribed.model_rebuild()
+AnnotationDescribed.model_rebuild()
+DescribeReply.model_rebuild()
 SensorsReply.model_rebuild()
 ResolveAmbiguityParams.model_rebuild()
 ImportSensorParams.model_rebuild()

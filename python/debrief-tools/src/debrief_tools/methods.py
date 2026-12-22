@@ -25,9 +25,9 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
-from typing import Any, ClassVar, Self, TypeVar
+from typing import Annotated, Any, ClassVar, Self, TypeVar
 
-from pydantic import BaseModel, ConfigDict, PlainValidator, ValidationError
+from pydantic import BaseModel, ConfigDict, PlainValidator, ValidationError, WithJsonSchema
 
 from debrief_schemas import class_problems
 from debrief_tools.rpc import INVALID_PARAMS, RpcError
@@ -104,6 +104,33 @@ def shaped(model: type[BaseModel]) -> PlainValidator:
     return PlainValidator(_an_object, json_schema_input_type=model)
 
 
+def passed_on(words: str) -> PlainValidator:
+    """An object one method answered, passed whole to another. tools/list says so in a
+    line: spelling out a cross-plot result took more of an agent's context than every
+    other tool together (TL-15). Its class is in the schema (rpc.yaml), and it is read there."""
+    return PlainValidator(
+        _an_object,
+        json_schema_input_type=Annotated[
+            dict[str, Any], WithJsonSchema({"type": "object", "description": words})
+        ],
+    )
+
+
+def _plain(schema: Any, *, names: bool = False) -> Any:
+    """A JSON Schema without what only its generator reads: LinkML's own notes, and the
+    titles Pydantic makes from each name. names: the object maps names to schemas (its
+    keys are parameters, one of which may be called title)."""
+    if isinstance(schema, list):
+        return [_plain(part) for part in schema]
+    if not isinstance(schema, dict):
+        return schema
+    return {
+        key: _plain(part, names=not names and key in ("properties", "$defs"))
+        for key, part in schema.items()
+        if names or key not in ("linkml_meta", "title")
+    }
+
+
 @dataclass(frozen=True)
 class Method:
     """One JSON-RPC method of the tool service."""
@@ -120,6 +147,9 @@ class Method:
     # Runs on one plot (store, item, base), inside its history (SUB-21, SUB-28): the
     # handler takes a service.PlotCall rather than the service.
     history: bool = False
+    # Writes something other than the plot it names: a catalogue, the configuration, a
+    # file. Neither writes nor this, a method only reads (reads_only).
+    writes_elsewhere: bool = False
     # May send a request over MAX_BODY_BYTES (an exported image).
     large: bool = False
     # Part of the protocol, not a tool: MCP's own (initialize, ping, tools/list,
@@ -130,6 +160,12 @@ class Method:
     # takes one of several shapes names each. None for MCP's own methods.
     request: type[BaseModel] | None = None
     reply: type[BaseModel] | tuple[type[BaseModel], ...] | None = None
+
+    @property
+    def reads_only(self) -> bool:
+        """Changes nothing the analyst has: MCP's readOnlyHint, by which a client tells the
+        calls to run at once from those to ask about."""
+        return not (self.writes or self.writes_elsewhere)
 
     @property
     def replies(self) -> tuple[type[BaseModel], ...]:
@@ -157,9 +193,10 @@ class Method:
     def input_schema(self) -> dict[str, Any]:
         """A JSON Schema of the parameters this method takes, as tools/list offers it."""
         schema = (
-            self.params.model_json_schema() if self.params else {"type": "object", "properties": {}}
+            _plain(self.params.model_json_schema())
+            if self.params
+            else {"type": "object", "properties": {}}
         )
-        schema.pop("title", None)
         properties: dict[str, Any] = schema.setdefault("properties", {})
         required: list[str] = schema.setdefault("required", [])
         if self.history:
@@ -167,6 +204,8 @@ class Method:
             properties["item"] = {"type": "string", "description": "Plot id."}
             properties["base"] = {
                 "type": "object",
+                "description": "The base the plot's last reply gave, to refuse the call if "
+                "the plot has changed since.",
                 "required": ["current", "plot_hash"],
                 "properties": {"current": {"type": "integer"}, "plot_hash": {"type": "string"}},
             }
@@ -180,6 +219,7 @@ class Method:
                     "name": {"type": "string"},
                     "model": {"type": "string"},
                 },
+                "description": "Who is asking, recorded with the change.",
             }
             required.append("agent")
         return schema
@@ -199,6 +239,7 @@ class Method:
             "name": self.tool_name,
             "description": self.does,
             "inputSchema": self.input_schema(),
+            "annotations": {"readOnlyHint": self.reads_only},
             "_meta": {
                 "debrief/method": {
                     "method": self.name,
