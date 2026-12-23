@@ -372,9 +372,9 @@ describe("the Outline in both front ends (PAR-16)", { timeout: 60_000 }, () => {
     });
   }
 
-  it("says the same with no plot open: VS Code's welcome view is the model's", () => {
+  it("says the same with no plot open: VS Code's welcome view is the model's, then its link to Catalogues in the Explorer (§5)", () => {
     const manifest = JSON.parse(readFileSync(path.join(repo, "vscode", "package.json"), "utf8")) as { contributes: { viewsWelcome: { view: string; contents: string }[] } };
-    expect(manifest.contributes.viewsWelcome.find((w) => w.view === "debrief.outline")?.contents).toBe(NO_PLOT);
+    expect(manifest.contributes.viewsWelcome.find((w) => w.view === "debrief.outline")?.contents).toBe(`${NO_PLOT}\n[Show Catalogues in the Explorer](command:debrief.catalogues.focus)`);
     expect(new OutlineModel().emptyText).toBe(NO_PLOT);
   });
 });
@@ -911,7 +911,7 @@ describe("the Catalogues in both front ends (PAR-16)", () => {
     });
   }
 
-  it("says the same with no catalogue: VS Code's welcome view is the model's", () => {
+  it("says the same with no catalogue: VS Code's welcome view is the model's, then its link to Catalogues in the Explorer (§5)", () => {
     const welcome = (manifest.contributes as unknown as { viewsWelcome: { view: string; contents: string }[] }).viewsWelcome.find((w) => w.view === "debrief.catalogues")!.contents;
     expect(welcome).toBe(WELCOME.map((line) => (line.action ? `[${line.text}](command:${line.action})` : line.text)).join("\n"));
     const list = new FakeElement("ul");

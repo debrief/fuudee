@@ -1,7 +1,7 @@
 /**
  * How long Debrief takes to start, for the measurements in
  * docs/notes/webview-startup.md: the extension's activation, and for each webview
- * (the three sidebar views and the map) when VS Code asked for it, when its page
+ * (the Time, Tote and Timeline views and the map) when VS Code asked for it, when its page
  * was set, when the page said it was ready, and when it was first shown something.
  *
  * The extension's own marks cost a clock read each and are always taken; tests and

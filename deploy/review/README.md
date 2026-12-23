@@ -12,7 +12,7 @@ Nothing persists. Every start copies a fresh workspace from the image, so a rest
 | [`app.json`](../../app.json) | Tells a pipeline how to make a review app (below) |
 | [`review.Dockerfile`](../../review.Dockerfile) | At the repository root, because Heroku builds with the Dockerfile's folder as its context. Packages the extension as a VSIX, installs Debrief's Python packages from `uv.lock` on Python 3.12, builds the sample catalogue and installs the extension into code-server 4.141 (VS Code 1.141) |
 | `start.sh` | Copies the seed to `/tmp/debrief-review` and starts code-server on `$PORT` behind `$PASSWORD`, or open to all without one. Marks it a review copy (`DEBRIEF_REVIEW`), so the status bar names the build |
-| `settings.json` | The reviewers' VS Code settings: Debrief's Python, no telemetry, no update checks, no AI features, no secondary side bar (empty with AI off) |
+| `settings.json` | The reviewers' VS Code settings: Debrief's Python, no telemetry, no update checks, no AI features, no right side bar until a plot is opened, when Debrief shows it |
 
 ## Deploying
 

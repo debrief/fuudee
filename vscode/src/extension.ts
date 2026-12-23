@@ -35,6 +35,7 @@ import { BEARINGS_WINDOW, BearingsHost, type PoppedOut } from "./panels/bearings
 import { TIMELINE_VIEW, TimelineView } from "./panels/timelineview.js";
 import { COVERAGE_VIEW, CoverageView } from "./panels/coverageview.js";
 import { registerView } from "./panels/webviewhost.js";
+import { showSideBars } from "./sidebars.js";
 import { startup, type StartupSnapshot } from "./startup.js";
 import { toteMenu, withMapLines, withPrimary, withSecondaries } from "../webview/totelogic.js";
 import { CONFLICT, NEEDS_CONFIRMATION, NEWER_SCHEMA, ServiceError, ToolService, type Agent, type AnnotationChange, type NarrativeChange, type ExportedImage, type HostRequest, type OpenedView, type ToolListing, type TracedImage, type TrackChange } from "./service.js";
@@ -115,7 +116,7 @@ export interface DebriefApi {
   toolsProblem: () => string | undefined;
   /** How many features the map says are hidden, for tests and agents. */
   hiddenOnMap: () => number | undefined;
-  /** Whether the time controller in the sidebar has loaded, for tests and agents. */
+  /** Whether the time controller in the side bar has loaded, for tests and agents. */
   timeControllerShowing: () => boolean;
   /** How the map was last told to draw tracks outside the window, for tests and agents. */
   mapContext: () => string | undefined;
@@ -125,9 +126,9 @@ export interface DebriefApi {
   mapOutlineRow: () => MapPanel["outlineRow"];
   /** How many times the plot's view has been read again after a change on disk, for tests. */
   viewChecks: () => number;
-  /** Whether the Tote view in the sidebar has loaded, for tests and agents. */
+  /** Whether the Tote view in the right side bar has loaded, for tests and agents. */
   toteShowing: () => boolean;
-  /** Whether the Timeline view in the sidebar has loaded, for tests and agents. */
+  /** Whether the Timeline view in the panel has loaded, for tests and agents. */
   timelineShowing: () => boolean;
   /**
    * The Outline's rows under a row's, by its key (a track's sensors, CAP-22; a sensor's cuts, a
@@ -343,7 +344,7 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
   );
 
   const map = new MapPanel(context.extensionUri, session, log);
-  // The time controller, at the top of the sidebar; it saves the window when the analyst lets go.
+  // The time controller, at the top of Debrief's side bar; it saves the window when the analyst lets go.
   const timeView = new TimeView(
     context.extensionUri,
     session,
@@ -1356,10 +1357,13 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
     }
     const read = openPlot(store, itemId);
     const opened = { ...read, plot: shown ?? read.plot, base, latest, viewHash };
+    const first = !session.current;
     session.setPlot(opened, keep);
     watch(opened);
     catalogues.refresh();
     await refreshHistory();
+    // Debrief's side bars in sight, the plot perhaps opened from the Explorer; the map takes the keyboard back.
+    if (!keep) await showSideBars(first, context.workspaceState, (id) => vscode.commands.executeCommand(id), log);
     if (recovered.length) {
       void vscode.window.showWarningMessage(`${opened.item.properties.title ?? itemId}: ${recovered.join(" ")}`);
     }
@@ -2256,6 +2260,7 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
   // --- Collation from the Catalogues tree and the Command Palette (CAP-08 to CAP-12) -----
   // The shared registration (webview/panels/flows/collation.ts): a tree row names the plot or track; agents and tests may name the item.
   registerCollation(host, collationHost);
+  command("debrief.showTimeline", () => vscode.commands.executeCommand(`${TIMELINE_VIEW}.focus`));
   command("debrief.showCoverage", () => vscode.commands.executeCommand(`${COVERAGE_VIEW}.focus`));
   // For agents and tests: anything Coverage can ask, without the page.
   command("debrief.collate", (ask: CoverageAsk) => collate(ask));
