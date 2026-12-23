@@ -1,0 +1,23 @@
+{
+ "shots": [
+  {
+   "source": "guides/interaction-models/tma.md",
+   "url": "guides/interaction-models/tma/",
+   "title": "TMA solutions",
+   "file": "guides-interaction-models-tma.png"
+  },
+  {
+   "source": "guides/interaction-models/track-operations.md",
+   "url": "guides/interaction-models/track-operations/",
+   "title": "Track operations",
+   "file": "guides-interaction-models-track-operations.png"
+  },
+  {
+   "source": "guides/interaction-models/walkthroughs.md",
+   "url": "guides/interaction-models/walkthroughs/",
+   "title": "Walkthroughs",
+   "file": "guides-interaction-models-walkthroughs.png"
+  }
+ ],
+ "more": 0
+}
