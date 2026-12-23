@@ -1,5 +1,7 @@
 {
+ "blog/category/practice.md": "blog/category/practice/",
  "blog/index.md": "blog/",
+ "blog/posts/2026-12-23-can-a-language-model-drive-debrief.md": "blog/2026/12/23/can-a-language-model-drive-debrief/",
  "guides/glossary.md": "guides/glossary/",
  "guides/index.md": "guides/",
  "guides/interaction-models/annotations.md": "guides/interaction-models/annotations/",
