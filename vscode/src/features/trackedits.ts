@@ -6,7 +6,7 @@
  */
 import * as vscode from "vscode";
 import type { LineStringGeometry, Speed, TimeRange, TrackEdit } from "@debrief/schemas";
-import { formatBearing, formatPosition, formatQuantity, parsePosition, POSITION_EXAMPLE, UNIT_LABELS, reckoningOf, legExtent, type Anchor } from "@debrief/kernel";
+import { formatBearing, formatPosition, formatQuantity, parsePosition, POSITION_EXAMPLE, UNIT_LABELS, reckoningOf, type Anchor } from "@debrief/kernel";
 import { defaultPivotIndex, describeDistance, describeSpeed, describeTurn, FIX_PROMPT, FIX_PROMPT_DR, fixIndexAt, fixMeans, fixToEdit, jumpSpeed, legNow, mergedName, mergePlan, periodIndices, readBearing, readDistance, readSpeed, readTurn } from "../../webview/trackedit.js";
 import { MODE_LABELS, type PlottingMode } from "../importmode.js";
 import { count, describeTimes, settings as displaySettings } from "../format.js";
@@ -17,6 +17,7 @@ import type { PlotFeature } from "../hidden.js";
 import type { CleanChange, ToolService, TrackChange } from "../service.js";
 import type { Session } from "../session.js";
 import type { MapPanel } from "../panels/map.js";
+import { featureIdsOfPicks, type FormLeg, type OutlinePick } from "../../webview/outlinemodel.js";
 import type { Target } from "../../webview/panels/flows/register.js";
 import type { EditGiven, FixMoveGiven, JumpsGiven, MarkGiven, MergeGiven, PlottingModeGiven, PlottingModeOptions, SmoothGiven, SplitGiven, TrackEditsHost, TrackTarget } from "../../webview/panels/flows/tracks.js";
 
@@ -34,22 +35,35 @@ export interface TrackEditsDeps {
   cleanTrack(change: CleanChange): Promise<{ problem?: string; summary?: string }>;
   trackTarget(target?: string | Target): TrackFeature | undefined;
   trackById(id?: string): TrackFeature | undefined;
+  /** The Outline's rows a command was run on: those named, or the menu's with the others chosen; undefined when it names none. */
+  picksRunOn(target?: TrackTarget, others?: unknown): OutlinePick[] | undefined;
+  /** The leg the forms offer for a track run on these rows (none: the Outline's selection), if it is a solution split into legs. */
+  legOffered(track: TrackFeature, run?: readonly OutlinePick[]): FormLeg | undefined;
 }
 
 export function trackEditCommands(deps: TrackEditsDeps) {
-  const { session, map, report, changeTrack, cleanTrack, trackTarget, trackById } = deps;
+  const { session, map, report, changeTrack, cleanTrack, trackTarget, trackById, picksRunOn, legOffered } = deps;
   const trackDone = (done: { problem?: string }) => {
     report(done.problem);
     return done;
   };
-  /** What a move or rotation changes: the whole track, or only its fixes in the time window shown. */
-  async function chooseExtent(track: TrackFeature, verb: string): Promise<{ period?: TimeRange } | undefined> {
+  /**
+   * What a move, rotation, shear or stretch was run on: its one track (a leg's row, its solution), the
+   * Outline's rows, and the change given, if any. From a menu with several rows selected, VS Code gives
+   * them all second, where an agent gives the change.
+   */
+  const runOn = (target?: TrackTarget, second?: EditGiven | readonly unknown[]) => {
+    const rows = picksRunOn(target, second);
+    const given = second && typeof second === "object" && !Array.isArray(second) ? (second as EditGiven) : undefined;
+    return { track: trackTarget(rows?.length ? { ids: featureIdsOfPicks(rows) } : target), rows, given };
+  };
+  /** What a move or rotation changes: the whole track, or only its fixes in the time window shown, or one leg. */
+  async function chooseExtent(track: TrackFeature, verb: string, rows?: readonly OutlinePick[]): Promise<{ period?: TimeRange } | undefined> {
     const window = session.time?.range;
     const { times } = track.properties;
     const whole = { label: "Whole track", description: describeTimes(times[0], times.at(-1)), period: undefined as TimeRange | undefined };
-    // A TMA solution split into legs: the leg current time is in, as This leg drags it on the map.
-    const tma = (track.properties as { tma?: { leg_starts?: string[] | null } }).tma;
-    const leg = tma ? legExtent(times, tma.leg_starts, session.time ? Date.parse(session.time.current) : undefined) : undefined;
+    // A TMA solution split into legs: the leg chosen in the Outline, or the one current time is in, as This leg drags it on the map.
+    const leg = legOffered(track, rows);
     if (!window && !leg) return {};
     const inWindow = window ? periodIndices(times.map(Date.parse), { start: Date.parse(window.start), end: Date.parse(window.end) }).length : 0;
     const items = [
@@ -59,7 +73,7 @@ export function trackEditCommands(deps: TrackEditsDeps) {
             {
               label: "This leg",
               description: `Leg ${leg.leg} of ${leg.legs} · ${describeTimes(leg.period.start, leg.period.end)}`,
-              detail: "The leg current time is in; the other legs stay where they are.",
+              detail: `The leg ${leg.why}; the other legs stay where they are.`,
               period: leg.period as TimeRange | undefined,
             },
           ]
@@ -75,6 +89,8 @@ export function trackEditCommands(deps: TrackEditsDeps) {
           ]
         : []),
     ];
+    // Run on a leg, that leg comes first, so Enter takes it.
+    if (leg?.chosen) items.unshift(...items.splice(1, 1));
     const picked = await vscode.window.showQuickPick(items, { title: `${verb} ${track.properties.name}`, placeHolder: `What of ${track.properties.name} to ${verb.toLowerCase()}?` });
     return picked && { period: picked.period };
   }
@@ -85,12 +101,12 @@ export function trackEditCommands(deps: TrackEditsDeps) {
   };
 
   // "Move track…": what moves, the distance and the bearing. With a change given, no questions.
-  const moveCommand = async (target?: TrackTarget, given?: EditGiven) => {
-    const track = trackTarget(target);
+  const moveCommand = async (target?: TrackTarget, second?: EditGiven | readonly unknown[]) => {
+    const { track, rows, given } = runOn(target, second);
     if (!track) return { problem: report("Select one track to move.") };
     const name = track.properties.name;
-    if (given && typeof given === "object") return trackDone(await changeTrack({ kind: "edit", feature: track.id, edit: { ...given, action: "move" } }));
-    const extent = await chooseExtent(track, "Move");
+    if (given) return trackDone(await changeTrack({ kind: "edit", feature: track.id, edit: { ...given, action: "move" } }));
+    const extent = await chooseExtent(track, "Move", rows);
     if (!extent) return {};
     const distanceText = await vscode.window.showInputBox({
       title: `Move ${name}`,
@@ -118,16 +134,16 @@ export function trackEditCommands(deps: TrackEditsDeps) {
     return trackDone(await changeTrack({ kind: "edit", feature: track.id, edit }));
   };
   // "Rotate track…": what turns, about which pivot, and by how much. With a change given, no questions.
-  const rotateCommand = async (target?: TrackTarget, given?: EditGiven) => {
-    const track = trackTarget(target);
+  const rotateCommand = async (target?: TrackTarget, second?: EditGiven | readonly unknown[]) => {
+    const { track, rows, given } = runOn(target, second);
     if (!track) return { problem: report("Select one track to rotate.") };
     const name = track.properties.name;
     const current = session.time?.current;
-    if (given && typeof given === "object") {
+    if (given) {
       const edit: TrackEdit = { ...given, action: "rotate" };
       return trackDone(await changeTrack({ kind: "edit", feature: track.id, edit, ...(current && !edit.pivot && { current_time: current }) }));
     }
-    const extent = await chooseExtent(track, "Rotate");
+    const extent = await chooseExtent(track, "Rotate", rows);
     if (!extent) return {};
     const times = track.properties.times.map(Date.parse);
     const positions = track.geometry.coordinates as [number, number][];
@@ -202,12 +218,12 @@ export function trackEditCommands(deps: TrackEditsDeps) {
     return meaning(read, () => describeSpeed(read as { value: number; unit: string }, displaySettings));
   };
   // "Shear track…": what changes, which end is held, and the course and speed the rest then makes good. With a change given, no questions.
-  const shearCommand = async (target?: TrackTarget, given?: EditGiven) => {
-    const track = trackTarget(target);
+  const shearCommand = async (target?: TrackTarget, second?: EditGiven | readonly unknown[]) => {
+    const { track, rows, given } = runOn(target, second);
     if (!track) return { problem: report("Select one track to shear.") };
     const name = track.properties.name;
-    if (given && typeof given === "object") return trackDone(await changeTrack({ kind: "edit", feature: track.id, edit: { ...given, action: "shear" } }));
-    const extent = await chooseExtent(track, "Shear");
+    if (given) return trackDone(await changeTrack({ kind: "edit", feature: track.id, edit: { ...given, action: "shear" } }));
+    const extent = await chooseExtent(track, "Shear", rows);
     if (!extent) return {};
     const held = await chooseAnchor(track, "Shear", extent.period);
     if (!held) return {};
@@ -235,12 +251,12 @@ export function trackEditCommands(deps: TrackEditsDeps) {
     return trackDone(await changeTrack({ kind: "edit", feature: track.id, edit }));
   };
   // "Stretch track…": what changes, which end is held, and the speed the rest then makes good, on the same course. With a change given, no questions.
-  const stretchCommand = async (target?: TrackTarget, given?: EditGiven) => {
-    const track = trackTarget(target);
+  const stretchCommand = async (target?: TrackTarget, second?: EditGiven | readonly unknown[]) => {
+    const { track, rows, given } = runOn(target, second);
     if (!track) return { problem: report("Select one track to stretch.") };
     const name = track.properties.name;
-    if (given && typeof given === "object") return trackDone(await changeTrack({ kind: "edit", feature: track.id, edit: { ...given, action: "stretch" } }));
-    const extent = await chooseExtent(track, "Stretch");
+    if (given) return trackDone(await changeTrack({ kind: "edit", feature: track.id, edit: { ...given, action: "stretch" } }));
+    const extent = await chooseExtent(track, "Stretch", rows);
     if (!extent) return {};
     const held = await chooseAnchor(track, "Stretch", extent.period);
     if (!held) return {};

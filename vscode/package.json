@@ -7,7 +7,7 @@
   "license": "EPL-2.0",
   "private": true,
   "engines": {
-    "vscode": "^1.95.0"
+    "vscode": "^1.106.0"
   },
   "categories": ["Visualization", "Data Science"],
   "main": "./dist/extension.js",
@@ -17,20 +17,30 @@
       "activitybar": [
         {"id": "debrief", "title": "Debrief", "icon": "media/debrief.svg"}
       ],
+      "secondarySidebar": [
+        {"id": "debrief-analysis", "title": "Debrief analysis", "icon": "media/debrief.svg"}
+      ],
       "panel": [
+        {"id": "debrief-timeline", "title": "Timeline", "icon": "media/debrief.svg"},
         {"id": "debrief-bearings", "title": "Bearings", "icon": "media/debrief.svg"}
       ]
     },
     "views": {
+      "explorer": [
+        {"id": "debrief.catalogues", "name": "Catalogues"}
+      ],
       "debrief": [
-        {"type": "webview", "id": "debrief.time", "name": "Time"},
-        {"type": "webview", "id": "debrief.tote", "name": "Tote", "visibility": "collapsed"},
-        {"id": "debrief.catalogues", "name": "Catalogues"},
-        {"type": "webview", "id": "debrief.coverage", "name": "Coverage", "visibility": "collapsed"},
-        {"id": "debrief.outline", "name": "Outline"},
-        {"type": "webview", "id": "debrief.timeline", "name": "Timeline"},
-        {"id": "debrief.tools", "name": "Tools"},
-        {"id": "debrief.history", "name": "History"}
+        {"type": "webview", "id": "debrief.time", "name": "Time", "initialSize": 3},
+        {"id": "debrief.outline", "name": "Outline", "initialSize": 5},
+        {"id": "debrief.tools", "name": "Tools", "initialSize": 3}
+      ],
+      "debrief-analysis": [
+        {"type": "webview", "id": "debrief.tote", "name": "Tote", "initialSize": 3},
+        {"type": "webview", "id": "debrief.coverage", "name": "Coverage", "initialSize": 2},
+        {"id": "debrief.history", "name": "History", "initialSize": 2}
+      ],
+      "debrief-timeline": [
+        {"type": "webview", "id": "debrief.timeline", "name": "Timeline"}
       ],
       "debrief-bearings": [
         {"type": "webview", "id": "debrief.bearings", "name": "Bearings"}
@@ -43,7 +53,7 @@
       },
       {
         "view": "debrief.outline",
-        "contents": "Open a plot from a catalogue to see its tracks, annotations and sensor data here."
+        "contents": "Open a plot from a catalogue to see its tracks, annotations and sensor data here.\n[Show Catalogues in the Explorer](command:debrief.catalogues.focus)"
       },
       {
         "view": "debrief.history",
@@ -59,7 +69,7 @@
           {
             "id": "explore.open",
             "title": "Open a copy of serial 1",
-            "description": "Serial 1 of the sample exercise, 15 Jun 2023 from 08:00Z to 12:00Z: BLUE ONE gains RED ONE, a submarine, among merchant traffic east of Chesapeake Bay. You work on a copy, titled Serial 1: Open and explore a serial, so the sample itself never changes.\n\nThe copy goes into a catalogue of its own, Walkthrough: Open and explore a serial, in Catalogues.\n\n**Keyboard:** Tab to the button and press Enter.\n\n[Open a copy of serial 1](command:debrief.walkthrough.open?%5B%22explore%22%5D)",
+            "description": "Serial 1 of the sample exercise, 15 Jun 2023 from 08:00Z to 12:00Z: BLUE ONE gains RED ONE, a submarine, among merchant traffic east of Chesapeake Bay. You work on a copy, titled Serial 1: Open and explore a serial, so the sample itself never changes.\n\nThe copy goes into a catalogue of its own, Walkthrough: Open and explore a serial, in Catalogues, in the Explorer.\n\n**Keyboard:** Tab to the button and press Enter.\n\n[Open a copy of serial 1](command:debrief.walkthrough.open?%5B%22explore%22%5D)",
             "media": {
               "svg": "media/walkthroughs/explore-open.svg",
               "altText": "The map of serial 1: BLUE ONE in blue and RED ONE in red among grey merchant tracks."
@@ -71,7 +81,7 @@
           {
             "id": "explore.time",
             "title": "Move current time",
-            "description": "Drag the slider under the large current time in the time controller. Each track's position at that time is marked on the map with a square in its colour. **▶** plays; at 60× a minute of the exercise passes each second. The strip beneath is the whole plot: drag the shaded band, or its edges, to narrow what is drawn in full.\n\nThe time controller is **Time**, at the top of the Debrief sidebar.\n\n**Keyboard:** Tab to **Current time**, the slider; ← and → step it, Page Up and Page Down step further, Home and End go to the window's ends. Space plays and pauses.\n\n[Show the time controller](command:debrief.walkthrough.do?%5B%22explore%22%2C%22debrief.time.focus%22%5D)",
+            "description": "Drag the slider under the large current time in the time controller. Each track's position at that time is marked on the map with a square in its colour. **▶** plays; at 60× a minute of the exercise passes each second. The strip beneath is the whole plot: drag the shaded band, or its edges, to narrow what is drawn in full.\n\nThe time controller is **Time**, at the top of the Debrief side bar, on the left.\n\n**Keyboard:** Tab to **Current time**, the slider; ← and → step it, Page Up and Page Down step further, Home and End go to the window's ends. Space plays and pauses.\n\n[Show the time controller](command:debrief.walkthrough.do?%5B%22explore%22%2C%22debrief.time.focus%22%5D)",
             "media": {
               "svg": "media/walkthroughs/explore-time.svg",
               "altText": "The time controller under the map, with each track's position at current time marked by a square."
@@ -83,7 +93,7 @@
           {
             "id": "explore.select",
             "title": "Select tracks in the Outline",
-            "description": "Click **BLUE ONE** in the Outline, then Ctrl-click **RED ONE** to add it (Cmd-click on macOS); Shift-click selects every row from the last one clicked, a range. The map outlines what is selected, and the tools offered change with the selection: with two tracks, **Closest approach** is on offer. The buttons above the Outline hide or show what is selected, colour it, select all, select a row's children, or clear the selection.\n\n**Outline** is in the Debrief sidebar.\n\n**Keyboard:** ↑ and ↓ move through the Outline; Enter selects, Ctrl+Shift+Enter adds to the selection (Cmd+Shift+Enter on macOS).\n\n[Show the Outline](command:debrief.walkthrough.do?%5B%22explore%22%2C%22debrief.outline.focus%22%5D)",
+            "description": "Click **BLUE ONE** in the Outline, then Ctrl-click **RED ONE** to add it (Cmd-click on macOS); Shift-click selects every row from the last one clicked, a range. The map outlines what is selected, and the tools offered change with the selection: with two tracks, **Closest approach** is on offer. The buttons above the Outline hide or show what is selected, colour it, select all, select a row's children, or clear the selection.\n\n**Outline** is below the time controller, in the Debrief side bar.\n\n**Keyboard:** ↑ and ↓ move through the Outline; Enter selects, Ctrl+Shift+Enter adds to the selection (Cmd+Shift+Enter on macOS).\n\n[Show the Outline](command:debrief.walkthrough.do?%5B%22explore%22%2C%22debrief.outline.focus%22%5D)",
             "media": {
               "svg": "media/walkthroughs/explore-select.svg",
               "altText": "BLUE ONE and RED ONE selected on the map, the other tracks dimmed."
@@ -95,7 +105,7 @@
           {
             "id": "explore.tote",
             "title": "Compare tracks in the Tote",
-            "description": "In the Tote, choose **BLUE ONE** as the primary and add **RED ONE**. Each row is a measure, worked out at current time: range, true bearing, relative bearing (R to port, G to starboard), angle on the bow, bearing rate, and each track's course, speed and depth. Move current time and they follow.\n\n**Tote** is below the time controller; it starts folded.\n\n**Keyboard:** **Primary** and **Add** are lists: Tab to one, ↓ to choose. Or select one track in the Outline (Enter) and Shift+F10 opens its menu: **Set as Tote primary**, **Add to Tote**. Its Tote entries act on every track selected.\n\n[Show the Tote](command:debrief.walkthrough.do?%5B%22explore%22%2C%22debrief.tote.focus%22%5D)",
+            "description": "In the Tote, choose **BLUE ONE** as the primary and add **RED ONE**. Each row is a measure, worked out at current time: range, true bearing, relative bearing (R to port, G to starboard), angle on the bow, bearing rate, and each track's course, speed and depth. Move current time and they follow.\n\n**Tote** is at the top of the right side bar.\n\n**Keyboard:** **Primary** and **Add** are lists: Tab to one, ↓ to choose. Or select one track in the Outline (Enter) and Shift+F10 opens its menu: **Set as Tote primary**, **Add to Tote**. Its Tote entries act on every track selected.\n\n[Show the Tote](command:debrief.walkthrough.do?%5B%22explore%22%2C%22debrief.tote.focus%22%5D)",
             "media": {
               "svg": "media/walkthroughs/explore-tote.svg",
               "altText": "The Tote: a row for each measure, a column for BLUE ONE and one for RED ONE, with a thin line on the map between them."
@@ -107,7 +117,7 @@
           {
             "id": "explore.timeline",
             "title": "Read the narrative in the Timeline",
-            "description": "The Timeline lists BLUE ONE's, RED ONE's and exercise control's logs in one time order. Choose an entry: current time moves to it, and the entry is shown beside its track on the map. While playing, the list follows current time.\n\n**Timeline** is in the Debrief sidebar.\n\n**Keyboard:** ↑ and ↓ move through the list; Enter chooses an entry; / searches.\n\n[Show the Timeline](command:debrief.walkthrough.do?%5B%22explore%22%2C%22debrief.timeline.focus%22%5D)\n\n[Next walkthrough: Import and collate](command:debrief.walkthroughs?%5B%22collate%22%5D)",
+            "description": "The Timeline lists BLUE ONE's, RED ONE's and exercise control's logs in one time order. Choose an entry: current time moves to it, and the entry is shown beside its track on the map. While playing, the list follows current time.\n\n**Timeline** opens in the panel below the map, beside **Bearings**; the map's title bar has a button for it.\n\n**Keyboard:** ↑ and ↓ move through the list; Enter chooses an entry; / searches.\n\n[Show the Timeline](command:debrief.walkthrough.do?%5B%22explore%22%2C%22debrief.timeline.focus%22%5D)\n\n[Next walkthrough: Import and collate](command:debrief.walkthroughs?%5B%22collate%22%5D)",
             "media": {
               "svg": "media/walkthroughs/explore-timeline.svg",
               "altText": "The Timeline's entries in time order, the one at current time marked, and its text beside RED ONE on the map."
@@ -150,7 +160,7 @@
           {
             "id": "collate.coverage",
             "title": "See where each source has data",
-            "description": "In the catalogue, the log is marked **✦ New data**: imported after the plot, sharing a platform with it and with data in its period. **Coverage** shows each of the plot's tracks with a bar for every source of its data, the periods each covers filled in.\n\n**Coverage** is below Catalogues; it starts folded.\n\n**Keyboard:** Tab moves through Coverage's tracks, bars and lists.\n\n[Show Coverage](command:debrief.walkthrough.do?%5B%22collate%22%2C%22debrief.showCoverage%22%5D)",
+            "description": "In the catalogue, the log is marked **✦ New data**: imported after the plot, sharing a platform with it and with data in its period. **Coverage** shows each of the plot's tracks with a bar for every source of its data, the periods each covers filled in.\n\n**Coverage** is below the Tote, in the right side bar.\n\n**Keyboard:** Tab moves through Coverage's tracks, bars and lists.\n\n[Show Coverage](command:debrief.walkthrough.do?%5B%22collate%22%2C%22debrief.showCoverage%22%5D)",
             "media": {
               "svg": "media/walkthroughs/collate-coverage.svg",
               "altText": "Coverage: BLUE ONE with two bars, the plot's own data and the navigation log's, overlapping for part of the serial."
@@ -162,7 +172,7 @@
           {
             "id": "collate.take",
             "title": "Take the new data",
-            "description": "**Take** brings the log's data into the plot as one step: BLUE ONE gains fixes where it had none, and WATCHER, a contact the plot had not seen, is added. Undo takes it back.\n\n**Take** is in Coverage; or **Take data into the open plot…** on the log's menu in Catalogues.\n\n**Keyboard:** Tab to **Take** and press Enter.\n\n[Take the new data](command:debrief.walkthrough.do?%5B%22collate%22%2C%22debrief.takeNewData%22%5D)",
+            "description": "**Take** brings the log's data into the plot as one step: BLUE ONE gains fixes where it had none, and WATCHER, a contact the plot had not seen, is added. Undo takes it back.\n\n**Take** is in Coverage; or **Take data into the open plot…** on the log's menu in Catalogues, in the Explorer.\n\n**Keyboard:** Tab to **Take** and press Enter.\n\n[Take the new data](command:debrief.walkthrough.do?%5B%22collate%22%2C%22debrief.takeNewData%22%5D)",
             "media": {
               "svg": "media/walkthroughs/collate-take.svg",
               "altText": "BLUE ONE's track extended by the log's fixes, and WATCHER added."
@@ -308,7 +318,7 @@
           {
             "id": "annotate.trace",
             "title": "Find the image's source",
-            "description": "Change the plot, then find the image's source: type the ID from its corner (or choose the image file). Debrief opens the plot as it was when the image was exported, read-only, at the view and time exported. **Go to latest** returns to the plot as it is now.\n\n**Find source of image…** is on Catalogues' title bar menu.\n\n**Keyboard:** Type the ID and press Enter; on the map, Tab to **Go to latest** and press Enter.\n\n[Find source of image](command:debrief.walkthrough.do?%5B%22annotate%22%2C%22debrief.findImageSource%22%5D)\n\n[Next walkthrough: Bearings and TMA](command:debrief.walkthroughs?%5B%22tma%22%5D)",
+            "description": "Change the plot, then find the image's source: type the ID from its corner (or choose the image file). Debrief opens the plot as it was when the image was exported, read-only, at the view and time exported. **Go to latest** returns to the plot as it is now.\n\n**Find source of image…** is on Catalogues' title bar menu, in the Explorer.\n\n**Keyboard:** Type the ID and press Enter; on the map, Tab to **Go to latest** and press Enter.\n\n[Find source of image](command:debrief.walkthrough.do?%5B%22annotate%22%2C%22debrief.findImageSource%22%5D)\n\n[Next walkthrough: Bearings and TMA](command:debrief.walkthroughs?%5B%22tma%22%5D)",
             "media": {
               "svg": "media/walkthroughs/annotate-trace.svg",
               "altText": "The image's ID leading back to the plot, shown read-only at the step it was exported."
@@ -399,7 +409,7 @@
           {
             "id": "tma.legs",
             "title": "Split at the turn and fit the second leg",
-            "description": "The button opens the solution in the Outline, a row for its leg and one for each of its positions, and selects its position at 10:38Z, the first after RED ONE's turn, moving current time there. Split before it: **Split before 10:38:00Z** in **Tools** makes it the first position of a new leg, or S in the plot. It is one step, and the solution stays one track, now two legs in the Outline. Then fit the second leg as you fitted the first. On the map choose **This leg**: the handles drag the leg current time is in, now the second, and the first stays where it is. Pin its start: drag its square across the bearing until its lowest error, at 10:38Z, sits on zero, about 0.17 nmi at 155°. Then drag its end until its errors stand up the zero line: about 200° at 5.2 kn. The RMS comes down to 1.8°, as near as these bearings allow: they are good to about 1.5°, so even a perfect fit leaves some beyond 3°. The cue says ✗ 9 of 101 beyond 3.0°, the largest 4.8°, where RED ONE's true track would leave 8: aim for an RMS under about 2° and only a handful beyond. The step is done once a leg is dragged. To go back to the first leg, click it on the map, or select one of its positions in the Outline.\n\n**Split before** is in **Tools** and on the position's menu in the Outline; **Move track…** and **Shear track…** are on the solution's menu; **This leg** is on the map, under What changes.\n\n**Keyboard:** Tab to **Tools** and Enter on **Split before 10:38:00Z**, or S in the plot. On the map, **This leg** is a button; Tab to the square or the end's diamond and use the arrow keys. Or type it: **Move…** and **Shear…** offer the leg under What changes: 0.17 nmi and 155, then 200 and 5.2 kn.\n\n[Choose the position at 10:38Z](command:debrief.walkthrough.do?%5B%22tma%22%2C%22debrief.chooseInOutline%22%2C%22%24solution%22%2C%7B%22fix_time%22%3A%222023-06-15T10%3A38%3A00.000Z%22%7D%5D)\n\n**All walkthroughs done** once this step is done: this is the last walkthrough.",
+            "description": "The button opens the solution in the Outline, a row for its leg and one for each of its positions, and selects its position at 10:38Z, the first after RED ONE's turn, moving current time there. Split before it: **Split before 10:38:00Z** in **Tools** makes it the first position of a new leg, or S in the plot. It is one step, and the solution stays one track, now two legs in the Outline. Then fit the second leg as you fitted the first. On the map choose **This leg**: the handles drag the leg current time is in, now the second, and the first stays where it is. Pin its start: drag its square across the bearing until its lowest error, at 10:38Z, sits on zero, about 0.17 nmi at 155°. Then drag its end until its errors stand up the zero line: about 200° at 5.2 kn. The RMS comes down to 1.8°, as near as these bearings allow: they are good to about 1.5°, so even a perfect fit leaves some beyond 3°. The cue says ✗ 9 of 101 beyond 3.0°, the largest 4.8°, where RED ONE's true track would leave 8: aim for an RMS under about 2° and only a handful beyond. The step is done once a leg is dragged. To go back to the first leg, click it on the map, or select one of its positions in the Outline.\n\n**Split before** is in **Tools** and on the position's menu in the Outline; **Move track…** and **Shear track…** are on the new leg's menu there; **This leg** is on the map, under What changes.\n\n**Keyboard:** Tab to **Tools** and Enter on **Split before 10:38:00Z**, or S in the plot. On the map, **This leg** is a button; Tab to the square or the end's diamond and use the arrow keys. Or type it: **Move…** and **Shear…** offer the leg under What changes: 0.17 nmi and 155, then 200 and 5.2 kn.\n\n[Choose the position at 10:38Z](command:debrief.walkthrough.do?%5B%22tma%22%2C%22debrief.chooseInOutline%22%2C%22%24solution%22%2C%7B%22fix_time%22%3A%222023-06-15T10%3A38%3A00.000Z%22%7D%5D)\n\n**All walkthroughs done** once this step is done: this is the last walkthrough.",
             "media": {
               "svg": "media/walkthroughs/tma-legs.svg",
               "altText": "The solution in two legs joined at 10:38Z, each fitted; in Bearings the errors stand on the zero line all the way up."
@@ -469,6 +479,7 @@
       {"command": "debrief.importSensor", "title": "Read sensor data into this plot (DSF, REP)…", "category": "Debrief", "icon": "$(radio-tower)", "enablement": "debrief.plotOpen"},
       {"command": "debrief.show", "title": "Show on map", "category": "Debrief", "icon": "$(eye)"},
       {"command": "debrief.showBearings", "title": "Bearings and TMA", "category": "Debrief", "icon": "$(graph-line)", "enablement": "debrief.plotOpen"},
+      {"command": "debrief.showTimeline", "title": "Show the Timeline", "category": "Debrief", "icon": "$(timeline-open)", "enablement": "debrief.plotOpen"},
       {"command": "debrief.popOutBearings", "title": "Pop out Bearings into a new window", "shortTitle": "Pop out", "category": "Debrief", "icon": "$(link-external)"},
       {"command": "debrief.bringBackBearings", "title": "Bring Bearings back to the panel", "shortTitle": "Bring back", "category": "Debrief", "icon": "$(layout-panel)"},
       {"command": "debrief.focusBearingsWindow", "title": "Focus the popped-out Bearings", "category": "Debrief"},
@@ -549,6 +560,8 @@
         {"command": "debrief.openLatestRevision", "when": "view == debrief.history && debrief.revisionShown", "group": "navigation@0"}
       ],
       "editor/title": [
+        {"command": "debrief.showBearings", "when": "activeWebviewPanelId == 'debrief.map'", "group": "navigation@3"},
+        {"command": "debrief.showTimeline", "when": "activeWebviewPanelId == 'debrief.map'", "group": "navigation@2"},
         {"command": "debrief.bringBackBearings", "when": "activeWebviewPanelId == 'debrief.bearingsWindow'", "group": "navigation@1"},
         {"command": "debrief.exportImage", "when": "activeWebviewPanelId == 'debrief.map'", "group": "navigation@1"},
         {"command": "debrief.openLatestRevision", "when": "activeWebviewPanelId == 'debrief.map' && debrief.revisionShown", "group": "navigation@0"}
@@ -563,10 +576,10 @@
         {"command": "debrief.setTrackFrequencies", "when": "view == debrief.outline && viewItem =~ /^feature-track/", "group": "1_presentation@3"},
         {"command": "debrief.editAnnotation", "when": "view == debrief.outline && viewItem =~ /^feature-annotation/", "group": "0_annotation@1"},
         {"command": "debrief.deleteAnnotation", "when": "view == debrief.outline && viewItem =~ /^feature-annotation/", "group": "0_annotation@2"},
-        {"command": "debrief.moveTrack", "when": "view == debrief.outline && viewItem =~ /^feature-track/", "group": "0_track@1"},
-        {"command": "debrief.rotateTrack", "when": "view == debrief.outline && viewItem =~ /^feature-track/", "group": "0_track@2"},
-        {"command": "debrief.shearTrack", "when": "view == debrief.outline && viewItem =~ /^feature-track/", "group": "0_track@3"},
-        {"command": "debrief.stretchTrack", "when": "view == debrief.outline && viewItem =~ /^feature-track/", "group": "0_track@4"},
+        {"command": "debrief.moveTrack", "when": "view == debrief.outline && viewItem =~ /^(feature-track|outline-leg)/", "group": "0_track@1"},
+        {"command": "debrief.rotateTrack", "when": "view == debrief.outline && viewItem =~ /^(feature-track|outline-leg)/", "group": "0_track@2"},
+        {"command": "debrief.shearTrack", "when": "view == debrief.outline && viewItem =~ /^(feature-track|outline-leg)/", "group": "0_track@3"},
+        {"command": "debrief.stretchTrack", "when": "view == debrief.outline && viewItem =~ /^(feature-track|outline-leg)/", "group": "0_track@4"},
         {"command": "debrief.splitTrack", "when": "view == debrief.outline && viewItem =~ /^feature-track/", "group": "0_track@5"},
         {"command": "debrief.mergeTracks", "when": "view == debrief.outline && viewItem =~ /^feature-track/", "group": "0_track@6"},
         {"command": "debrief.removeJumps", "when": "view == debrief.outline && viewItem =~ /^feature-track/", "group": "0_track@7"},
@@ -724,7 +737,7 @@
     "@types/node": "^22.10.2",
     "@types/react": "19.2.2",
     "@types/react-dom": "19.2.2",
-    "@types/vscode": "1.95.0",
+    "@types/vscode": "1.106.0",
     "@vscode/test-electron": "3.1.0",
     "esbuild": "0.25.10",
     "jsdom": "25.0.1",

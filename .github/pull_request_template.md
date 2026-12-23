@@ -13,6 +13,13 @@
 - [ ] Any new or changed interaction follows, or extends, an interaction model
 - [ ] Guides updated in this pull request where the change needs it, or not applicable
 
+## Documents (docs/engineering.md, section 9)
+
+<!-- Requirements, decision log, delivery plan, engineering guide, design notes, READMEs. -->
+
+- [ ] Documents this change makes untrue are updated in this pull request: <!-- which -->
+- [ ] No document needs to change, because: <!-- for example: a fix that makes the code do what they already say -->
+
 ## Sensitivity (DEV-05)
 
 - [ ] The post, screenshots, sample data and guides contain nothing sensitive: unclassified sample data only, no real exercise or deployment data, organisations by initial only

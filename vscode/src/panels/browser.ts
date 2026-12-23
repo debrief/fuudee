@@ -14,6 +14,7 @@ import * as vscode from "vscode";
 import type { BrowserState, BrowserView, MessageOf, PlotInStore, PlotSketch, SetRunProgress } from "@debrief/schemas";
 import { checkMessage } from "../messages.js";
 import { receiveBrowser } from "../../webview/dispatch.js";
+import { SHOW_ANALYSIS, SHOW_DEBRIEF } from "../sidebars.js";
 import { startup } from "../startup.js";
 import { WebviewHost } from "./webviewhost.js";
 
@@ -43,12 +44,12 @@ export interface BrowserActions {
 
 /**
  * Focus (BRW-37): the browser's editor group maximised and the Side Bars hidden, then the Panel
- * closed; pressed again, the groups evened out and Debrief's Side Bar and the Panel shown. Only
+ * closed; pressed again, the groups evened out and Debrief's Side Bars and the Panel shown. Only
  * commands are run, so no setting changes and the Activity Bar stays. VS Code does not tell an
- * extension whether the Side Bar or Panel was showing, so leaving Focus shows both.
+ * extension whether the Side Bars or Panel were showing, so leaving Focus shows them all.
  */
 export const FOCUS_ON = ["workbench.action.maximizeEditorHideSidebar", "workbench.action.closePanel"] as const;
-export const FOCUS_OFF = ["workbench.action.evenEditorWidths", "workbench.view.extension.debrief", "workbench.action.togglePanel"] as const;
+export const FOCUS_OFF = ["workbench.action.evenEditorWidths", SHOW_ANALYSIS, SHOW_DEBRIEF, "workbench.action.togglePanel"] as const;
 
 export class PlotBrowserPanel {
   private readonly host: WebviewHost<vscode.WebviewPanel>;

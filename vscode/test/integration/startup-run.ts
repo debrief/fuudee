@@ -1,6 +1,6 @@
 /**
- * Startup measurements (docs/notes/webview-startup.md): how long the Debrief sidebar's
- * webviews take to load, launched in real VS Code as the integration test is. Each
+ * Startup measurements (docs/notes/webview-startup.md): how long the webviews of Debrief's
+ * side bars and Timeline take to load, launched in real VS Code as the integration test is. Each
  * scenario is a copy of the extension whose package.json expands or collapses the three
  * webview views; each run is a first launch on a fresh profile, then a second launch on
  * the same profile, with the caches the first left (startup.ts). Run under a display:
@@ -22,20 +22,20 @@ const repo = path.resolve(extension, "..");
 const venvPython = path.join(repo, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
 const python = process.env.DEBRIEF_PYTHON || (existsSync(venvPython) ? venvPython : "python3");
 
-const VIEWS = ["debrief.time", "debrief.tote", "debrief.timeline"];
+const VIEWS = ["debrief.time", "debrief.tote", "debrief.coverage", "debrief.timeline"];
 interface Scenario {
   /** The webview views expanded; the rest are collapsed. */
   expanded: string[];
-  /** The sidebar opened before the plot, as when VS Code starts with it showing; else after. */
+  /** The side bars opened before the plot, as when VS Code starts with it showing; else after. */
   sidebarFirst?: boolean;
 }
 const SCENARIOS: Record<string, Scenario> = {
-  default: { expanded: ["debrief.time", "debrief.timeline"] }, // as package.json has it: the Tote collapsed
+  default: { expanded: ["debrief.time", "debrief.tote", "debrief.coverage"] }, // as package.json has it: the Timeline in the panel, not open
   all: { expanded: VIEWS },
   time: { expanded: ["debrief.time"] },
   tote: { expanded: ["debrief.tote"] },
   timeline: { expanded: ["debrief.timeline"] },
-  "default-sidebar-first": { expanded: ["debrief.time", "debrief.timeline"], sidebarFirst: true },
+  "default-sidebar-first": { expanded: ["debrief.time", "debrief.tote", "debrief.coverage"], sidebarFirst: true },
 };
 
 const args = process.argv.slice(2);
@@ -71,7 +71,7 @@ function extensionFor(scenario: string): string {
   if (existsSync(folder)) return folder;
   mkdirSync(folder);
   const manifest = JSON.parse(readFileSync(path.join(extension, "package.json"), "utf8"));
-  for (const view of manifest.contributes.views.debrief) {
+  for (const view of [...manifest.contributes.views.debrief, ...manifest.contributes.views["debrief-analysis"], ...manifest.contributes.views["debrief-timeline"]]) {
     if (!VIEWS.includes(view.id)) continue;
     if (SCENARIOS[scenario].expanded.includes(view.id)) delete view.visibility;
     else view.visibility = "collapsed";

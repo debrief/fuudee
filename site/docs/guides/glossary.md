@@ -146,7 +146,7 @@ In collation, a source is a **catalogue item**: an imported file, kept as a plot
 
 **Cut-off** (**error cut-off**). The analyst's limit for a fitted solution's errors, 3° unless they set another (in VS Code's Settings, `debrief.tma.errorCutOff`, or under **⋯** in the Bearings view; 0.01° to 180°). The Error pane is **green** while every error counted is within it and **pink** otherwise, as legacy shaded it, and says so in words: *Every error within 3.0°*, *2 of 60 beyond 3.0°, the largest 4.4°*. An unresolved pair's other bearing is never counted (legacy's shading counted it).
 
-**Leg.** A period of steady conditions. An **ownship leg** has steady course and speed; a **bearing leg** has a steady bearing rate. Changes of ownship leg give the geometry TMA needs. A **solution's legs** are periods of it, split at a time and joined: each is dragged on its own (**This leg**, the leg clicked), the other legs staying where they are and the joins either side solved again.
+**Leg.** A period of steady conditions. An **ownship leg** has steady course and speed; a **bearing leg** has a steady bearing rate. Changes of ownship leg give the geometry TMA needs. A **solution's legs** are periods of it, split at a time and joined: each is dragged on its own (**This leg**, the leg clicked on the map or selected in the Outline), the other legs staying where they are and the joins either side solved again.
 
 **SATC** (semi-automatic track construction). Generating a TMA solution automatically from bearings. Lower priority than manual TMA (CAP-21).
 

@@ -1,6 +1,6 @@
 # Browser layout
 
-How the panels are laid out in the browser: the playground, the web demo at `/demo/` and the blog's demos. VS Code is unaffected: it has its own sidebar, panels and editor area, which analysts arrange as they arrange any VS Code view.
+How the panels are laid out in the browser: the playground, the web demo at `/demo/` and the blog's demos. VS Code is unaffected: it has its own side bars, panels and editor area, which analysts arrange as they arrange any VS Code view.
 
 ## Requirements cited
 

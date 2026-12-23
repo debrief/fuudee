@@ -16,7 +16,7 @@ Four layers, each with one job. A change belongs to exactly one of them; a chang
 | --- | --- | --- | --- |
 | Schema | `schemas/linkml/` | Every type that crosses a process or language boundary (PRN-04) | Hold logic |
 | Domain | `python/debrief-*` | All domain logic (PRN-03): catalogues, history, importers, kernel, tools | Know about hosts or pixels |
-| Service | `python/debrief-tools/service.py`, `methods.py`, `rpc.py` | The JSON-RPC surface: one registry of methods, each with its parameters model and flags | Hold domain logic or hand-roll parameter checks |
+| Service | `python/debrief-tools/src/debrief_tools/`: `service.py`, `methods.py`, `rpc.py` | The JSON-RPC surface: one registry of methods, each with its parameters model and flags | Hold domain logic or hand-roll parameter checks |
 | Hosts | `vscode/src` (VS Code), `vscode/play` (playground), `vscode/webview` (pages shared by both) | Presentation, replaceable (PRN-09). Command logic is written once as a flow against a host interface (PAR-09) | Re-implement a flow or a panel per host |
 
 ### The boundaries, and what generates each
@@ -129,6 +129,7 @@ Rules the code holds everyone to. Each names its enforcement; an unenforced rule
 | The playground's CI parts are balanced and complete | `test/play/shards.mjs` makes CI's matrix from every module's `plays` |
 | Walkthrough steps match in both hosts | `scripts/walkthroughs.mjs` from one `tours.json` |
 | The pull-request checklist is filled in | `pr-checklist.yml` |
+| Every document is in the index; links, cited requirements and the files this guide names are there | `scripts/check_docs.py`, run by `test_check_docs.py` |
 | Generated paths are collapsed in review | `.gitattributes` |
 | Legacy-sample importer paths are exercised | **unenforced**: 12 tests skip without `DEBRIEF_LEGACY` (section 7) |
 | Red checks do not merge | **branch protection on `main`**, requiring `schemas`, `vscode`, `playground`; confirm it is on (section 7) |
@@ -199,6 +200,7 @@ Kept here so they are seen at every phase exit, not rediscovered by the next rev
 - `DEBRIEF_LEGACY` importer tests never run in CI.
 - Webview controls with no jsdom test yet: `map.ts`, `trackmap.ts`, `mapedit.ts`, `sensormap.ts`, `timelinecontrol.ts`, `timecontrol.ts`; `TmaControl`'s form, keys and drag frames (the play suite's part six covers them). `TmaControl.drawPlot` is still one method for the drawing itself, its layout split out (`tmalayout.ts`).
 - The review image on Heroku is never built by CI; VS Code's version is pinned in three places.
+- Whether a document still says what the code does is checked by people only (section 9): CI sees that a pull request answered, not that the answer is right.
 - No CODEOWNERS; guide owners are one person, provisional.
 - Three vectors are still held by the extension host rather than `ts/kernel`: narrative order (`vscode/src/timeline.ts`, which leans on the host's `hidden.ts` and `format.ts`), redaction (`vscode/src/diagnostics.ts`) and the service's methods (`vscode/src/figures.ts`, the host's own guard). The track operations that are not dead reckoning (move, rotate, shear and stretch, as `debrief_stac.tracks`) stay in `vscode/webview/trackedit.ts`: no vector holds them yet.
 - Config and catalogues are read again on every service call (`service.py`); an mtime-keyed cache is not yet written.
@@ -213,3 +215,32 @@ The review's metrics are re-measured at each phase exit and appended here, so ac
 | 7 Nov 2026, after fix plan 1 to 5, 7 to 11, 13 (commit `f094f3c`) | 2,407 | 4,167 | 3,026 | 0 | not re-measured | not re-measured | 0 by hand (`bump_schema.py`) |
 
 A number that moves the wrong way for two phases running is a finding for the next review. The playground host grew while the flows were shared because each feature's playground glue moved into it; it falls when the remaining features move to flows (fix plan 10).
+
+## 9. Keeping the documents current
+
+The files in this repository are the only working copies. A document changes **in the pull request that makes it untrue**, not in a tidy-up afterwards: whoever makes the change, person or agent, updates it, and the reviewer checks it as they check the code.
+
+| Document | Changes when | In |
+| --- | --- | --- |
+| [SRD](srd.md) and its supplements ([panel parity](panel-parity-srd.md), [Plot browser](plot-browser-srd.md)) | What Debrief must do changes: a requirement is added, amended or dropped. Amend in place with a dated note saying who decided; never reuse an identifier | The pull request that builds it, or one before it |
+| [Current decision log](decision-log-2026-10.md) | Someone chooses between alternatives that a later reader would question. A choice made in building is `- [ ]`, *for the product owner to confirm* | The pull request that acts on the decision |
+| [Delivery plan](delivery-plan.md) | A workstream starts, finishes, moves phase, is deferred or is dropped; a milestone criterion is met. Status only: the reasons go in the decision log | The pull request that finishes or moves it |
+| This guide, and `CLAUDE.md` as its short form | A mechanism, recipe, check or policy changes | The same pull request |
+| [Design notes](README.md) (`notes/`) | The mechanism it describes changes shape. One replaced altogether says so in its first line and links its successor | The same pull request |
+| Package READMEs, `schemas/CHANGELOG.md` | What the package offers, or a schema, changes (sections 2 and 3) | The same pull request |
+| Published guides and the glossary (`site/docs/guides/`) | What an analyst sees or does changes ([how the guides grow](../site/docs/guides/index.md)) | The same pull request (DEV-05) |
+| Closed decision logs, reviews, spikes, blog posts | Never, but to mend a link or withdraw something sensitive: they record a date | |
+
+A bug fix that makes the code do what the documents already say changes none of them.
+
+What prompts it, in order:
+
+1. **The pull request asks.** The template's **Documents** section takes one of two answers: the documents are updated here, or none needs to change, because. `pr-checklist.yml` fails a pull request that gives neither, or that says a document is updated when it changes none.
+2. **CI checks what a script can.** `uv run python scripts/check_docs.py`: every document is in the index, links lead somewhere, every requirement cited is defined, and the files this guide and `CLAUDE.md` name exist.
+3. **The owner reads them through** at every phase exit, and monthly between exits, as a phase can last longer than a document stays true. The read-through compares the merged pull requests since the last one with the table above; confirms or reverses each open `- [ ]` decision; brings the delivery plan's statuses up to date; and re-measures section 8 at a phase exit. What it finds is corrected in one pull request, which adds a row below.
+
+Write what stays true: link to a count, a version or a list that a script or test holds rather than copying it.
+
+| Read-through | Found |
+| --- | --- |
+| 23 Dec 2026, partial, in writing this section (the index, the delivery plan's cross-plot row and *Next*; not the SRD against the code) | 13 documents missing from the index; the delivery plan unchanged since 7 Nov, with cross-plot runs still shown as to come; ten decisions waiting for the product owner; section 8 not re-measured since 7 Nov |

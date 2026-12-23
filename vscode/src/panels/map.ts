@@ -2,7 +2,7 @@
  * The plot's map, in a webview beside the editor (SUB-30, SUB-03). It shows all
  * three pieces of shared state and sets selection and viewport (SUB-26,
  * SUB-27). Current time and the time window are set in the time controller,
- * at the top of the sidebar (panels/timeview.ts); the map draws the window.
+ * at the top of Debrief's side bar (panels/timeview.ts); the map draws the window.
  */
 import * as vscode from "vscode";
 import type { Session } from "../session.js";
@@ -11,7 +11,7 @@ import { receiveMap } from "../../webview/dispatch.js";
 import { WebviewHost } from "./webviewhost.js";
 import { startup } from "../startup.js";
 import { displayed, hiddenIds } from "../hidden.js";
-import type { ContextTracksEnum, ImageRequest, LineStringGeometry, MessageKind, MessageOf, RenderedImage, RevisionShown, TimelineEntry, TmaRequest, ToteView } from "@debrief/schemas";
+import type { ContextTracksEnum, ImageRequest, LineStringGeometry, MessageKind, MessageOf, RenderedImage, RevisionShown, SetSelectionMessage, TimelineEntry, TmaRequest, ToteView } from "@debrief/schemas";
 import { NarrativeOnMap, narrativeOnMapOf, timelineEntries } from "../timeline.js";
 import { toteOf } from "../../webview/totelogic.js";
 
@@ -70,6 +70,18 @@ export class MapPanel {
     });
   }
 
+  /** A leg of a solution picked by a click on it: the extension chooses its row in the Outline (CAP-21). */
+  legPicked: (solution: string, leg: number) => void = () => undefined;
+
+  /** The Outline's row the map was last told of, for tests and agents. */
+  outlineRow?: Pick<SetSelectionMessage, "outline_row" | "leg">;
+
+  /** Rows chosen in the Outline: the map drags what was chosen of a TMA solution, the leg or all of it (CAP-21). */
+  followOutline(row: Pick<SetSelectionMessage, "outline_row" | "leg">): void {
+    this.outlineRow = row;
+    if (row.outline_row) this.post({ kind: "set_selection", selection: this.selectionMessage(this.session.selection), ...row });
+  }
+
   private selectionMessage(ids: string[]) {
     return { plot: this.session.current?.item.id ?? "", feature_ids: ids };
   }
@@ -102,6 +114,7 @@ export class MapPanel {
         this.showPlot();
       },
       selected: (ids) => this.session.select(ids, "map"),
+      legPicked: (solution, leg) => this.legPicked(solution, leg),
       timeChanged: (time) => this.session.setTime(time, "map"),
       viewportChanged: (viewport) => this.session.setViewport(viewport, "map"),
       showHidden: () => void vscode.commands.executeCommand("debrief.showAllHidden"),

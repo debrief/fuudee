@@ -12,7 +12,7 @@
           "title": "Open a copy of serial 1",
           "text": "Serial 1 of the sample exercise, 15 Jun 2023 from 08:00Z to 12:00Z: BLUE ONE gains RED ONE, a submarine, among merchant traffic east of Chesapeake Bay. You work on a copy, titled *Serial 1: Open and explore a serial*, so the sample itself never changes.",
           "keys": "`Tab` to the button and press `Enter`.",
-          "vscode": { "where": "The copy goes into a catalogue of its own, *Walkthrough: Open and explore a serial*, in Catalogues.", "button": "Open a copy of serial 1", "command": "debrief.walkthrough.open", "args": ["explore"] },
+          "vscode": { "where": "The copy goes into a catalogue of its own, *Walkthrough: Open and explore a serial*, in Catalogues, in the Explorer.", "button": "Open a copy of serial 1", "command": "debrief.walkthrough.open", "args": ["explore"] },
           "play": { "where": "The copy is added to the plots under *Plot*, in the top bar.", "button": "Open a copy of serial 1", "action": "open:explore" },
           "media": "explore-open.svg",
           "alt": "The map of serial 1: BLUE ONE in blue and RED ONE in red among grey merchant tracks."
@@ -23,7 +23,7 @@
           "title": "Move current time",
           "text": "Drag the slider under the large current time in the time controller. Each track's position at that time is marked on the map with a square in its colour. **▶** plays; at 60× a minute of the exercise passes each second. The strip beneath is the whole plot: drag the shaded band, or its edges, to narrow what is drawn in full.",
           "keys": "`Tab` to **Current time**, the slider; `←` and `→` step it, `Page Up` and `Page Down` step further, `Home` and `End` go to the window's ends. `Space` plays and pauses.",
-          "vscode": { "where": "The time controller is **Time**, at the top of the Debrief sidebar.", "button": "Show the time controller", "command": "debrief.time.focus" },
+          "vscode": { "where": "The time controller is **Time**, at the top of the Debrief side bar, on the left.", "button": "Show the time controller", "command": "debrief.time.focus" },
           "play": { "where": "The time controller is the **Time** panel; the button below brings it into view, wherever you have put it.", "button": "Show the time controller", "action": "focus:panel-time" },
           "media": "explore-time.svg",
           "alt": "The time controller under the map, with each track's position at current time marked by a square."
@@ -34,7 +34,7 @@
           "title": "Select tracks in the Outline",
           "text": "Click **BLUE ONE** in the Outline, then Ctrl-click **RED ONE** to add it (Cmd-click on macOS); Shift-click selects every row from the last one clicked, a range. The map outlines what is selected, and the tools offered change with the selection: with two tracks, **Closest approach** is on offer. The buttons above the Outline hide or show what is selected, colour it, select all, select a row's children, or clear the selection.",
           "keys": "Move through the Outline and select from the keyboard; adding to the selection takes `Ctrl` too.",
-          "vscode": { "where": "**Outline** is in the Debrief sidebar.", "keys": "`↑` and `↓` move through the Outline; `Enter` selects, `Ctrl+Shift+Enter` adds to the selection (`Cmd+Shift+Enter` on macOS).", "button": "Show the Outline", "command": "debrief.outline.focus" },
+          "vscode": { "where": "**Outline** is below the time controller, in the Debrief side bar.", "keys": "`↑` and `↓` move through the Outline; `Enter` selects, `Ctrl+Shift+Enter` adds to the selection (`Cmd+Shift+Enter` on macOS).", "button": "Show the Outline", "command": "debrief.outline.focus" },
           "play": { "where": "**Outline** is a panel; the button below brings it into view, wherever you have put it.", "keys": "`Tab` to the Outline; `↑` and `↓` move through it, `Enter` selects, `Ctrl+Enter` adds to the selection and `Shift` with the arrows selects a range. The toolbar above it is one `Tab` stop: `←` and `→` move along it.", "button": "Show the Outline", "action": "focus:outline" },
           "media": "explore-select.svg",
           "alt": "BLUE ONE and RED ONE selected on the map, the other tracks dimmed."
@@ -45,7 +45,7 @@
           "title": "Compare tracks in the Tote",
           "text": "In the Tote, choose **BLUE ONE** as the primary and add **RED ONE**. Each row is a measure, worked out at current time: range, true bearing, relative bearing (`R` to port, `G` to starboard), angle on the bow, bearing rate, and each track's course, speed and depth. Move current time and they follow.",
           "keys": "**Primary** and **Add** are lists: `Tab` to one, `↓` to choose. Or select one track in the Outline (`Enter`) and `Shift+F10` opens its menu: **Set as Tote primary**, **Add to Tote**. Its Tote entries act on every track selected.",
-          "vscode": { "where": "**Tote** is below the time controller; it starts folded.", "button": "Show the Tote", "command": "debrief.tote.focus" },
+          "vscode": { "where": "**Tote** is at the top of the right side bar.", "button": "Show the Tote", "command": "debrief.tote.focus" },
           "play": { "where": "**Tote** is a panel; the button below brings it into view, wherever you have put it.", "button": "Show the Tote", "action": "focus:panel-tote" },
           "media": "explore-tote.svg",
           "alt": "The Tote: a row for each measure, a column for BLUE ONE and one for RED ONE, with a thin line on the map between them."
@@ -56,7 +56,7 @@
           "title": "Read the narrative in the Timeline",
           "text": "The Timeline lists BLUE ONE's, RED ONE's and exercise control's logs in one time order. Choose an entry: current time moves to it, and the entry is shown beside its track on the map. While playing, the list follows current time.",
           "keys": "`↑` and `↓` move through the list; `Enter` chooses an entry; `/` searches.",
-          "vscode": { "where": "**Timeline** is in the Debrief sidebar.", "button": "Show the Timeline", "command": "debrief.timeline.focus" },
+          "vscode": { "where": "**Timeline** opens in the panel below the map, beside **Bearings**; the map's title bar has a button for it.", "button": "Show the Timeline", "command": "debrief.timeline.focus" },
           "play": { "where": "**Timeline** is a panel; the button below brings it into view, wherever you have put it.", "button": "Show the Timeline", "action": "focus:panel-timeline" },
           "media": "explore-timeline.svg",
           "alt": "The Timeline's entries in time order, the one at current time marked, and its text beside RED ONE on the map."
@@ -96,7 +96,7 @@
           "title": "See where each source has data",
           "text": "In the catalogue, the log is marked **✦ New data**: imported after the plot, sharing a platform with it and with data in its period. **Coverage** shows each of the plot's tracks with a bar for every source of its data, the periods each covers filled in.",
           "keys": "`Tab` moves through Coverage's tracks, bars and lists.",
-          "vscode": { "where": "**Coverage** is below Catalogues; it starts folded.", "button": "Show Coverage", "command": "debrief.showCoverage" },
+          "vscode": { "where": "**Coverage** is below the Tote, in the right side bar.", "button": "Show Coverage", "command": "debrief.showCoverage" },
           "play": { "where": "**Catalogue** and **Coverage** are panels; the button below brings Coverage into view, wherever you have put it.", "button": "Show Coverage", "action": "focus:panel-coverage" },
           "media": "collate-coverage.svg",
           "alt": "Coverage: BLUE ONE with two bars, the plot's own data and the navigation log's, overlapping for part of the serial."
@@ -107,7 +107,7 @@
           "title": "Take the new data",
           "text": "**Take** brings the log's data into the plot as one step: BLUE ONE gains fixes where it had none, and WATCHER, a contact the plot had not seen, is added. Undo takes it back.",
           "keys": "`Tab` to **Take** and press `Enter`.",
-          "vscode": { "where": "**Take** is in Coverage; or **Take data into the open plot…** on the log's menu in Catalogues.", "button": "Take the new data", "command": "debrief.takeNewData" },
+          "vscode": { "where": "**Take** is in Coverage; or **Take data into the open plot…** on the log's menu in Catalogues, in the Explorer.", "button": "Take the new data", "command": "debrief.takeNewData" },
           "play": { "where": "**Take data into the open plot…** is on the log's menu in **Catalogues**, and **Take** is beside it in **Coverage**.", "button": "Take the new data", "action": "run:debrief.takeNewData" },
           "media": "collate-take.svg",
           "alt": "BLUE ONE's track extended by the log's fixes, and WATCHER added."
@@ -242,7 +242,7 @@
           "title": "Find the image's source",
           "text": "Change the plot, then find the image's source: type the ID from its corner (or choose the image file). Debrief opens the plot as it was when the image was exported, read-only, at the view and time exported. **Go to latest** returns to the plot as it is now.",
           "keys": "Type the ID and press `Enter`; on the map, `Tab` to **Go to latest** and press `Enter`.",
-          "vscode": { "where": "**Find source of image…** is on Catalogues' title bar menu.", "button": "Find source of image", "command": "debrief.findImageSource" },
+          "vscode": { "where": "**Find source of image…** is on Catalogues' title bar menu, in the Explorer.", "button": "Find source of image", "command": "debrief.findImageSource" },
           "play": { "where": "**Find source of image…** is on the Catalogues panel's ⋯ menu, as on VS Code's Catalogues title bar.", "button": "Find source of image", "action": "run:debrief.findImageSource" },
           "media": "annotate-trace.svg",
           "alt": "The image's ID leading back to the plot, shown read-only at the step it was exported."
@@ -326,8 +326,8 @@
           "title": "Split at the turn and fit the second leg",
           "text": "The button opens the solution in the Outline, a row for its leg and one for each of its positions, and selects its position at 10:38Z, the first after RED ONE's turn, moving current time there. Split before it: **Split before 10:38:00Z** in **Tools** makes it the first position of a new leg, or `S` in the plot. It is one step, and the solution stays one track, now two legs in the Outline. Then fit the second leg as you fitted the first. On the map choose **This leg**: the handles drag the leg current time is in, now the second, and the first stays where it is. Pin its start: drag its square across the bearing until its lowest error, at 10:38Z, sits on zero, about 0.17 nmi at 155°. Then drag its end until its errors stand up the zero line: about 200° at 5.2 kn. The RMS comes down to 1.8°, as near as these bearings allow: they are good to about 1.5°, so even a perfect fit leaves some beyond 3°. The cue says ✗ *9 of 101 beyond 3.0°, the largest 4.8°*, where RED ONE's true track would leave 8: aim for an RMS under about 2° and only a handful beyond. The step is done once a leg is dragged. To go back to the first leg, click it on the map, or select one of its positions in the Outline.",
           "keys": "`Tab` to **Tools** and `Enter` on **Split before 10:38:00Z**, or `S` in the plot. On the map, **This leg** is a button; `Tab` to the square or the end's diamond and use the arrow keys. Or type it: **Move…** and **Shear…** offer the leg under *What changes*: `0.17 nmi` and `155`, then `200` and `5.2 kn`.",
-          "vscode": { "where": "**Split before** is in **Tools** and on the position's menu in the Outline; **Move track…** and **Shear track…** are on the solution's menu; **This leg** is on the map, under *What changes*.", "button": "Choose the position at 10:38Z", "command": "debrief.chooseInOutline", "args": ["$solution", { "fix_time": "2023-06-15T10:38:00.000Z" }] },
-          "play": { "where": "In the **Outline** and the **Tools** panel; **This leg** is on the map, under *What changes*; **Move track…** and **Shear track…** on the solution's menu in the **Outline** panel.", "button": "Choose the position at 10:38Z", "action": "outline:$solution?fix=2023-06-15T10:38:00.000Z" },
+          "vscode": { "where": "**Split before** is in **Tools** and on the position's menu in the Outline; **Move track…** and **Shear track…** are on the new leg's menu there; **This leg** is on the map, under *What changes*.", "button": "Choose the position at 10:38Z", "command": "debrief.chooseInOutline", "args": ["$solution", { "fix_time": "2023-06-15T10:38:00.000Z" }] },
+          "play": { "where": "In the **Outline** and the **Tools** panel; **This leg** is on the map, under *What changes*; **Move track…** and **Shear track…** on the new leg's menu in the **Outline** panel.", "button": "Choose the position at 10:38Z", "action": "outline:$solution?fix=2023-06-15T10:38:00.000Z" },
           "media": "tma-legs.svg",
           "alt": "The solution in two legs joined at 10:38Z, each fitted; in Bearings the errors stand on the zero line all the way up."
         }

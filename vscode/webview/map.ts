@@ -389,6 +389,17 @@ function select(id: string | undefined, add: boolean): void {
   host.postMessage({ kind: "selection_changed", selection: { plot: plotId, feature_ids: [...selection] } });
 }
 
+/**
+ * A click on a track: with This leg chosen on the solution of legs selected, it picks the leg to drag
+ * (CAP-21), and the hosts choose its row in the Outline, so the forms take the same leg. True if taken.
+ */
+function pickLeg(id: string, event: L.LeafletMouseEvent): boolean {
+  if (event.originalEvent.ctrlKey || event.originalEvent.metaKey) return false;
+  const leg = trackEditor.pickLeg(id, event.latlng);
+  if (leg) host.postMessage({ kind: "selection_changed", selection: { plot: plotId, feature_ids: [id] }, leg });
+  return !!leg;
+}
+
 function restyle(): void {
   const any = selection.size > 0;
   for (const [id, { paths, windowedPaths, context, contextStyle: style }] of drawn) {
@@ -510,8 +521,7 @@ function draw(plot: DebriefFeatureCollection): void {
       if (tmaGuess.click(event.latlng)) return; // two clicks for a TMA first guess, even on a track
       if (editor.takeClick(event)) return; // drawing: a click places a point, even on a track
       if (filled && clickCut(event)) return;
-      // This leg chosen on a solution of legs: a click on it picks the leg to drag (CAP-21).
-      if (!(event.originalEvent.ctrlKey || event.originalEvent.metaKey) && trackEditor.pickLeg(feature.id, event.latlng)) return;
+      if (pickLeg(feature.id, event)) return;
       select(feature.id, event.originalEvent.ctrlKey || event.originalEvent.metaKey);
     };
     const isTrack = feature.properties.kind === "track";
@@ -845,7 +855,7 @@ function drawWindow(): void {
       L.DomEvent.stopPropagation(event);
       if (tmaGuess.click(event.latlng)) return;
       if (editor.takeClick(event)) return;
-      if (!(event.originalEvent.ctrlKey || event.originalEvent.metaKey) && trackEditor.pickLeg(track.id, event.latlng)) return;
+      if (pickLeg(track.id, event)) return;
       select(track.id, event.originalEvent.ctrlKey || event.originalEvent.metaKey);
     };
     const line = L.polyline(densify(part.coordinates).map(toLatLng), { color: colour, weight: WINDOW_WEIGHT, baseWeight: WINDOW_WEIGHT } as L.PolylineOptions);
@@ -2008,6 +2018,7 @@ function handle(message: WebviewMessage): void {
     restyle();
     editor.setSelection([...selection]);
     trackEditor.setSelection([...selection]);
+    trackEditor.followOutline(message.outline_row ?? undefined, message.leg ?? undefined);
   } else if (message.kind === "set_time") {
     showTime(message.time);
   } else if (message.kind === "set_viewport") {

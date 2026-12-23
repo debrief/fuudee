@@ -94,8 +94,9 @@ describe("the shared message glue (PAR-13)", () => {
     const receive = receiveMap(handlers, checkMessage, () => undefined);
     await receive({ kind: "edit_annotation", feature_id: "a1" });
     await receive({ kind: "selection_changed", selection: { plot: "p", feature_ids: ["track-blue-one"] } });
+    await receive({ kind: "selection_changed", selection: { plot: "p", feature_ids: ["sol"] }, leg: 2 });
     await receive({ kind: "image_rendered", message: "The map was closed." });
-    expect(calls).toEqual([["annotationChosen", "a1"], ["selected", ["track-blue-one"]], ["imageRendered", { problem: "The map was closed." }]]);
+    expect(calls).toEqual([["annotationChosen", "a1"], ["selected", ["track-blue-one"]], ["legPicked", "sol", 2], ["imageRendered", { problem: "The map was closed." }]]);
   });
 
   it("refuses a message that fails the check, or that the component's page never sends; handles nothing", async () => {

@@ -145,10 +145,7 @@ export function bearings(): void {
       await sleep(1500);
       await screenshot("15e-tma-bearings");
       console.log(`Bearings in the panel: plot ${plot.height} px tall, panes ${plot.panes.join(" and ")} px wide`);
-      // VS Code 1.95's test window opens at 1024 × 768 (later ones maximized, 1440 × 900 here): its
-      // panel's default share leaves the plot's box about 215 px, the plot 181 px of it.
-      const least = /^1\.95\./.test(vscode.version) ? 175 : 200;
-      assert.ok(plot.height >= least, `the plot ${plot.height} px tall, at least ${least}`);
+      assert.ok(plot.height >= 200, `the plot ${plot.height} px tall, at least 200`);
       for (const w of plot.panes) assert.ok(w >= 200, `a pane ${w} px wide, at least 200`);
     });
 
@@ -215,6 +212,17 @@ export function bearings(): void {
       assert.equal(after.problem, undefined);
       assert.equal((await steps()).at(-1)?.notes?.[0], `Contact 1 solution split into legs after its fix at ${fixes[3].label}`);
       assert.deepEqual(api.outlineChildren(solution).map((l) => l.label), ["Leg 1", "Leg 2", "Leg 3"]);
+      // The legs chosen in the Outline are what the map drags (CAP-21): one leg; all three, the whole solution.
+      await vscode.commands.executeCommand("debrief.chooseInOutline", solution);
+      assert.deepEqual(api.mapOutlineRow(), { outline_row: "solution" }, "the solution chosen: all of it");
+      assert.equal(await vscode.commands.executeCommand("debrief.selectChildren"), undefined);
+      assert.deepEqual(api.outlineKeys(), [1, 2, 3].map((n) => `${solution}#leg${n}`));
+      assert.deepEqual(api.mapOutlineRow(), { outline_row: "solution" }, "every leg chosen: all of it");
+      await vscode.commands.executeCommand("debrief.chooseInOutline", solution, { fix_time: "2023-06-15T08:44:00.000Z" });
+      assert.deepEqual(api.mapOutlineRow(), { outline_row: "position", leg: 3 }, "a position: the leg it is in");
+      // A leg picked by clicking it on the map: its row chosen in the Outline, which the forms follow.
+      await api.fromMap!({ kind: "selection_changed", selection: { plot: api.getState()!.selection.plot, feature_ids: [solution] }, leg: 2 });
+      assert.deepEqual(api.outlineKeys(), [`${solution}#leg2`]);
       const refused = await vscode.commands.executeCommand<Done>("debrief.splitBeforeFix", [`${solution}#fix1`]);
       assert.match(refused.problem ?? "", /^Leg 1 would keep 1 fix before the split and 3 fixes after it: each leg needs two\.$/, "disabled, with its reason");
     });

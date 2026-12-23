@@ -1,8 +1,8 @@
 /**
- * The time controller, a view at the top of the Debrief sidebar (CAP-28,
+ * The time controller, a view at the top of Debrief's side bar (CAP-28,
  * SUB-26). A webview, because its window is a band dragged on a strip and it plays;
  * the same component the playground shows (webview/timecontrol.ts). The
- * catalogues, outline, tools and history below it stay native views.
+ * outline and tools below it, the history and the catalogues stay native views.
  *
  * It sets current time and the time window as shared state at once, so the
  * map follows a drag, and asks for the window to be saved in the plot when

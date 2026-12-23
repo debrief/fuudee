@@ -1,0 +1,9 @@
+{
+  "kind": "set_selection",
+  "selection": {
+    "plot": "serial/plot.geojson",
+    "feature_ids": ["track-contact-1-solution"]
+  },
+  "outline_row": "leg",
+  "leg": 0
+}
