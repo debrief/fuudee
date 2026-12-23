@@ -217,6 +217,16 @@ def test_as_is_offers_only_what_main_did(template: Path) -> None:
         assert not before.call("debrief__stores", {})[1]
 
 
+def test_a_tool_is_known_by_the_name_the_model_was_given(template: Path) -> None:
+    at = {"store": EXERCISE, "item": "serial-2", "track_names": ["BLUE ONE", "RED ONE"]}
+    with service(template) as debrief:
+        for name in ("as-is", "trimmed"):
+            text, failed = LISTS[name](debrief).call(
+                "debrief__run_on_plot", {**at, "tool": "core__cpa", "parameters": []}
+            )
+            assert not failed, text
+
+
 def test_a_model_that_only_talks_is_reminded_once(
     template: Path, truth: dict[str, Any], tmp_path: Path
 ) -> None:

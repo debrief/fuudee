@@ -62,6 +62,10 @@ class ToolList:
     def call(self, name: str, arguments: dict[str, Any]) -> Answer:
         if name not in self._names:
             return f"There is no tool called {name}.", True
+        # Some tools take another's name, which the model knows only as the API spells it.
+        named = arguments.get("tool")
+        if isinstance(named, str) and named in self._names:
+            arguments = {**arguments, "tool": self._names[named]}
         text, failed = self._call(self._names[name], arguments)
         if len(text) > LONGEST_ANSWER:
             text = f"{text[:LONGEST_ANSWER]}\n[Cut: the answer was {len(text)} characters.]"

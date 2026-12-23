@@ -1,6 +1,6 @@
 # Orchestrator trial: can a language model drive Debrief?
 
-Experiment 1 of three on an agent that carries out plain-English requests with Debrief's tools (TL-14, TL-15, CAP-23). It asks two things: whether a strong model can do it at all, and which list of tools it does it best with. Nothing here ships.
+Experiment 1 of three on an agent that carries out plain-English requests with Debrief's tools (TL-14, TL-15, CAP-23). It asks two things: whether a strong model can do it at all, and which list of tools it does it best with. Nothing here ships. The pilot's results are in [docs/spikes/orchestrator.md](../../docs/spikes/orchestrator.md).
 
 ## What it does
 
