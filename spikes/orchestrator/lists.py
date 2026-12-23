@@ -248,8 +248,10 @@ class Compact:
 
     def _run(self, a: dict[str, Any]) -> Answer:
         name, arguments = a.get("name"), a.get("arguments")
-        if name not in self._offered or not isinstance(arguments, dict):
+        if name not in self._offered:
             return f"There is no tool called {name}. Find one with search_tools.", True
+        if not isinstance(arguments, dict):
+            return f"{name} was not run: arguments must be a JSON object, not text.", True
         if "agent" in self._offered[name]["inputSchema"]["properties"]:
             arguments = {**arguments, "agent": AGENT}
         return self._pass(name, arguments)

@@ -209,6 +209,14 @@ def test_the_compact_tools_answer(template: Path, truth: dict[str, Any]) -> None
         assert min(across, key=lambda r: r["Range ([nmi_i])"])["item"] == truth["A2"]["plot"]
 
 
+def test_arguments_sent_as_text_are_refused_as_that(template: Path) -> None:
+    with service(template) as debrief:
+        text, failed = LISTS["compact"](debrief).call(
+            "run_tool", {"name": "debrief.set_colour", "arguments": '{"store": "exercise"'}
+        )
+        assert failed and "must be a JSON object" in text and "no tool" not in text
+
+
 def test_as_is_offers_only_what_main_did(template: Path) -> None:
     with service(template) as debrief:
         before = LISTS["as-is"](debrief)
