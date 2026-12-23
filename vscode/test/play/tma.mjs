@@ -772,6 +772,9 @@ export async function playTma(page, shot) {
   await stepAdded(before);
   await page.waitForFunction((was) => (window.debriefTma.residuals?.rows.find((r) => r.leg === 2)?.calculated ?? was) !== was, leg2Typed[0]);
   assert.ok(same(await legOf(1)(), leg1Still), "the first leg stays where it was");
+  // A leg picked by a click on the map, as the map says it: its row chosen in the Outline, so its menu's form takes it.
+  await mapFrame.locator("#map").evaluate((_, id) => window.parent.postMessage({ debriefFrame: "map", message: { kind: "selection_changed", selection: { plot: "serial-2", feature_ids: [id] }, leg: 1 } }, window.location.origin), solutionId);
+  await page.waitForFunction((k) => window.debriefSelection().picks.join() === k, `${solutionId}#leg1`);
   // On the solution's row, the whole solution.
   await fromMenu(page, solutionId, "Move track…");
   assert.equal(await extent.inputValue(), "whole");

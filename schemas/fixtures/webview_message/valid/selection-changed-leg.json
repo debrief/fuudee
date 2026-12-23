@@ -1,0 +1,8 @@
+{
+  "kind": "selection_changed",
+  "selection": {
+    "plot": "serial/plot.geojson",
+    "feature_ids": ["track-contact-1-solution"]
+  },
+  "leg": 2
+}

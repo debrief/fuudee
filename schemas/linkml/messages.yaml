@@ -427,8 +427,8 @@ classes:
 
   SelectionChangedMessage:
     is_a: WebviewMessageBase
-    description: "Map to host: the analyst changed the selection (selection)."
-    slots: [selection]
+    description: "Map to host: the analyst changed the selection (selection); with leg, by picking that leg of the one TMA solution selected, so the Outline and the forms take it too (CAP-21)."
+    slots: [selection, leg]
     slot_usage:
       kind: {equals_string: selection_changed}
       selection: {required: true}

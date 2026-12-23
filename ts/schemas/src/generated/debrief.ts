@@ -5032,13 +5032,17 @@ export interface SavedResult {
   schema_version: string;
 }
 /**
- * Map to host: the analyst changed the selection (selection).
+ * Map to host: the analyst changed the selection (selection); with leg, by picking that leg of the one TMA solution selected, so the Outline and the forms take it too (CAP-21).
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
  * via the `definition` "SelectionChangedMessage".
  */
 export interface SelectionChangedMessage {
   kind: "selection_changed";
+  /**
+   * Which leg of the solution selected was chosen, or holds the position chosen, from 1.
+   */
+  leg?: number | null;
   selection: Selection;
 }
 /**

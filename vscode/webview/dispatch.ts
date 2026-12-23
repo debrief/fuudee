@@ -285,6 +285,8 @@ export const receiveBearings = (h: BearingsHandlers, check: Check, refused: Refu
 export interface MapHandlers {
   ready(): void;
   selected(featureIds: string[]): unknown;
+  /** A leg of the one solution selected picked by a click on it, from 1 (CAP-21). */
+  legPicked(solution: string, leg: number): unknown;
   timeChanged(time: TimeState): unknown;
   viewportChanged(viewport: Viewport): unknown;
   showHidden(): unknown;
@@ -307,7 +309,7 @@ export const receiveMap = (h: MapHandlers, check: Check, refused: Refused) =>
     "map",
     {
       ready: () => h.ready(),
-      selection_changed: (m) => h.selected(m.selection.feature_ids),
+      selection_changed: (m) => (m.leg ? h.legPicked(m.selection.feature_ids[0], m.leg) : h.selected(m.selection.feature_ids)),
       time_changed: (m) => h.timeChanged(m.time),
       viewport_changed: (m) => h.viewportChanged(m.viewport),
       show_hidden: () => h.showHidden(),

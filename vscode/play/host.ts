@@ -110,6 +110,7 @@ import {
   type BearingsShown,
   featureIdsOfPicks,
   formLegOf,
+  legKey,
   mapRowOf,
   fixKey,
   type Operation,
@@ -593,14 +594,15 @@ async function openPlot(item: string, keep = false): Promise<void> {
 /**
  * The selection: the features selected everywhere (the map, the Outline, Bearings). keys are the
  * Outline's rows chosen, when chosen there (a leg or a fix stands for its solution); chosen
- * elsewhere, the features' own rows are selected in the Outline and brought into sight.
+ * elsewhere, the features' own rows are selected in the Outline and brought into sight, as rows
+ * chosen elsewhere are with reveal.
  */
-async function select(ids: string[], fromMap = false, keys?: string[]): Promise<void> {
+async function select(ids: string[], fromMap = false, keys?: string[], reveal = !keys): Promise<void> {
   selection = ids;
   outlinePicks = keys ?? ids;
   bearingsFollow();
   if (!fromMap) post(map, { kind: "set_selection", selection: { plot: opened?.item.id ?? "", feature_ids: ids }, ...(keys && opened && mapRowOf(outlineIndex(opened.plot), outlinePicked())) });
-  renderOutline(!keys);
+  renderOutline(reveal);
   if (formTool) sendForm();
   await refreshOffered();
 }
@@ -615,6 +617,11 @@ const fromMap = receiveMap(
     selected: (ids) => {
       selectedByHand(ids);
       void select(ids, true);
+    },
+    // A leg clicked on the map (CAP-21): its row chosen in the Outline, so the forms take it.
+    legPicked: (solution, leg) => {
+      const key = legKey(solution, leg);
+      if (opened && pickOf(outlineIndex(opened.plot), key)) void select([solution], true, [key], true);
     },
     timeChanged: (moved) => {
       tourEvent("timeMoved", opened?.item.id);
