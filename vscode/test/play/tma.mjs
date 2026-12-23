@@ -20,6 +20,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { mapPlaced, resizeTo, showPanel } from "./dock.mjs";
+import { fromMenu } from "./menus.mjs";
 
 // RED ONE as the sample has it, for first guesses near the truth: where it was at a time, and the
 // distance and direction between two places (on a sphere: near enough for a guess).
@@ -751,6 +752,31 @@ export async function playTma(page, shot) {
   assert.equal(await legButton.getAttribute("aria-pressed"), "true");
   await outlineRow(`${solutionId}#leg1`).click();
   await drags("Contact 1 solution, leg 1 of 2: move");
+
+  // The forms follow the Outline as the drags do: from a leg's own row, that leg already chosen, and only it moves.
+  const extent = page.locator("#track-form-extent");
+  for (const [n, title] of [[2, "Move track…"], [1, "Rotate track…"], [2, "Shear track…"], [1, "Stretch track…"]]) {
+    await fromMenu(page, `${solutionId}#leg${n}`, title);
+    assert.equal(await extent.inputValue(), "leg");
+    assert.match(await extent.locator("option:checked").innerText(), new RegExp(`^This leg: leg ${n} of 2, .*, the one chosen in the Outline$`));
+    await page.keyboard.press("Escape");
+    await extent.waitFor({ state: "detached" });
+  }
+  const leg1Still = await legOf(1)();
+  const leg2Typed = await legOf(2)();
+  await fromMenu(page, `${solutionId}#leg2`, "Move track…");
+  await page.locator("#track-form-distance").fill("0.1 nmi");
+  await page.locator("#track-form-bearing").fill("045");
+  before = await steps();
+  await page.locator("dialog[open]").getByRole("button", { name: "Move", exact: true }).click();
+  await stepAdded(before);
+  await page.waitForFunction((was) => (window.debriefTma.residuals?.rows.find((r) => r.leg === 2)?.calculated ?? was) !== was, leg2Typed[0]);
+  assert.ok(same(await legOf(1)(), leg1Still), "the first leg stays where it was");
+  // On the solution's row, the whole solution.
+  await fromMenu(page, solutionId, "Move track…");
+  assert.equal(await extent.inputValue(), "whole");
+  await page.keyboard.press("Escape");
+  await extent.waitFor({ state: "detached" });
 
   // A second solution by two clicks on the map: on the first cut's line, then on the last's, of a
   // run of cuts selected in the Outline (click the first, Shift-click the last).

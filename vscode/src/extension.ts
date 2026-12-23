@@ -9,7 +9,7 @@ import * as vscode from "vscode";
 import type { AmbiguityResolution, BrowserView, StacItem, AnnotationSpec, ContextTracksEnum, LineStringGeometry, CoverageReport, KnownStore, FigureSource, RevisionShown, NarrativeSpec, ReviewFlag, ReviewFlagListed, TimelineEntry, ParameterValue, PlotView, SharedState, SharedStateChange, TimeRange, TmaRequest, TmaView, ToolDeclaration, ToteResult, ToteView as ToteChoice, TrackEdit } from "@debrief/schemas";
 import { formatBearing, formatPosition, formatQuantity, formatTime, parsePosition, POSITION_EXAMPLE, UNIT_LABELS } from "@debrief/kernel";
 import { defaultPivotIndex, describeDistance, describeSpeed, describeTurn, FIX_PROMPT, FIX_PROMPT_DR, fixIndexAt, fixMeans, fixToEdit, jumpSpeed, legNow, mergedName, mergePlan, periodIndices, readArrayOffset, arrayOffsetTitle, readBearing, readDistance, readSpeed, readTurn } from "../webview/trackedit.js";
-import { legExtent, reckoningOf, type Anchor } from "@debrief/kernel";
+import { reckoningOf, type Anchor } from "@debrief/kernel";
 import { MODE_LABELS, REMEMBERED_IN_VSCODE, type PlottingMode } from "./importmode.js";
 import { addStore, DEFAULT_TMA_ERROR_CUT_OFF, favourites, loadConfig, narrativeAnswers, removeStore, sameLocation, tmaErrorCutOff, trackImportMode, updateConfig, withNarrativeAnswers, withTmaErrorCutOff, withFavourite, withTrackImportMode, type TrackImportMode } from "@debrief/config";
 import { changedSince, historyOnDisk, knownStores, openPlot, plotFile, readSavedResult, type OpenedPlot } from "./catalogue.js";
@@ -53,7 +53,7 @@ import { CataloguesProvider, type CollationMarks } from "./views/catalogues.js";
 import { featureIdsOf, keysOf, OutlineProvider, type Node as OutlineNode } from "./views/outline.js";
 import { ToolsProvider } from "./views/tools.js";
 import { colourGiven, hexColour, selectionChildren, selectionColour, selectionVisibility, type Visibility } from "../webview/outlinetoolbar.js";
-import { featureIdsOfPicks, fixKey, mapRowOf, outlineChoice, outlineOperations, pickOf, type Operation, type OperationContext, type OperationId, type OutlineFocus, type OutlinePick } from "../webview/outlinemodel.js";
+import { featureIdsOfPicks, fixKey, formLegOf, mapRowOf, outlineChoice, outlineOperations, pickOf, type Operation, type OperationContext, type OperationId, type OutlineFocus, type OutlinePick } from "../webview/outlinemodel.js";
 import { answerOf, choiceOf, labelOf, Refusal, titleOf, type Choice, type FlowHost, type ManyQuestion, type OpenSpec, type Panel, type PickedFile, type PlotRef, type Question, type RememberQuestion, type SaveSpec, type SaveTarget, type Severity, type TextQuestion } from "../webview/panels/flows/host.js";
 import { confirmNewerSchema as askNewerSchema, runTool as runToolFlow, type Ran } from "../webview/panels/flows/runtool.js";
 import { move as moveFlow, registerHistory, type How } from "../webview/panels/flows/move.js";
@@ -2002,9 +2002,17 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
     const found = (typeof target === "string" ? [target] : targets(target ?? undefined)).map(trackById).filter((t): t is TrackFeature => !!t);
     return found.length === 1 ? found[0] : undefined;
   };
+  /** The Outline's rows a track edit was run on: an id given, a menu's rows (rowsOf), or none named. */
+  const picksRunOn = (target?: string | Target, others?: unknown) => {
+    const rows = typeof target === "string" ? [target] : rowsOf(target, others);
+    return rows && outlinePicks(rows);
+  };
+  /** The leg the track forms offer: the one chosen in the Outline, as the map drags it, or the one current time is in. */
+  const legOffered = (track: TrackFeature, run?: readonly OutlinePick[]) =>
+    outline.index && formLegOf(outline.index, track.id, session.time ? Date.parse(session.time.current) : undefined, run ?? outlinePicks(), outlinePicks());
   // Track edits: VS Code's own way of asking (src/features/trackedits.ts), registered by the shared
   // registration (webview/panels/flows/tracks.ts).
-  const trackEdits = trackEditCommands({ session, map, service: () => service, report, changeTrack, cleanTrack, trackTarget, trackById });
+  const trackEdits = trackEditCommands({ session, map, service: () => service, report, changeTrack, cleanTrack, trackTarget, trackById, picksRunOn, legOffered });
   const { trackDone, showFixes, meaning } = trackEdits;
   // From the map: a handle let go of, or a run of arrow keys on one.
   command("debrief.editTrack", async (featureId?: string, edit?: TrackEdit) => {

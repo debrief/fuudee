@@ -88,6 +88,8 @@ describe("the action catalogue", () => {
     // A hidden cut: no Hide selected cuts; a solution's menu: Bearings and TMA (0_sensor), then split into legs (0_track).
     expect(rowMenu("debrief.outline", "outline-cut-hidden", open).map((e) => e.id)).not.toContain("debrief.hideCuts");
     expect(rowMenu("debrief.outline", "feature-track-tma", open).slice(0, 3).map((e) => e.id)).toEqual(["debrief.showBearings", "debrief.tmaSplitLeg", "debrief.moveTrack"]);
+    // A leg: the edits that take one leg.
+    expect(rowActions("debrief.outline", "outline-leg")).toEqual(["debrief.moveTrack", "debrief.rotateTrack", "debrief.shearTrack", "debrief.stretchTrack"]);
     expect(rowActions("debrief.outline", "outline-fix")).toEqual(["debrief.splitBeforeFix", "debrief.splitAfterFix"]);
   });
 

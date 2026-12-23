@@ -44,7 +44,7 @@ import { TimeControl } from "../webview/timecontrol.js";
 import { ToteControl } from "../webview/totecontrol.js";
 import { TmaControl } from "../webview/tmacontrol.js";
 import { poppedOutSaid } from "../webview/bearingspopout.js";
-import { coverageOf, cutColours, cutRowsOf, FocusOnce, legExtent, ownshipOf, tmaSensorRows, tmaSolutionRows, type ListedCut } from "@debrief/kernel";
+import { coverageOf, cutColours, cutRowsOf, FocusOnce, ownshipOf, tmaSensorRows, tmaSolutionRows, type ListedCut } from "@debrief/kernel";
 import { latencySummary, sameTote, toteMenu, toteOf, ToteRequests, toteTracks } from "../webview/totelogic.js";
 import { PressHold } from "../webview/presshold.js";
 import { Folds } from "./fold.js";
@@ -109,6 +109,7 @@ import {
   bearingsTitle,
   type BearingsShown,
   featureIdsOfPicks,
+  formLegOf,
   mapRowOf,
   fixKey,
   type Operation,
@@ -1374,35 +1375,50 @@ function trackForm(title: string, action: string, fields: FormField[], warning?:
   });
 }
 const shown = (read: { problem: string } | number | { value: number; unit: string }, means: () => string) => (typeof read === "object" && "problem" in read ? read : { means: means() });
-/** A TMA solution's leg that current time is in, once it is split into legs: This leg, as the map's drags take it at first. */
-function legOfTrack(track: NonNullable<ReturnType<typeof trackOf>> | undefined) {
-  const tma = track && (track.properties as { tma?: { leg_starts?: string[] | null } }).tma;
-  return tma ? legExtent(track.properties.times, tma.leg_starts, time ? Date.parse(time.current) : undefined) : undefined;
+/** What a form changes, asked once as it opens: its field, and the period of the choice made (none, the whole track). */
+interface Extent {
+  field: FormField;
+  period(chosen: string): TimeRange | undefined;
 }
-/** The choice of what moves or turns: the whole track, its fixes in the time window, or, for a TMA solution split into legs, the leg current time is in. */
-function extentField(track?: NonNullable<ReturnType<typeof trackOf>>): FormField {
+/**
+ * The choice of what moves or turns: the whole track, its fixes in the time window, or, for a TMA
+ * solution split into legs, one leg: the one chosen in the Outline (the form then opens on it), as
+ * the map drags it, or the one current time is in. With no track given (smoothing), no leg.
+ */
+function extentOf(track?: NonNullable<ReturnType<typeof trackOf>>, target?: TrackTarget): Extent {
   const window = time?.range;
-  const leg = legOfTrack(track);
+  const selected = outlinePicked();
+  const leg = track && opened && formLegOf(outlineIndex(opened.plot), track.id, time ? Date.parse(time.current) : undefined, picksNamed(target) ?? selected, selected);
   return {
-    id: "extent",
-    label: "What changes",
-    options: [
-      { value: "whole", label: "Whole track" },
-      ...(leg ? [{ value: "leg", label: `This leg: leg ${leg.leg} of ${leg.legs}, ${describeTimes(leg.period.start, leg.period.end)}, the one current time is in` }] : []),
-      ...(window ? [{ value: "window", label: `Fixes in the time window, ${describeTimes(window.start, window.end)}` }] : []),
-    ],
+    field: {
+      id: "extent",
+      label: "What changes",
+      value: leg?.chosen ? "leg" : "whole",
+      options: [
+        { value: "whole", label: "Whole track" },
+        ...(leg ? [{ value: "leg", label: `This leg: leg ${leg.leg} of ${leg.legs}, ${describeTimes(leg.period.start, leg.period.end)}, the one ${leg.why}` }] : []),
+        ...(window ? [{ value: "window", label: `Fixes in the time window, ${describeTimes(window.start, window.end)}` }] : []),
+      ],
+    },
+    period: (chosen) => (chosen === "window" ? window : chosen === "leg" ? leg?.period : undefined),
   };
 }
-const windowPeriod = (extent: string, track?: NonNullable<ReturnType<typeof trackOf>>) => (extent === "window" && time ? time.range : extent === "leg" ? legOfTrack(track)?.period : undefined);
 
+/** The Outline's rows a command names: an id given, or its Target's; undefined when it names none. */
+function picksNamed(target: TrackTarget | undefined): OutlinePick[] | undefined {
+  const keys = typeof target === "string" ? [target] : (target?.ids ?? (target?.feature ? [target.feature.id] : undefined));
+  if (!keys || !opened) return undefined;
+  const index = outlineIndex(opened.plot);
+  return keys.map((k) => pickOf(index, k)).filter((p): p is OutlinePick => !!p);
+}
 /**
- * The one track a command acts on: the id given or its Target's (agents, tests), else the one
+ * The one track a command acts on: the id given or its Target's (agents, tests; a leg's row, its solution), else the one
  * track selected; or say why there isn't one, as VS Code's trackTarget.
  */
 function trackGiven(target: string | Target | undefined, verb: string): ReturnType<typeof trackOf> {
-  const ids = typeof target === "string" ? [target] : (target?.ids ?? (target?.feature ? [target.feature.id] : undefined));
-  if (!ids) return oneTrack(verb);
-  const found = ids.map(trackOf).filter((t) => !!t);
+  const picks = picksNamed(target);
+  if (!picks) return oneTrack(verb);
+  const found = featureIdsOfPicks(picks).map(trackOf).filter((t) => !!t);
   if (found.length === 1) return found[0];
   toast(`Select one track to ${verb}.`, "warning");
   return undefined;
@@ -1415,13 +1431,14 @@ async function moveTrack(target?: TrackTarget, given?: EditGiven): Promise<void>
     const problem = await changeTrack({ kind: "edit", feature: track.id, edit: { ...given, action: "move" } });
     return problem ? toast(problem, "warning") : undefined;
   }
+  const what = extentOf(track, target);
   const values = await trackForm(`Move ${track.properties.name}`, "Move", [
-    extentField(track),
+    what.field,
     { id: "distance", label: "Distance", value: "", read: (t) => shown(readDistance(t), () => describeDistance(readDistance(t) as { value: number; unit: string })) },
     { id: "bearing", label: "Bearing, true", value: "", read: (t) => shown(readBearing(t), () => formatBearing({ value: readBearing(t) as number, unit: "deg" })) },
   ]);
   if (!values) return;
-  const period = windowPeriod(values.extent, track);
+  const period = what.period(values.extent);
   const edit = { action: "move", distance: readDistance(values.distance), bearing: { value: readBearing(values.bearing), unit: "deg" }, ...(period && { period }) };
   const problem = await changeTrack({ kind: "edit", feature: track.id, edit });
   if (problem) toast(problem, "warning");
@@ -1436,8 +1453,9 @@ async function rotateTrack(target?: TrackTarget, given?: EditGiven): Promise<voi
   if (!track) return;
   // Without a pivot, about the fix nearest current time, as the service chooses it for VS Code.
   if (given && typeof given === "object") return editGiven(track, { ...given, action: "rotate" }, time && !given.pivot ? { current_time: time.current } : {});
+  const what = extentOf(track, target);
   const values = await trackForm(`Rotate ${track.properties.name}`, "Rotate", [
-    extentField(track),
+    what.field,
     {
       id: "pivot",
       label: "About",
@@ -1450,7 +1468,7 @@ async function rotateTrack(target?: TrackTarget, given?: EditGiven): Promise<voi
     { id: "angle", label: "Angle, degrees (positive is clockwise)", value: "", read: (t) => shown(readTurn(t), () => describeTurn(readTurn(t) as number)) },
   ]);
   if (!values) return;
-  const period = windowPeriod(values.extent, track);
+  const period = what.period(values.extent);
   const times = track.properties.times.map(Date.parse);
   const indices = periodIndices(times, period && { start: Date.parse(period.start), end: Date.parse(period.end) });
   if (!indices.length) return toast(`${track.properties.name} has no fixes in the time window, so nothing was rotated.`, "warning");
@@ -1461,14 +1479,13 @@ async function rotateTrack(target?: TrackTarget, given?: EditGiven): Promise<voi
   if (problem) toast(problem, "warning");
 }
 /** What the track, or its fixes in the time window, makes good now: as the form offers it when that is chosen. */
-function legChosen(track: NonNullable<ReturnType<typeof trackOf>>, extent: string): NonNullable<ReturnType<typeof legNow>> | undefined {
+function legChosen(track: NonNullable<ReturnType<typeof trackOf>>, period?: TimeRange): NonNullable<ReturnType<typeof legNow>> | undefined {
   const times = track.properties.times.map(Date.parse);
-  const period = windowPeriod(extent, track);
   return legNow(track.geometry.coordinates as [number, number][], times, periodIndices(times, period && { start: Date.parse(period.start), end: Date.parse(period.end) }));
 }
 /** What a shear or a stretch holds, and what the track makes good now; or say why it cannot be done. */
-function heldFields(track: NonNullable<ReturnType<typeof trackOf>>, verb: string): FormField[] | undefined {
-  if (!legChosen(track, "whole")) {
+function heldFields(track: NonNullable<ReturnType<typeof trackOf>>, what: Extent, verb: string): FormField[] | undefined {
+  if (!legChosen(track)) {
     toast(`${track.properties.name} has fixes at only one time, so it cannot be ${verb}.`, "warning");
     return undefined;
   }
@@ -1480,34 +1497,36 @@ function heldFields(track: NonNullable<ReturnType<typeof trackOf>>, verb: string
       { value: "end", label: "Hold the end; the start moves" },
     ],
   };
-  return [extentField(track), anchor];
+  return [what.field, anchor];
 }
 /** The course or the speed made good, offered as it is now for what is chosen to change. */
-function madeGood(track: NonNullable<ReturnType<typeof trackOf>>, id: "course" | "speed", label: string, read: FormField["read"]): FormField {
+function madeGood(track: NonNullable<ReturnType<typeof trackOf>>, what: Extent, id: "course" | "speed", label: string, read: FormField["read"]): FormField {
   return {
     id,
     label,
     read,
     follow: (values) => {
-      const now = legChosen(track, values.extent);
+      const now = legChosen(track, what.period(values.extent));
       if (!now) return { label: `${label} (its fixes there are at only one time)`, value: "" };
       const [course, ...speed] = now.said.split(" ");
       return { label: `${label} (now ${id === "course" ? course : speed.join(" ")})`, value: now[id] };
     },
   };
 }
-const courseField = (track: NonNullable<ReturnType<typeof trackOf>>) =>
-  madeGood(track, "course", "Course made good, true", (t) => shown(readBearing(t), () => formatBearing({ value: readBearing(t) as number, unit: "deg" })));
-const speedField = (track: NonNullable<ReturnType<typeof trackOf>>, positive: boolean) =>
-  madeGood(track, "speed", "Speed made good", (t) => shown(readSpeed(t, undefined, positive), () => describeSpeed(readSpeed(t) as { value: number; unit: string })));
+const courseField = (track: NonNullable<ReturnType<typeof trackOf>>, what: Extent) =>
+  madeGood(track, what, "course", "Course made good, true", (t) => shown(readBearing(t), () => formatBearing({ value: readBearing(t) as number, unit: "deg" })));
+const speedField = (track: NonNullable<ReturnType<typeof trackOf>>, what: Extent, positive: boolean) =>
+  madeGood(track, what, "speed", "Speed made good", (t) => shown(readSpeed(t, undefined, positive), () => describeSpeed(readSpeed(t) as { value: number; unit: string })));
 async function shearTrack(target?: TrackTarget, given?: EditGiven): Promise<void> {
   const track = trackGiven(target, "shear");
   if (track && given && typeof given === "object") return editGiven(track, { ...given, action: "shear" });
-  const held = track && heldFields(track, "sheared");
-  if (!track || !held) return;
-  const values = await trackForm(`Shear ${track.properties.name}`, "Shear", [...held, courseField(track), speedField(track, false)]);
+  if (!track) return;
+  const what = extentOf(track, target);
+  const held = heldFields(track, what, "sheared");
+  if (!held) return;
+  const values = await trackForm(`Shear ${track.properties.name}`, "Shear", [...held, courseField(track, what), speedField(track, what, false)]);
   if (!values) return;
-  const period = windowPeriod(values.extent, track);
+  const period = what.period(values.extent);
   const edit = { action: "shear", anchor: values.anchor, course: { value: readBearing(values.course), unit: "deg" }, speed: readSpeed(values.speed), ...(period && { period }) };
   const problem = await changeTrack({ kind: "edit", feature: track.id, edit });
   if (problem) toast(problem, "warning");
@@ -1515,11 +1534,13 @@ async function shearTrack(target?: TrackTarget, given?: EditGiven): Promise<void
 async function stretchTrack(target?: TrackTarget, given?: EditGiven): Promise<void> {
   const track = trackGiven(target, "stretch");
   if (track && given && typeof given === "object") return editGiven(track, { ...given, action: "stretch" });
-  const held = track && heldFields(track, "stretched");
-  if (!track || !held) return;
-  const values = await trackForm(`Stretch ${track.properties.name}`, "Stretch", [...held, speedField(track, true)]);
+  if (!track) return;
+  const what = extentOf(track, target);
+  const held = heldFields(track, what, "stretched");
+  if (!held) return;
+  const values = await trackForm(`Stretch ${track.properties.name}`, "Stretch", [...held, speedField(track, what, true)]);
   if (!values) return;
-  const period = windowPeriod(values.extent, track);
+  const period = what.period(values.extent);
   const edit = { action: "stretch", anchor: values.anchor, speed: readSpeed(values.speed, undefined, true), ...(period && { period }) };
   const problem = await changeTrack({ kind: "edit", feature: track.id, edit });
   if (problem) toast(problem, "warning");
@@ -1716,8 +1737,9 @@ async function smoothTrack(target?: TrackTarget, given?: SmoothGiven): Promise<v
     const outcome = await clean({ kind: "smooth", ...change });
     return outcome.error ? toast(outcome.error, "warning") : undefined;
   }
+  const what = extentOf();
   const values = await trackForm(`Smooth ${name}`, "Preview", [
-    extentField(),
+    what.field,
     {
       id: "window",
       label: "Over how many fixes (an odd number). The first and last fixes of what is smoothed stay where they are; times never change.",
@@ -1730,7 +1752,7 @@ async function smoothTrack(target?: TrackTarget, given?: SmoothGiven): Promise<v
   ]);
   if (!values) return;
   const window = readWindow(values.window) as number;
-  const period = windowPeriod(values.extent);
+  const period = what.period(values.extent);
   const change = { feature: track.id, window, ...(period && { period }) };
   const preview = await clean<{ preview: { coordinates: number[][] }; moved: number; summary: string }>({ kind: "preview_smoothing", ...change }, true);
   if (preview.error) return toast(preview.error, "warning");

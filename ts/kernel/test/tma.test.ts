@@ -318,6 +318,8 @@ describe("what a command or a walkthrough step chooses in Bearings (TmaFocus, CA
     const at = (t: string) => Date.parse(`${day}${t}:00.000Z`);
     expect(legExtent(times, [`${day}10:38:00.000Z`], at("10:40"))).toEqual({ period: { start: times[3], end: times[5] }, leg: 2, legs: 2 });
     expect(legExtent(times, [`${day}10:38:00.000Z`], at("09:50"))).toEqual({ period: { start: times[0], end: times[2] }, leg: 1, legs: 2 });
+    // The leg picked, wherever current time is.
+    expect(legExtent(times, [`${day}10:38:00.000Z`], at("09:50"), 2)).toEqual({ period: { start: times[3], end: times[5] }, leg: 2, legs: 2 });
     expect(legExtent(times, [], at("09:50"))).toBeUndefined();
     expect(legExtent(times, null, at("09:50"))).toBeUndefined();
   });

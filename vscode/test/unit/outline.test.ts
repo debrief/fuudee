@@ -20,6 +20,7 @@ import {
   fixRow,
   legKey,
   legRow,
+  formLegOf,
   mapRowOf,
   outlineChoice,
   outlineIndex,
@@ -179,6 +180,33 @@ describe("the map drags what the Outline has chosen (CAP-21)", () => {
   });
   it("nothing for positions of two legs, another track, a sensor or cuts, or nothing chosen", () => {
     for (const keys of [[fixKey(solution, 1), fixKey(solution, 5)], ["track-blue"], ["sensor-ta"], ["cut-1"], [legKey(solution, 1), "track-blue"], []]) expect(mapRowOf(index, picks(...keys))).toEqual({});
+  });
+});
+
+describe("the track forms offer the leg the Outline has chosen (CAP-21)", () => {
+  const solution = "track-contact-1";
+  const during1 = Date.parse(T("09:01"));
+  const said = (run: string[], selected = run, now = during1) => {
+    const leg = formLegOf(index, solution, now, picks(...run), picks(...selected));
+    return leg && [leg.leg, leg.chosen, leg.why];
+  };
+  it("the leg selected, the form opening on it, wherever current time is; a position's leg, offered", () => {
+    expect(said([legKey(solution, 2)])).toEqual([2, true, "chosen in the Outline"]);
+    expect(formLegOf(index, solution, during1, picks(legKey(solution, 2)))).toMatchObject({ period: { start: T("09:04"), end: T("09:07") }, legs: 2 });
+    expect(said([fixKey(solution, 5)])).toEqual([2, false, "with the position selected in the Outline"]);
+  });
+  it("otherwise the leg current time is in, offered: the solution, several legs, another track's row or nothing selected", () => {
+    for (const keys of [[solution], [legKey(solution, 1), legKey(solution, 2)], ["track-blue"], []]) {
+      expect(said(keys)).toEqual([1, false, "current time is in"]);
+      expect(said(keys, keys, Date.parse(T("09:05")))).toEqual([2, false, "current time is in"]);
+    }
+  });
+  it("on the solution's own row with one of its legs selected, that leg, but not opening on it", () => {
+    expect(said([solution], [legKey(solution, 2)])).toEqual([2, false, "chosen in the Outline"]);
+    expect(said([legKey(solution, 1)], [legKey(solution, 2)])).toEqual([1, true, "chosen in the Outline"]);
+  });
+  it("no leg for a track not split into legs", () => {
+    expect(formLegOf(index, "track-blue", during1, picks("track-blue"))).toBeUndefined();
   });
 });
 
