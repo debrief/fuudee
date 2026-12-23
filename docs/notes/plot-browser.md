@@ -29,7 +29,7 @@ The sample in the mock-up is fiction: an exercise *CASTLE 26* (a read-only, shar
 - **Details.** The plot under the pointer, or else the selected one, shown whole: title, catalogue, period, platforms and tags, with **+ Add tag** and a remove button on each tag (writable catalogues only), and **Open plot**.
 - **Run.** **Run tool…** lists the tools that apply to every selected plot, and greys the others with the reason (*Needs a TMA solution in every plot: 9 of 12 have none*). A run shows *12 of 40 plots…* with Cancel; a cancelled run says how many ran and how many were not reached.
 - **Save set as tag.** Names the tag, says how many plots it will reach, and warns which are in read-only catalogues and will be left out.
-- **Focus** (VS Code only), at the right of the tab: maximises the pane and hides the Side Bar and Panel, changing no setting. The Activity Bar stays: hiding it needs `workbench.activityBar.location`, a setting for every editor, which an extension should not change for the analyst.
+- **Focus** (VS Code only), at the right of the tab: maximises the pane and hides the side bars and Panel, changing no setting. The Activity Bar stays: hiding it needs `workbench.activityBar.location`, a setting for every editor, which an extension should not change for the analyst.
 
 ## Choices made, and why
 

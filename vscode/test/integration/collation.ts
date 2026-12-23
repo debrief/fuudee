@@ -65,6 +65,7 @@ export function collation(): void {
       await vscode.commands.executeCommand("debrief.catalogues.focus");
       await sleep(1500);
       await screenshot("37-new-data-marked");
+      await vscode.commands.executeCommand("workbench.view.extension.debrief"); // back from the Explorer, to the Outline
     });
 
     test("takes the new data, one step named for the item; the mark clears; the Timeline lists its period", async () => {
@@ -108,6 +109,7 @@ export function collation(): void {
       await vscode.commands.executeCommand("debrief.catalogues.focus");
       await sleep(1500);
       await screenshot("39-review-flag", true);
+      await vscode.commands.executeCommand("workbench.view.extension.debrief"); // back from the Explorer, to the Outline
       assert.equal(await vscode.commands.executeCommand("debrief.clearReviewFlag"), undefined);
       await waitFor("the flag to clear", () => !api.catalogueMarks().flags.length || undefined);
       // Not now with nothing chosen says why it did nothing, rather than nothing at all.

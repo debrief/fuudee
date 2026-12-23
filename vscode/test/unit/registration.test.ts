@@ -131,6 +131,13 @@ describe("Bearings and TMA's commands", () => {
     expect(calls).toEqual([["show", "sensor-1", { cut_time: "2026-10-11T09:30:00Z" }], ["show", "solution-1", undefined], ["popOut"], ["bringBack"], ["focusWindow"]]);
   });
 
+  it("take no focus from VS Code's menus, whose second argument is which editor group the heading is in", async () => {
+    const { calls, run } = tmaHost();
+    await run(BEARINGS_COMMANDS.show, { scheme: "webview-panel", path: "debrief.map" }, { groupId: 0, editorIndex: 0 });
+    await run(BEARINGS_COMMANDS.show, undefined, { groupId: 0 });
+    expect(calls).toEqual([["show", undefined, undefined], ["show", undefined, undefined]]);
+  });
+
   it("make a solution from a request, one step, or without one run TMA solution from cuts… on the selection", async () => {
     const { calls, run } = tmaHost();
     const request = { sensor_id: "sensor-1" } as unknown as TmaRequest;

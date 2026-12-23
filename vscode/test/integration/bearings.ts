@@ -145,10 +145,7 @@ export function bearings(): void {
       await sleep(1500);
       await screenshot("15e-tma-bearings");
       console.log(`Bearings in the panel: plot ${plot.height} px tall, panes ${plot.panes.join(" and ")} px wide`);
-      // VS Code 1.95's test window opens at 1024 × 768 (later ones maximized, 1440 × 900 here): its
-      // panel's default share leaves the plot's box about 215 px, the plot 181 px of it.
-      const least = /^1\.95\./.test(vscode.version) ? 175 : 200;
-      assert.ok(plot.height >= least, `the plot ${plot.height} px tall, at least ${least}`);
+      assert.ok(plot.height >= 200, `the plot ${plot.height} px tall, at least 200`);
       for (const w of plot.panes) assert.ok(w >= 200, `a pane ${w} px wide, at least 200`);
     });
 

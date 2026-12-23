@@ -30,7 +30,8 @@ export type View = "debrief.time" | "debrief.catalogues" | "debrief.outline" | "
 export type Placement =
   | { menu: "row"; view: View; item: ItemMatch[]; when?: Test[]; group?: string }
   | { menu: "title"; view: View; when?: Test[]; group?: string }
-  | { menu: "editor"; when: Test[]; group?: string }
+  /** With only, a button VS Code's title bar alone has: the action itself may still be in both (docs/panel-parity-srd.md §5). */
+  | { menu: "editor"; when: Test[]; group?: string; only?: "vscode" }
   | { menu: "palette"; hidden: true }
   | { menu: "palette"; when: Test[] };
 
@@ -123,7 +124,8 @@ export const ACTIONS: readonly Action[] = [
   { id: "debrief.currentCut", title: "Cut at current time…", enablement: [{ key: "debrief.plotOpen" }], placements: [{ menu: "row", view: "debrief.outline", item: [{ re: "^feature-sensor" }], group: "0_sensor@2" }] },
   { id: "debrief.importSensor", title: "Read sensor data into this plot (DSF, REP)…", icon: "radio-tower", enablement: [{ key: "debrief.plotOpen" }], placements: [{ menu: "title", view: "debrief.outline", group: "3_import@1" }] },
   { id: "debrief.show", title: "Show on map", icon: "eye", placements: [{ menu: "row", view: "debrief.outline", item: [{ re: "-hidden$" }], group: "1_presentation@2" }] },
-  { id: "debrief.showBearings", title: "Bearings and TMA", icon: "graph-line", enablement: [{ key: "debrief.plotOpen" }], placements: [{ menu: "row", view: "debrief.outline", item: [{ re: "^feature-(sensor|track-tma)" }], group: "0_sensor@4" }] },
+  { id: "debrief.showBearings", title: "Bearings and TMA", icon: "graph-line", enablement: [{ key: "debrief.plotOpen" }], placements: [{ menu: "row", view: "debrief.outline", item: [{ re: "^feature-(sensor|track-tma)" }], group: "0_sensor@4" }, { menu: "editor", when: [{ key: "activeWebviewPanelId", is: "'debrief.map'" }], group: "navigation@3", only: "vscode" }] },
+  { id: "debrief.showTimeline", title: "Show the Timeline", icon: "timeline-open", enablement: [{ key: "debrief.plotOpen" }], placements: [{ menu: "editor", when: [{ key: "activeWebviewPanelId", is: "'debrief.map'" }], group: "navigation@2" }], only: "vscode" },
   { id: "debrief.popOutBearings", title: "Pop out Bearings into a new window", shortTitle: "Pop out", icon: "link-external", placements: [{ menu: "title", view: "debrief.bearings", when: [{ key: "debrief.bearingsPoppedOut", not: true }], group: "navigation@1" }] },
   { id: "debrief.bringBackBearings", title: "Bring Bearings back to the panel", shortTitle: "Bring back", icon: "layout-panel", placements: [{ menu: "title", view: "debrief.bearings", when: [{ key: "debrief.bearingsPoppedOut" }], group: "navigation@1" }, { menu: "editor", when: [{ key: "activeWebviewPanelId", is: "'debrief.bearingsWindow'" }], group: "navigation@1" }, { menu: "palette", when: [{ key: "debrief.bearingsPoppedOut" }] }] },
   { id: "debrief.focusBearingsWindow", title: "Focus the popped-out Bearings", placements: [{ menu: "palette", when: [{ key: "debrief.bearingsPoppedOut" }] }] },
@@ -318,12 +320,13 @@ export function titleMenu(view: View, context: Context, reasons?: Readonly<Recor
   return sorted(out);
 }
 
-/** An editor's title bar in this context (the map's, VS Code's editor/title): its buttons ("navigation" groups) then its overflow menu's entries. */
+/** An editor's title bar as the playground shows it, in this context (the map's, VS Code's editor/title), without what is VS Code's alone: its buttons ("navigation" groups) then its overflow menu's entries. */
 export function editorMenu(context: Context, reasons?: Readonly<Record<string, string>>): MenuEntry[] {
   const out: MenuEntry[] = [];
   for (const a of ACTIONS) {
+    if (a.only === "vscode") continue;
     for (const p of a.placements ?? []) {
-      if (p.menu !== "editor" || !p.when.every((t) => holds(t, context))) continue;
+      if (p.menu !== "editor" || p.only === "vscode" || !p.when.every((t) => holds(t, context))) continue;
       out.push(entryOf(a, p.group, context, reasons));
     }
   }
