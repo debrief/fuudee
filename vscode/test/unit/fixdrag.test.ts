@@ -271,6 +271,19 @@ describe("a DR track edited by its origin, courses and speeds, as the tool servi
     expect(stretch.readout).toBe("RED ONE (DR): stretching to 15.0 kn (was 12.0 kn); every speed in the time window is scaled, and the fixes after follow on, by dead reckoning");
   });
 
+  it("one leg of a TMA solution dragged says the other legs stay, never that later fixes follow", () => {
+    const stay = "the other legs stay where they are";
+    for (const indices of [[0, 1, 2], [3, 4, 5]]) {
+      const leg = drTarget({ indices, part: true, leg: true, pivot: RED[indices[0]] });
+      const [first, last] = [RED[indices[0]], RED[indices[2]]];
+      const said = (g: Parameters<typeof gestureChange>[0]) => gestureChange(g, leg)!.readout;
+      expect(said(dragGesture(startGesture("move", first), travel(first, 90, 1852), first))).toBe(`RED ONE (DR): moving 1.00 nmi 090.0°T; ${stay}`);
+      expect(said({ ...startGesture("rotate", last), degrees: 10 })).toMatch(new RegExp(`; every course in the leg turns, and ${stay}$`));
+      expect(said(dragGesture(startGesture("end", last, "shear"), travel(last, 135, 500), first))).toMatch(new RegExp(`; one set and drift is added throughout the leg, and ${stay}$`));
+      expect(said({ ...startGesture("end", last, "stretch"), speed: 15 })).toMatch(new RegExp(`; every speed in the leg is scaled, and ${stay}$`));
+    }
+  });
+
   it("the form says the leg into the fix, plotted by dead reckoning", () => {
     const to = travel(RED[3], 0, 185.2);
     expect(fixMeans("RED ONE", RED, TIMES, 3, to, jumpSpeed(RED, TIMES), DR)).toMatch(/^RED ONE \(DR\) fix at 09:33:00Z: moves 0\.10 nmi 000\.0°T; leg into it now \d{3}\.\d°T [\d.]+ kn \(was 045\.0°T 12\.0 kn\); the fixes after follow$/);

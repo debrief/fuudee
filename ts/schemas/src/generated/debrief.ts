@@ -376,6 +376,13 @@ export type MeasureDisplayEnum = "quantity" | "range" | "bearing" | "relative_be
  */
 export type MeasureSubjectEnum = "relative" | "own";
 /**
+ * Which of its rows in the Outline a TMA solution selected alone was chosen by (set_selection).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "OutlineRowEnum".
+ */
+export type OutlineRowEnum = "solution" | "leg" | "position";
+/**
  * Parameter kinds Debrief can build a form for (TL-07).
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -5447,13 +5454,18 @@ export interface SetRunProgress {
   tool_title: string;
 }
 /**
- * Host to map: the selection changed elsewhere (selection).
+ * Host to map: the selection changed elsewhere (selection); chosen in the Outline and one TMA solution's, the row chosen and its leg, so the map drags what was chosen (CAP-21).
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
  * via the `definition` "SetSelectionMessage".
  */
 export interface SetSelectionMessage {
   kind: "set_selection";
+  /**
+   * Which leg of the solution selected was chosen, or holds the position chosen, from 1.
+   */
+  leg?: number | null;
+  outline_row?: OutlineRowEnum | null;
   selection: Selection;
 }
 /**

@@ -20,6 +20,7 @@ import {
   fixRow,
   legKey,
   legRow,
+  mapRowOf,
   outlineChoice,
   outlineIndex,
   outlineOperations,
@@ -163,6 +164,21 @@ describe("what the Outline's rows say", () => {
     expect(featureIdsOfPicks(picks(fixKey("track-contact-1", 1), legKey("track-contact-1", 2), "cut-1"))).toEqual(["track-contact-1", "cut-1"]);
     expect(ancestorsOf(index, "cut-3")).toEqual(["track-blue", "sensor-ta"]);
     expect(ancestorsOf(index, fixKey("track-contact-1", 5))).toEqual(["track-contact-1", legKey("track-contact-1", 2)]);
+  });
+});
+
+describe("the map drags what the Outline has chosen (CAP-21)", () => {
+  const solution = "track-contact-1";
+  it("one leg for its row; the whole solution for its own row or several legs; a position, the leg it is in", () => {
+    expect(mapRowOf(index, picks(legKey(solution, 2)))).toEqual({ outline_row: "leg", leg: 2 });
+    expect(mapRowOf(index, picks(solution))).toEqual({ outline_row: "solution" });
+    expect(mapRowOf(index, picks(legKey(solution, 1), legKey(solution, 2)))).toEqual({ outline_row: "solution" });
+    expect(mapRowOf(index, picks(legKey(solution, 2), solution))).toEqual({ outline_row: "solution" });
+    expect(mapRowOf(index, picks(legKey(solution, 1), fixKey(solution, 1)))).toEqual({ outline_row: "leg", leg: 1 });
+    expect(mapRowOf(index, picks(fixKey(solution, 5), fixKey(solution, 6)))).toEqual({ outline_row: "position", leg: 2 });
+  });
+  it("nothing for positions of two legs, another track, a sensor or cuts, or nothing chosen", () => {
+    for (const keys of [[fixKey(solution, 1), fixKey(solution, 5)], ["track-blue"], ["sensor-ta"], ["cut-1"], [legKey(solution, 1), "track-blue"], []]) expect(mapRowOf(index, picks(...keys))).toEqual({});
   });
 });
 

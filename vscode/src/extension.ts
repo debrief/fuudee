@@ -53,7 +53,7 @@ import { CataloguesProvider, type CollationMarks } from "./views/catalogues.js";
 import { featureIdsOf, keysOf, OutlineProvider, type Node as OutlineNode } from "./views/outline.js";
 import { ToolsProvider } from "./views/tools.js";
 import { colourGiven, hexColour, selectionChildren, selectionColour, selectionVisibility, type Visibility } from "../webview/outlinetoolbar.js";
-import { featureIdsOfPicks, fixKey, outlineChoice, outlineOperations, pickOf, type Operation, type OperationContext, type OperationId, type OutlineFocus, type OutlinePick } from "../webview/outlinemodel.js";
+import { featureIdsOfPicks, fixKey, mapRowOf, outlineChoice, outlineOperations, pickOf, type Operation, type OperationContext, type OperationId, type OutlineFocus, type OutlinePick } from "../webview/outlinemodel.js";
 import { answerOf, choiceOf, labelOf, Refusal, titleOf, type Choice, type FlowHost, type ManyQuestion, type OpenSpec, type Panel, type PickedFile, type PlotRef, type Question, type RememberQuestion, type SaveSpec, type SaveTarget, type Severity, type TextQuestion } from "../webview/panels/flows/host.js";
 import { confirmNewerSchema as askNewerSchema, runTool as runToolFlow, type Ran } from "../webview/panels/flows/runtool.js";
 import { move as moveFlow, registerHistory, type How } from "../webview/panels/flows/move.js";
@@ -122,6 +122,8 @@ export interface DebriefApi {
   mapContext: () => string | undefined;
   /** The Tote's choice the map was last told of, for its lines from the primary to each secondary, for tests and agents. */
   mapTote: () => ToteChoice | undefined;
+  /** The Outline's row the map was last told of (a TMA solution's leg, position or itself), for tests and agents. */
+  mapOutlineRow: () => MapPanel["outlineRow"];
   /** How many times the plot's view has been read again after a change on disk, for tests. */
   viewChecks: () => number;
   /** Whether the Tote view in the right side bar has loaded, for tests and agents. */
@@ -289,7 +291,9 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
     return context ? outlineOperations(context) : [];
   }
   /** The Outline's rows chosen changed: Bearings follows them, the Tools offer what can be done to them. */
-  function outlineChanged(): void {
+  function outlineChanged(chosen = false): void {
+    // Rows chosen, not the same ones kept as the plot changed: a drag never undoes What changes on the map.
+    if (chosen && outline.index) map.followOutline(mapRowOf(outline.index, outlinePicks()));
     bearingsView.follow(outlinePicks());
     tools.refresh();
     outline.markKeys(outlineKeys);
@@ -435,7 +439,7 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
           outlineKeys = nextKeys;
           nextKeys = undefined;
           revealKeys();
-          outlineChanged();
+          outlineChanged(true);
         }
       },
       // A dot right-clicked: the Outline's menu for its cut, or the solution's position there (product owner, 29 Oct 2026).
@@ -638,16 +642,17 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
     const fix = index ? [...keys].reverse().map((k) => pickOf(index, k)).find((p) => p?.kind === "fix") : undefined;
     if (fix && fix.kind === "fix") outlineTimeTo(new Date(index!.solutions.get(fix.solution)!.times[fix.index]).toISOString());
     session.select(featureIdsOf(event.selection), "outline");
-    outlineChanged();
+    outlineChanged(true);
   });
   session.onSelection((ids, origin) => {
     if (origin === "outline") return;
+    const chosen = !!nextKeys;
     outlineKeys = nextKeys ?? ids;
     nextKeys = undefined;
     const reveal = revealNext;
     revealNext = undefined;
     if (origin !== "plot" && reveal !== null) revealKeys(reveal);
-    outlineChanged();
+    outlineChanged(chosen);
   });
   session.onPlot((opened) => {
     const index = outline.index;
@@ -1856,7 +1861,7 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
       nextKeys = undefined;
       revealNext = undefined;
       if (reveal) revealKeys(reveal);
-      outlineChanged();
+      outlineChanged(true);
     }
   }
   // Select all: every row listed (the branches open), as Ctrl+A in the tree.
@@ -2146,7 +2151,7 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
       outlineKeys = nextKeys;
       nextKeys = undefined;
       revealKeys();
-      outlineChanged();
+      outlineChanged(true);
     }
     return undefined;
   });
@@ -2564,6 +2569,7 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
     walkthroughOnActivation: () => openedOnActivation,
     mapContext: () => map.context,
     mapTote: () => map.tote,
+    mapOutlineRow: () => map.outlineRow,
     viewChecks: () => viewChecks,
     ...(context.extensionMode === vscode.ExtensionMode.Test && {
       fromMap: (message: unknown) => map.receive(message),
