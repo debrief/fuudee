@@ -387,16 +387,16 @@ export class TrackEditor {
 
   /**
    * A click on the selected solution's line with This leg chosen: that leg is the one dragged
-   * (product owner, 25 Oct 2026: This leg acts on the leg the analyst grabs). True if taken.
+   * (product owner, 25 Oct 2026: This leg acts on the leg the analyst grabs). The leg, from 1, if taken.
    */
-  pickLeg(featureId: string, at: L.LatLng): boolean {
+  pickLeg(featureId: string, at: L.LatLng): number | undefined {
     const s = this.selected;
-    if (!s || s.id !== featureId || this.extent !== "leg" || !s.tma?.legStarts.length || this.drag || this.host.drawing()) return false;
+    if (!s || s.id !== featureId || this.extent !== "leg" || !s.tma?.legStarts.length || this.drag || this.host.drawing()) return undefined;
     const leg = legNear(s.positions, s.times, s.tma.legStarts, [L.Util.wrapNum(at.lng, [-180, 180], true), at.lat]);
     this.pickedLeg = leg;
     this.chosenPivot = undefined;
     this.render(true);
-    return true;
+    return leg;
   }
 
   /** Whether the pivot is the first fix of what changes, whatever the analyst chose: on a DR track, a window that starts after the first fix turns about its own first fix, which dead reckoning places from the fix before. */

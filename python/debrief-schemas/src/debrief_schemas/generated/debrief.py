@@ -8031,7 +8031,9 @@ class TmaResidualRow(TmaCut):
                        'TmaResiduals',
                        'TmaExcludeMessage',
                        'TmaExcludeCutParams']} })
-    leg: Optional[int] = Field(default=None, description="""Which leg of the solution it falls in, from 1.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TmaResidualRow', 'SetSelectionMessage']} })
+    leg: Optional[int] = Field(default=None, description="""Which leg of the solution it falls in, from 1.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TmaResidualRow',
+                       'SetSelectionMessage',
+                       'SelectionChangedMessage']} })
     id: str = Field(default=..., description="""The cut's feature id.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'TrackFeature',
                        'AnnotationFeature',
@@ -9744,7 +9746,9 @@ class SetSelectionMessage(WebviewMessageBase):
                        'SetSelectionMessage',
                        'SelectionChangedMessage']} })
     outline_row: Optional[OutlineRowEnum] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['SetSelectionMessage']} })
-    leg: Optional[int] = Field(default=None, description="""Which leg of the solution selected was chosen, or holds the position chosen, from 1.""", ge=1, json_schema_extra = { "linkml_meta": {'domain_of': ['TmaResidualRow', 'SetSelectionMessage']} })
+    leg: Optional[int] = Field(default=None, description="""Which leg of the solution selected was chosen, or holds the position chosen, from 1.""", ge=1, json_schema_extra = { "linkml_meta": {'domain_of': ['TmaResidualRow',
+                       'SetSelectionMessage',
+                       'SelectionChangedMessage']} })
     kind: Literal["set_selection"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'AgentRef',
                        'TrackProperties',
@@ -9765,7 +9769,7 @@ class SetSelectionMessage(WebviewMessageBase):
 
 class SelectionChangedMessage(WebviewMessageBase):
     """
-    Map to host: the analyst changed the selection (selection).
+    Map to host: the analyst changed the selection (selection); with leg, by picking that leg of the one TMA solution selected, so the Outline and the forms take it too (CAP-21).
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief',
          'slot_usage': {'kind': {'equals_string': 'selection_changed', 'name': 'kind'},
@@ -9774,6 +9778,9 @@ class SelectionChangedMessage(WebviewMessageBase):
     selection: Selection = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SharedState',
                        'SharedStateChange',
                        'ShowPlotMessage',
+                       'SetSelectionMessage',
+                       'SelectionChangedMessage']} })
+    leg: Optional[int] = Field(default=None, description="""Which leg of the solution selected was chosen, or holds the position chosen, from 1.""", ge=1, json_schema_extra = { "linkml_meta": {'domain_of': ['TmaResidualRow',
                        'SetSelectionMessage',
                        'SelectionChangedMessage']} })
     kind: Literal["selection_changed"] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',

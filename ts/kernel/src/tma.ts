@@ -771,14 +771,15 @@ export function legIndices(times: number[], legStarts: number[], at: number | un
 
 /**
  * The leg of a solution split into legs that current time is in, as This leg on the map drags it
- * at first: its fixes' period, and which leg of how many. The forms (Move…, Shear…) offer it
+ * at first, or, given, the leg (from 1) the analyst picked: its fixes' period, and which leg of
+ * how many. The forms (Move…, Shear…) offer it
  * beside the whole track and the time window, so a leg is fitted from the keyboard by typing
  * (Bearings and TMA's last step). Undefined for a track not split into legs.
  */
-export function legExtent(times: string[], legStarts: string[] | null | undefined, current: number | undefined): { period: TimeRange; leg: number; legs: number } | undefined {
+export function legExtent(times: string[], legStarts: string[] | null | undefined, current: number | undefined, picked?: number): { period: TimeRange; leg: number; legs: number } | undefined {
   if (!legStarts?.length || times.length < 2) return undefined;
   const ms = times.map((t) => Date.parse(t));
-  const { indices, leg, legs } = legIndices(ms, legStarts.map((t) => Date.parse(t)), current);
+  const { indices, leg, legs } = legIndices(ms, legStarts.map((t) => Date.parse(t)), current, picked);
   if (legs < 2 || !indices.length) return undefined;
   return { period: { start: times[indices[0]], end: times[indices[indices.length - 1]] }, leg, legs };
 }

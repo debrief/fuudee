@@ -9,7 +9,7 @@ import * as vscode from "vscode";
 import type { AmbiguityResolution, BrowserView, StacItem, AnnotationSpec, ContextTracksEnum, LineStringGeometry, CoverageReport, KnownStore, FigureSource, RevisionShown, NarrativeSpec, ReviewFlag, ReviewFlagListed, TimelineEntry, ParameterValue, PlotView, SharedState, SharedStateChange, TimeRange, TmaRequest, TmaView, ToolDeclaration, ToteResult, ToteView as ToteChoice, TrackEdit } from "@debrief/schemas";
 import { formatBearing, formatPosition, formatQuantity, formatTime, parsePosition, POSITION_EXAMPLE, UNIT_LABELS } from "@debrief/kernel";
 import { defaultPivotIndex, describeDistance, describeSpeed, describeTurn, FIX_PROMPT, FIX_PROMPT_DR, fixIndexAt, fixMeans, fixToEdit, jumpSpeed, legNow, mergedName, mergePlan, periodIndices, readArrayOffset, arrayOffsetTitle, readBearing, readDistance, readSpeed, readTurn } from "../webview/trackedit.js";
-import { legExtent, reckoningOf, type Anchor } from "@debrief/kernel";
+import { reckoningOf, type Anchor } from "@debrief/kernel";
 import { MODE_LABELS, REMEMBERED_IN_VSCODE, type PlottingMode } from "./importmode.js";
 import { addStore, DEFAULT_TMA_ERROR_CUT_OFF, favourites, loadConfig, narrativeAnswers, removeStore, sameLocation, tmaErrorCutOff, trackImportMode, updateConfig, withNarrativeAnswers, withTmaErrorCutOff, withFavourite, withTrackImportMode, type TrackImportMode } from "@debrief/config";
 import { changedSince, historyOnDisk, knownStores, openPlot, plotFile, readSavedResult, type OpenedPlot } from "./catalogue.js";
@@ -53,7 +53,7 @@ import { CataloguesProvider, type CollationMarks } from "./views/catalogues.js";
 import { featureIdsOf, keysOf, OutlineProvider, type Node as OutlineNode } from "./views/outline.js";
 import { ToolsProvider } from "./views/tools.js";
 import { colourGiven, hexColour, selectionChildren, selectionColour, selectionVisibility, type Visibility } from "../webview/outlinetoolbar.js";
-import { featureIdsOfPicks, fixKey, mapRowOf, outlineChoice, outlineOperations, pickOf, type Operation, type OperationContext, type OperationId, type OutlineFocus, type OutlinePick } from "../webview/outlinemodel.js";
+import { featureIdsOfPicks, fixKey, formLegOf, legKey, mapRowOf, outlineChoice, outlineOperations, pickOf, type Operation, type OperationContext, type OperationId, type OutlineFocus, type OutlinePick } from "../webview/outlinemodel.js";
 import { answerOf, choiceOf, labelOf, Refusal, titleOf, type Choice, type FlowHost, type ManyQuestion, type OpenSpec, type Panel, type PickedFile, type PlotRef, type Question, type RememberQuestion, type SaveSpec, type SaveTarget, type Severity, type TextQuestion } from "../webview/panels/flows/host.js";
 import { confirmNewerSchema as askNewerSchema, runTool as runToolFlow, type Ran } from "../webview/panels/flows/runtool.js";
 import { move as moveFlow, registerHistory, type How } from "../webview/panels/flows/move.js";
@@ -432,15 +432,8 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
       resolveCuts: async (resolution) => (await vscode.commands.executeCommand<{ problem?: string } | undefined>("debrief.resolveAmbiguity", resolution))?.problem,
       // A dot clicked: its cut, or the solution's position there, selected in the Outline (product owner, 27 Oct 2026).
       select: (id, fix) => {
-        nextKeys = fix === undefined ? undefined : [fixKey(id, fix)];
-        session.select([id], "bearings");
-        if (nextKeys) {
-          // The solution was selected already: the position chosen all the same.
-          outlineKeys = nextKeys;
-          nextKeys = undefined;
-          revealKeys();
-          outlineChanged(true);
-        }
+        if (fix === undefined) session.select([id], "bearings");
+        else chooseKeys([fixKey(id, fix)], undefined, "bearings");
       },
       // A dot right-clicked: the Outline's menu for its cut, or the solution's position there (product owner, 29 Oct 2026).
       menu: (id, fix, choose) => void vscode.commands.executeCommand("debrief.bearingsMenu", fix === undefined ? id : fixKey(id, fix), choose),
@@ -646,7 +639,7 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
   });
   session.onSelection((ids, origin) => {
     if (origin === "outline") return;
-    const chosen = !!nextKeys;
+    const chosen = !!nextKeys && origin !== "map"; // what the map chose, it has already
     outlineKeys = nextKeys ?? ids;
     nextKeys = undefined;
     const reveal = revealNext;
@@ -667,7 +660,8 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
     if (!node) return;
     const mine = (revealing = last);
     const done = () => setTimeout(() => revealing === mine && (revealing = undefined), 150);
-    void outlineView.reveal(node, { select: true, focus: false, expand: true }).then(done, done);
+    // A leg stays as it was: its many positions are not opened for choosing it.
+    void outlineView.reveal(node, { select: true, focus: false, expand: node.kind !== "leg" }).then(done, done);
   }
 
   // --- Changes happen one at a time ---------------------------------------------------
@@ -1849,21 +1843,26 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
   const hideOrShowCommand = (node?: Target) => hideOrShow(node);
   // Colour: the selected that have a colour, from the palette or a custom hex, one step.
   const colourSelectionCommand = (colourName?: string) => colourPicks(outlinePicks(), typeof colourName === "string" ? colourName : undefined);
-  /** Rows chosen by the toolbar: selected everywhere, the one named (or none) brought into sight. */
-  function chooseKeys(keys: string[], reveal: string | null): void {
+  /** Rows chosen elsewhere than in the tree (origin, the view they were chosen in): selected everywhere, the one named (or none; left out, the last) brought into sight. */
+  function chooseKeys(keys: string[], reveal?: string | null, origin = "command"): void {
     const picks = outlinePicks(keys);
     nextKeys = keys;
     revealNext = reveal;
-    session.select(featureIdsOfPicks(picks), "command");
+    session.select(featureIdsOfPicks(picks), origin);
     if (nextKeys) {
       // The features were selected already (a solution's legs for the solution): the rows chosen all the same.
       outlineKeys = nextKeys;
       nextKeys = undefined;
       revealNext = undefined;
-      if (reveal) revealKeys(reveal);
-      outlineChanged(true);
+      if (reveal !== null) revealKeys(reveal);
+      outlineChanged(origin !== "map");
     }
   }
+  // A leg picked by clicking it on the map (CAP-21): its row in the Outline, so the forms take it.
+  map.legPicked = (solution, leg) => {
+    const key = legKey(solution, leg);
+    if (outlinePicks([key]).length) chooseKeys([key], undefined, "map");
+  };
   // Select all: every row listed (the branches open), as Ctrl+A in the tree.
   const selectAllCommand = () => {
     if (!session.current) return report("Open a plot first.");
@@ -2002,9 +2001,17 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
     const found = (typeof target === "string" ? [target] : targets(target ?? undefined)).map(trackById).filter((t): t is TrackFeature => !!t);
     return found.length === 1 ? found[0] : undefined;
   };
+  /** The Outline's rows a track edit was run on: an id given, a menu's rows (rowsOf), or none named. */
+  const picksRunOn = (target?: string | Target, others?: unknown) => {
+    const rows = typeof target === "string" ? [target] : rowsOf(target, others);
+    return rows && outlinePicks(rows);
+  };
+  /** The leg the track forms offer: the one chosen in the Outline, as the map drags it, or the one current time is in. */
+  const legOffered = (track: TrackFeature, run?: readonly OutlinePick[]) =>
+    outline.index && formLegOf(outline.index, track.id, session.time ? Date.parse(session.time.current) : undefined, run ?? outlinePicks(), outlinePicks());
   // Track edits: VS Code's own way of asking (src/features/trackedits.ts), registered by the shared
   // registration (webview/panels/flows/tracks.ts).
-  const trackEdits = trackEditCommands({ session, map, service: () => service, report, changeTrack, cleanTrack, trackTarget, trackById });
+  const trackEdits = trackEditCommands({ session, map, service: () => service, report, changeTrack, cleanTrack, trackTarget, trackById, picksRunOn, legOffered });
   const { trackDone, showFixes, meaning } = trackEdits;
   // From the map: a handle let go of, or a run of arrow keys on one.
   command("debrief.editTrack", async (featureId?: string, edit?: TrackEdit) => {
@@ -2144,15 +2151,7 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
     const at = last?.kind === "cut" ? last.cut.properties.time : last?.kind === "fix" ? new Date(index.solutions.get(last.solution)!.times[last.index]).toISOString() : undefined;
     if (at) outlineTimeTo(at);
     await vscode.commands.executeCommand("debrief.outline.focus");
-    nextKeys = keys;
-    session.select(featureIdsOfPicks(picks), "command");
-    if (nextKeys) {
-      // The features were selected already: the rows chosen all the same.
-      outlineKeys = nextKeys;
-      nextKeys = undefined;
-      revealKeys();
-      outlineChanged(true);
-    }
+    chooseKeys(keys);
     return undefined;
   });
   // Sensors: VS Code's own way of asking (src/features/sensors.ts).

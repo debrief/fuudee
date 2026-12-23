@@ -8539,11 +8539,19 @@
     },
     "SelectionChangedMessage": {
       "additionalProperties": false,
-      "description": "Map to host: the analyst changed the selection (selection).",
+      "description": "Map to host: the analyst changed the selection (selection); with leg, by picking that leg of the one TMA solution selected, so the Outline and the forms take it too (CAP-21).",
       "properties": {
         "kind": {
           "const": "selection_changed",
           "type": "string"
+        },
+        "leg": {
+          "description": "Which leg of the solution selected was chosen, or holds the position chosen, from 1.",
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "selection": {
           "$ref": "#/$defs/Selection"

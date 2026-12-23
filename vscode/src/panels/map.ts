@@ -70,6 +70,9 @@ export class MapPanel {
     });
   }
 
+  /** A leg of a solution picked by a click on it: the extension chooses its row in the Outline (CAP-21). */
+  legPicked: (solution: string, leg: number) => void = () => undefined;
+
   /** The Outline's row the map was last told of, for tests and agents. */
   outlineRow?: Pick<SetSelectionMessage, "outline_row" | "leg">;
 
@@ -111,6 +114,7 @@ export class MapPanel {
         this.showPlot();
       },
       selected: (ids) => this.session.select(ids, "map"),
+      legPicked: (solution, leg) => this.legPicked(solution, leg),
       timeChanged: (time) => this.session.setTime(time, "map"),
       viewportChanged: (viewport) => this.session.setViewport(viewport, "map"),
       showHidden: () => void vscode.commands.executeCommand("debrief.showAllHidden"),

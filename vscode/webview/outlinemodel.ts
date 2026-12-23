@@ -15,7 +15,7 @@
  * - What Bearings shows for the selection: a solution (for it, a leg or a fix), or a sensor's
  *   coverage (for it or some of its cuts); something unrelated keeps what it shows.
  */
-import { convert, DEFAULT_SETTINGS, fixed, formatRange, formatTime, UNIT_LABELS, bearingText, degrees, metres, placeOfCut, sensorsOf, sideOf, legBounds, splitAtFix, type FormatSettings, type CutFeature, type SensorEntry } from "@debrief/kernel";
+import { convert, DEFAULT_SETTINGS, fixed, formatRange, formatTime, UNIT_LABELS, bearingText, degrees, metres, placeOfCut, sensorsOf, sideOf, legBounds, legExtent, splitAtFix, type FormatSettings, type CutFeature, type SensorEntry } from "@debrief/kernel";
 import type { DebriefFeatureCollection, SetSelectionMessage, TmaRequest } from "@debrief/schemas";
 
 type PlotFeature = DebriefFeatureCollection["features"][number];
@@ -116,6 +116,30 @@ export function mapRowOf(index: OutlineIndex, picks: readonly OutlinePick[]): Pi
   const [leg] = legs;
   if (picks.every((p) => p.kind === "fix")) return legs.size === 1 ? { outline_row: "position", leg } : {};
   return legs.size === 1 ? { outline_row: "leg", leg } : { outline_row: "solution" };
+}
+
+/** The leg of a solution the track forms (Move…, Rotate…, Shear…, Stretch…) offer as This leg. */
+export interface FormLeg extends NonNullable<ReturnType<typeof legExtent>> {
+  /** Which leg it is, after "the leg" or "the one". */
+  why: string;
+  /** Whether the analyst chose the leg itself, so the form opens on it rather than on Whole track. */
+  chosen: boolean;
+}
+/**
+ * The leg those forms offer for a solution split into legs, so that they agree with the map's
+ * drags (mapRowOf): the leg chosen in the Outline, or the one a position chosen there is in;
+ * otherwise the one current time is in. The form opens on a leg only when it is run on that leg's
+ * row. Run on the solution's own row while one of its legs is selected, it offers that leg second.
+ */
+export function formLegOf(index: OutlineIndex, solution: string, current: number | undefined, run: readonly OutlinePick[], selected: readonly OutlinePick[] = run): FormLeg | undefined {
+  const track = index.solutions.get(solution)?.track;
+  if (!track) return undefined;
+  const legIn = (picks: readonly OutlinePick[]) => (featureIdsOfPicks(picks).join() === solution ? mapRowOf(index, picks) : {});
+  const own = legIn(run);
+  const row = own.leg ? own : legIn(selected);
+  const leg = legExtent(track.properties.times, track.properties.tma?.leg_starts, current, row.leg ?? undefined);
+  const why = !row.leg ? "current time is in" : row.outline_row === "leg" ? "chosen in the Outline" : "with the position selected in the Outline";
+  return leg && { ...leg, why, chosen: own.outline_row === "leg" };
 }
 
 /** The rows that show a selection of features made elsewhere (the map, Bearings): each feature's own row. */

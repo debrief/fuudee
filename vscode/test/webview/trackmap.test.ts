@@ -74,6 +74,16 @@ describe("What changes, as the Outline's rows are chosen", () => {
     editor.followOutline(undefined, undefined);
     expect(pressed()).toBe("Whole track");
   });
+  it("a click on a leg picks it with This leg chosen, and says which; otherwise it is the solution's", () => {
+    const at = (i: number) => L.latLng(0.1, 0.1 + i * 0.001);
+    expect(editor.pickLeg("solution", at(6))).toBeUndefined();
+    press("leg");
+    expect(editor.pickLeg("solution", at(6))).toBe(2);
+    expect(moves()).toBe("Contact 1 solution, leg 2 of 2");
+    expect(editor.pickLeg("solution", at(1))).toBe(1);
+    expect(moves()).toBe("Contact 1 solution, leg 1 of 2");
+    expect(editor.pickLeg("another", at(6))).toBeUndefined();
+  });
   it("leaves the time window chosen when the solution is, and a solution of one leg whole", () => {
     press("window");
     editor.followOutline("solution", undefined);

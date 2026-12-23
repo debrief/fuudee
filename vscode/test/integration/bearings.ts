@@ -220,6 +220,9 @@ export function bearings(): void {
       assert.deepEqual(api.mapOutlineRow(), { outline_row: "solution" }, "every leg chosen: all of it");
       await vscode.commands.executeCommand("debrief.chooseInOutline", solution, { fix_time: "2023-06-15T08:44:00.000Z" });
       assert.deepEqual(api.mapOutlineRow(), { outline_row: "position", leg: 3 }, "a position: the leg it is in");
+      // A leg picked by clicking it on the map: its row chosen in the Outline, which the forms follow.
+      await api.fromMap!({ kind: "selection_changed", selection: { plot: api.getState()!.selection.plot, feature_ids: [solution] }, leg: 2 });
+      assert.deepEqual(api.outlineKeys(), [`${solution}#leg2`]);
       const refused = await vscode.commands.executeCommand<Done>("debrief.splitBeforeFix", [`${solution}#fix1`]);
       assert.match(refused.problem ?? "", /^Leg 1 would keep 1 fix before the split and 3 fixes after it: each leg needs two\.$/, "disabled, with its reason");
     });
