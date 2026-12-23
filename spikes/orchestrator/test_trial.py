@@ -21,7 +21,7 @@ from asks import ASKS, BY_ID, KINDS, SHOULD_NOT  # noqa: E402
 from judge import CANNOT, DONE, QUESTION, judge  # noqa: E402
 from lists import LISTS, wire  # noqa: E402
 from sample import AGENT, EXERCISE, make_template, service  # noqa: E402
-from trial import Claude, Turn, logs, one_run, right_answers, run_all, table  # noqa: E402
+from trial import Claude, Offline, Turn, logs, one_run, right_answers, run_all, table  # noqa: E402
 
 
 class Scripted:
@@ -314,3 +314,63 @@ def test_the_api_is_called_as_it_expects_and_the_study_resumes(tmp_path: Path) -
     assert second["messages"][2]["content"][0]["tool_use_id"] == "toolu_1"
     assert "thinking" not in second and "tool_choice" not in second
     assert "| compact | 2/2 |" in table(runs)
+
+
+class Ollama(BaseHTTPRequestHandler):
+    """Stands in for Ollama: finds the plot, then reports it; then says it has run out."""
+
+    asked: list[dict[str, Any]] = []
+
+    def do_POST(self) -> None:  # noqa: N802
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        self.asked.append(body)
+        answers = sum(m["role"] == "tool" for m in body["messages"])
+        name, given = [
+            ("find_plots", {"text": "Passenger 01"}),
+            report(DONE, {"plot": "serial-2"})[0],
+        ][answers]
+        call = {"function": {"name": name, "arguments": given}}
+        reply = {
+            "model": body["model"],
+            "message": {
+                "role": "assistant",
+                "content": "",
+                "thinking": "Hm.",
+                "tool_calls": [call],
+            },
+            "done_reason": "stop",
+            "prompt_eval_count": 1500,
+            "eval_count": 20,
+        }
+        sent = json.dumps(reply).encode()
+        full = body["options"]["num_ctx"] < 1500
+        self.send_response(400 if full else 200)
+        sent = b'{"error": "the input exceeds the context length"}' if full else sent
+        self.send_header("Content-Length", str(len(sent)))
+        self.end_headers()
+        self.wfile.write(sent)
+
+    def log_message(self, *_: Any) -> None:
+        pass
+
+
+def test_an_offline_model_is_asked_as_ollama_expects(
+    template: Path, truth: dict[str, Any], tmp_path: Path
+) -> None:
+    server = HTTPServer(("127.0.0.1", 0), Ollama)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{server.server_port}"
+    given = (template, tmp_path / "run", "compact", BY_ID["L3"], truth["L3"])
+    try:
+        met = one_run(Offline("small", True, 32_768, url), *given)
+        full = one_run(Offline("small", True, 1024, url), *given)
+    finally:
+        server.shutdown()
+    assert met["passed"], met["faults"]
+    assert met["usage"] == {"input": 3000, "output": 40}
+    second = Ollama.asked[1]["messages"]
+    assert [m["role"] for m in second] == ["system", "user", "assistant", "tool"]
+    assert second[2]["thinking"] == "Hm."
+    assert second[3]["tool_name"] == "find_plots" and "serial-2" in second[3]["content"]
+    assert Ollama.asked[0]["tools"][0]["function"]["parameters"]["type"] == "object"
+    assert (full["passed"], full["silent"], full["ended"]) == (False, False, "context full")

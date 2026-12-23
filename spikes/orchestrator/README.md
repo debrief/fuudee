@@ -35,6 +35,17 @@ uv run python spikes/orchestrator/trial.py report spikes/orchestrator/results/pi
 
 `--max-dollars` starts no run once that much is spent, by the prices in `trial.py`. `--repeats 5` is the full study; a folder already holding some runs is carried on from. `results/` is not committed.
 
+### On a model that runs offline
+
+Experiment 2 gives the same requests to a small model on this computer, through [Ollama](https://ollama.com), with the compact list. It costs nothing, and nothing leaves the computer.
+
+```bash
+ollama pull qwen3.5:9b
+uv run python spikes/orchestrator/trial.py offline spikes/orchestrator/results/qwen3.5-9b qwen3.5:9b
+```
+
+The context length is set to 32,768 tokens (`--context`), since Ollama's default may be too short. A run that overflows it ends as "context full" and does not pass; look for these before blaming the model. Use a results folder for each model.
+
 ## Reading the results
 
 The pass marks in `trial.py` are proposals: 90% of look-ups and single changes, 75% of the longer requests, and silent errors in no more than 2% of runs. "Should not proceed" has no mark of its own, since most failures there are silent errors.

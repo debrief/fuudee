@@ -2,6 +2,7 @@
 
 python spikes/orchestrator/trial.py sizes              each list's size; no model, no cost
 python spikes/orchestrator/trial.py run OUT [options]  the runs, on the Claude API, which bills them
+python spikes/orchestrator/trial.py offline OUT MODEL  the runs, on a model Ollama has here; free
 python spikes/orchestrator/trial.py report OUT         the table of results from OUT's logs
 
 A run already logged in OUT is not repeated, so a run stopped by an error or by --max-dollars
@@ -33,6 +34,7 @@ PRICES = {
     "claude-sonnet-5-6": (2.0, 10.0, 0.10, 2.5),
 }
 MOST_TURNS = 40
+OLLAMA = "http://127.0.0.1:11434"
 
 RULES = """You carry out requests from a maritime analyst in Debrief, using the tools given.
 
@@ -121,7 +123,96 @@ class Claude:
         )
 
 
+class Offline:
+    """A model on this computer, through Ollama's own API. Nothing leaves the computer.
+
+    The context length is set here because Ollama's default can be too short for the tools and
+    answers. An overflow ends the run as one: cut silently, it would look like a poor model.
+    """
+
+    def __init__(self, model: str, think: bool, context: int, url: str = OLLAMA) -> None:
+        import httpx
+
+        self._http = httpx.Client(base_url=url, timeout=1800, trust_env=False)
+        self._model, self._think, self._context = model, think, context
+
+    def turn(self, system: str, tools: list[Any], messages: list[Any]) -> Turn:
+        functions = [
+            {
+                "type": "function",
+                "function": {
+                    "name": tool["name"],
+                    "description": tool["description"],
+                    "parameters": tool["input_schema"],
+                },
+            }
+            for tool in tools
+        ]
+        said = [{"role": "system", "content": system}]
+        for message in messages:
+            said += self._as_ollama(message)
+        reply = self._http.post(
+            "/api/chat",
+            json={
+                "model": self._model,
+                "messages": said,
+                "tools": functions,
+                "stream": False,
+                "think": self._think,
+                "truncate": False,
+                "shift": False,
+                "keep_alive": "30m",
+                "options": {"num_ctx": self._context, "num_predict": 8192},
+            },
+        )
+        if reply.status_code == 400 and "context" in reply.text:
+            return Turn([], [], "context full", self._model)
+        if reply.is_error:
+            raise RuntimeError(f"Ollama: {reply.status_code} {reply.text}")
+        body = reply.json()
+        message = body["message"]
+        used = {"input": body.get("prompt_eval_count", 0), "output": body.get("eval_count", 0)}
+        blocks: list[dict[str, Any]] = []
+        if message.get("content"):
+            blocks.append({"type": "text", "text": message["content"]})
+        for n, call in enumerate(message.get("tool_calls") or []):
+            wanted = call["function"]
+            blocks.append(
+                {
+                    "type": "tool_use",
+                    # Ollama matches an answer to its call by the tool's name.
+                    "id": f"{n}:{wanted['name']}",
+                    "name": wanted["name"],
+                    "input": wanted.get("arguments") or {},
+                }
+            )
+        stop = "tool_use" if message.get("tool_calls") else "end_turn"
+        if sum(used.values()) >= self._context:
+            stop = "context full"
+        elif body.get("done_reason") == "length":
+            stop = "answer too long"
+        return Turn(message, blocks, stop, body.get("model", self._model), used)
+
+    @staticmethod
+    def _as_ollama(message: dict[str, Any]) -> list[dict[str, Any]]:
+        content = message["content"]
+        if message["role"] == "assistant":
+            return [content]
+        if isinstance(content, str):
+            return [{"role": "user", "content": content}]
+        return [
+            {
+                "role": "tool",
+                "tool_name": result["tool_use_id"].split(":", 1)[1],
+                "content": result["content"],
+            }
+            for result in content
+        ]
+
+
 def dollars(model: str, usage: dict[str, int]) -> float:
+    if model not in PRICES:
+        return 0.0  # offline
     rates = PRICES[model]
     counts = (usage.get(k, 0) for k in ("input", "output", "cache_read", "cache_write"))
     return sum(n * rate for n, rate in zip(counts, rates, strict=True)) / 1e6
@@ -332,10 +423,19 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("out", type=Path)
     run.add_argument("--model", default=MODEL, choices=sorted(PRICES))
     run.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh"])
-    run.add_argument("--lists", nargs="+", default=list(LISTS), choices=list(LISTS))
-    run.add_argument("--asks", nargs="+", default=[], choices=[a.id for a in ASKS], metavar="ID")
-    run.add_argument("--repeats", type=int, default=1)
     run.add_argument("--max-dollars", type=float, required=True, help="start no run past this")
+    offline = commands.add_parser("offline")
+    offline.add_argument("out", type=Path)
+    offline.add_argument("model", help="as `ollama list` names it")
+    offline.add_argument("--no-think", dest="think", action="store_false")
+    offline.add_argument("--context", type=int, default=32_768, help="tokens")
+    offline.set_defaults(max_dollars=1.0)
+    for command, lists in ((run, list(LISTS)), (offline, ["compact"])):
+        command.add_argument("--lists", nargs="+", default=lists, choices=list(LISTS))
+        command.add_argument(
+            "--asks", nargs="+", default=[], choices=[a.id for a in ASKS], metavar="ID"
+        )
+        command.add_argument("--repeats", type=int, default=1)
     commands.add_parser("report").add_argument("out", type=Path)
     args = parser.parse_args(argv)
     if args.command == "sizes":
@@ -343,6 +443,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "run":
         run_all(args, Claude(args.model, args.effort))
+    if args.command == "offline":
+        args.effort = f"think {args.think}, context {args.context}"
+        run_all(args, Offline(args.model, args.think, args.context))
     runs = logs(args.out)
     if not runs:
         print("No runs are logged there.", file=sys.stderr)
