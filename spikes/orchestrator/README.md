@@ -40,8 +40,8 @@ uv run python spikes/orchestrator/trial.py report spikes/orchestrator/results/pi
 Experiment 2 gives the same requests to a small model on this computer, through [Ollama](https://ollama.com), with the compact list. It costs nothing, and nothing leaves the computer.
 
 ```bash
-ollama pull qwen3.5:9b
-uv run python spikes/orchestrator/trial.py offline spikes/orchestrator/results/qwen3.5-9b qwen3.5:9b
+ollama pull qwen3.5:4b
+uv run python spikes/orchestrator/trial.py offline spikes/orchestrator/results/qwen3.5-4b qwen3.5:4b
 ```
 
 The context length is set to 32,768 tokens (`--context`), since Ollama's default may be too short. A run that overflows it ends as "context full" and does not pass; look for these before blaming the model. Use a results folder for each model.

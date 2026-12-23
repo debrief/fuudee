@@ -352,8 +352,10 @@ class Ollama(BaseHTTPRequestHandler):
         }
         sent = json.dumps(reply).encode()
         full = body["options"]["num_ctx"] < 1500
-        self.send_response(400 if full else 200)
+        garbled = body["model"] == "garbled"
+        self.send_response(500 if garbled else 400 if full else 200)
         sent = b'{"error": "the input exceeds the context length"}' if full else sent
+        sent = b'{"error": "XML syntax error on line 3"}' if garbled else sent
         self.send_header("Content-Length", str(len(sent)))
         self.end_headers()
         self.wfile.write(sent)
@@ -372,6 +374,7 @@ def test_an_offline_model_is_asked_as_ollama_expects(
     try:
         met = one_run(Offline("small", True, 32_768, url), *given)
         full = one_run(Offline("small", True, 1024, url), *given)
+        garbled = one_run(Offline("garbled", True, 32_768, url), *given)
     finally:
         server.shutdown()
     assert met["passed"], met["faults"]
@@ -382,3 +385,4 @@ def test_an_offline_model_is_asked_as_ollama_expects(
     assert second[3]["tool_name"] == "find_plots" and "serial-2" in second[3]["content"]
     assert Ollama.asked[0]["tools"][0]["function"]["parameters"]["type"] == "object"
     assert (full["passed"], full["silent"], full["ended"]) == (False, False, "context full")
+    assert (garbled["passed"], garbled["ended"]) == (False, "malformed call")

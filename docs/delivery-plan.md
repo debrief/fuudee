@@ -154,7 +154,7 @@ The schema freeze may come earlier, even before pilots, if the model settles.
 | Bearing-error wedges | Deferred | No format Debrief reads gives an error with an agreed meaning; bearings are lines until a field is agreed with the acoustic replay application's owners (product owner, 24 Oct 2026; CAP-22) |
 | Automatic ambiguity resolver | Deferred | A future requirement (CAP-33): proposing sides from ownship's manoeuvres for the analyst to confirm (product owner, 24 Oct 2026) |
 | Rider bearings as sensor cuts | Done | Deferred on 15 Oct until sensor data came; done 24 Oct (CAP-22) |
-| Plain-English requests | Deferred; on trial | Needs a local model; analyst laptops have no GPU (CAP-23). A strong model can do it with the tools as they are ([spike](spikes/orchestrator.md)); small offline ones are being tried |
+| Plain-English requests | Deferred; on trial | Needs a local model; analyst laptops have no GPU (CAP-23). A strong model can do it with the tools as they are ([spike](spikes/orchestrator.md)); two small offline ones managed 13 and 14 of 20, with silent errors |
 | .dpf write | Dropped | .dpf is import-only (EXT-14) |
 | Electron loader | Dropped | Not one of the three hosts (CON-05); import lives in VS Code |
 | Scripting engine (JavaScript, Groovy) | Dropped | Replaced by Python tools, hooks and agents (TL-14 to TL-17) |

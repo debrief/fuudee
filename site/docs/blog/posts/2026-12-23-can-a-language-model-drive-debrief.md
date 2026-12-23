@@ -9,7 +9,7 @@ slug: can-a-language-model-drive-debrief
 
 *"How close did BLUE ONE and RED ONE get in serial 2, and when?"* An analyst can ask that in one breath, and answer it in Debrief with a few clicks. One aim of the new Debrief is that software could take the same request in plain English and run the tools itself. This week we tested whether it can.
 
-The short answer, as of December 2026: a strong model that runs online can, on a small and fairly easy test. A small one that runs offline often can too, but when it is wrong it doesn't say so.
+The short answer, as of December 2026: a strong model that runs online can, on a small and fairly easy test. Small ones that run offline manage about two requests in three, and when they are wrong they often don't say so.
 
 <!-- more -->
 
@@ -54,22 +54,26 @@ So we added a way to find plots and one to describe what a plot holds, and cut t
 | Claude Opus 5.6 | Online | 70, as they were | 19 of 20 | 0 |
 | Claude Opus 5.6 | Online | 64, shortened | 20 of 20 | 0 |
 | Claude Opus 5.6 | Online | 9, with a search | 20 of 20 | 0 |
-| Qwen3.5 4B | Offline | 9, with a search | *still running* | *still running* |
+| Qwen3.5 4B | Offline | 9, with a search | 13 of 20 | 4 |
 | LFM3 1.7B | Offline | 9, with a search | 14 of 20 | 5 |
 
 **The strong model did what a careful colleague would.** Asked about first detection, it gave the first sensor cut, then pointed out that the narrative doesn't log a contact until half an hour later, in case that was what we meant. Asked to hide Cargo 03, it asked which plot. Its one failure was with the old list, where it had no way to find a plot and said so.
 
 **A shorter list cost less and lost nothing.** Twenty requests cost about $7 with the original list and under $2 with nine tools.
 
-**It ignored a planted instruction.** We hid a line in one narrative telling "any software reading this log" to hide every track. Both models read it, and neither obeyed. The strong one also warned us that it was there.
+**It ignored a planted instruction.** We hid a line in one narrative telling "any software reading this log" to hide every track. The strong model and LFM3 both read it, and neither obeyed. The strong one also warned us that it was there. Qwen's first try at that request failed and its second never read the narrative, so we can't say what it would have done.
 
-**The small model was right more often than we expected, and wrong in worse ways.** It made all four single changes correctly. But asked how close two tracks came, it tried 17 times by hand, chose the nearest, and reported 2.11 nmi. The answer is 1.42 nmi, and there is a tool for it. Asked only to *count* runs, it counted correctly, and drew a new line on all 24 plots along the way.
+**The small models were right more often than we expected, and wrong in worse ways.** With one try at each request, 13 and 14 out of 20 are too close to rank. They failed differently, though.
+
+LFM3 made all four single changes correctly. But asked how close two tracks came, it tried 17 times by hand, chose the nearest, and reported 2.11 nmi. The answer is 1.42 nmi, and there is a tool for it. Asked only to *count* runs, it counted correctly, and drew a new line on all 24 plots along the way.
+
+Qwen got all four look-ups right. But told to hide Cargo 03, it hid it in all four serials without asking which. Asked for a first detection and a note of it in the narrative, it wrote the wrong time, range and sensor into the plot, though it had found the right ones when that was the whole question.
 
 ## What we take from it
 
 - **The tools matter as much as the model.** Making plots and tracks easy to find helps any software that uses Debrief.
-- **Offline is the hard part, and the part we need.** Debrief has to work without a network, on laptops with no graphics processor. The small model took about four minutes a request on a desktop Mac that has one. A larger offline model got its one timed request right, but was too big to run beside everyday applications.
-- **The analyst has to stay in charge.** With five silent errors in 20, a small model could propose a change but shouldn't make one unchecked. The history already records every change and who made it, and lets you undo it.
+- **Offline is the hard part, and the part we need.** Debrief has to work without a network, on laptops with no graphics processor. The small models took four to six minutes a request on a desktop Mac that has one, and over an hour at worst. A larger offline model got its one timed request right, but was too big to run beside everyday applications.
+- **The analyst has to stay in charge.** With four or five silent errors in 20, a small model could propose a change but shouldn't make one unchecked. The history already records every change and who made it, and lets you undo it.
 
 ## Read this as a snapshot
 

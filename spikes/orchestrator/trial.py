@@ -167,6 +167,9 @@ class Offline:
         )
         if reply.status_code == 400 and "context" in reply.text:
             return Turn([], [], "context full", self._model)
+        if reply.status_code == 500 and "syntax error" in reply.text:
+            # The model wrote a call that Ollama could not read: its failure, not the trial's.
+            return Turn([], [], "malformed call", self._model)
         if reply.is_error:
             raise RuntimeError(f"Ollama: {reply.status_code} {reply.text}")
         body = reply.json()
