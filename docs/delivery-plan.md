@@ -134,7 +134,7 @@ Phase 5 widens what Debrief can take in and who can extend it. Its workstreams a
 | Workstream | Deliverables | SRD |
 | --- | --- | --- |
 | Scientist tools | Tool-author guide, drafted in Phase 1, validated by a scientist building a real tool without a contractor. | DEV-09, OUT-06, NFR-08 |
-| Cross-plot analysis | Tools run across catalogue selections, unattended from the command line and in parallel where tools permit; results saved as catalogue items with full contributor lists; drill-down from an aggregated result to the plot that produced it. This is T's primary value case (Monte Carlo trials). | CAP-26, CAP-27, CAP-30, CAP-31, OUT-03, OUT-07 |
+| Cross-plot analysis | Tools run across catalogue selections, unattended from the command line and in parallel where tools permit; results saved as catalogue items with full contributor lists; drill-down from an aggregated result to the plot that produced it. This is T's primary value case (Monte Carlo trials). Built 16 to 18 Dec, pulled forward with the Plot browser (product owner, 16 Dec 2026): a tool run plot by plot across a set from the Plot browser or the command line, its tables gathered into one and saved as a catalogue item; a folder of simulation runs imported in one go; run variables; CPA and First detection ([design note](notes/cross-plot-runs.md), [studies across runs](notes/cross-run-studies.md)). Confirming OUT-03 and OUT-07 waits for the pilots. | CAP-26, CAP-27, CAP-30, CAP-31, OUT-03, OUT-07 |
 | Automation | Lifecycle hooks with overridable checks; agent parity, already implied by MCP. | TL-14 to TL-17 |
 | Formats | Further importers as tools, one per structural shape first (line text, XML, binary). | EXT-02 |
 | Archive | Legacy CSV exporter ported with its tests, columns unchanged, plus a GUID comment line; verify the recipient's ingest tolerates the comment line. | EXT-07, EXT-12 |
@@ -180,11 +180,11 @@ The schema freeze may come earlier, even before pilots, if the model settles.
 
 ## Next
 
-The next phase is analysis tools and panels. Before it starts, the structural work found by the [health check of 7 Nov 2026](review-2026-11-07.md) lands first, in the order its fix plan sets out.
+The next phase is analysis tools and panels. The structural work that the [health check of 7 Nov 2026](review-2026-11-07.md) put before it has landed but for the items kept in the [engineering guide](engineering.md#7-open-items-and-rules-not-yet-enforced), section 7. Since then the Plot browser, cross-plot runs and the arrangement of VS Code's side bars have been built (December 2026, in the [decision log](decision-log-2026-10.md)).
 
 ## Open decisions and risks
 
-The decisions taken so far, from 11 to 28 Oct 2026, are in the [October decision log](decision-log-2026-10.md); new ones are recorded there or in a newer log. Still open:
+The decisions taken since 11 Oct 2026 are in the [current decision log](decision-log-2026-10.md), and new ones are recorded there. Still open:
 
 - [ ] 24 Oct 2026, from the second panel's review (left for later, minor): **A .dpf's `ArrayMode` is read before `WormInHole` whatever their order**, where legacy took them in document order; an edge case only.
 - [ ] 25 Oct 2026, backlog from the panel's review (#57), not built:

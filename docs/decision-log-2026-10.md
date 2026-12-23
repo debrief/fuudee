@@ -1,8 +1,8 @@
-# Future Debrief — Decision Log (delivery, Oct 2026)
+# Future Debrief — Decision Log (delivery, from Oct 2026)
 
-Oct 11 – Oct 28, 2026 · @Ian Mayo
+From Oct 11, 2026; the current log · @Ian Mayo
 
-Decisions taken while building Phases 0 to 4, moved verbatim on 7 Nov 2026 from the "Open decisions and risks" section of the [delivery plan](delivery-plan.md), which keeps the decisions still open and the risks. Entries are in the order they were recorded; a later entry that changes an earlier one says so. Organisations are referred to by initial only (D, N, O, T).
+Decisions taken in building Debrief. Those to 28 Oct 2026 were moved verbatim on 7 Nov 2026 from the "Open decisions and risks" section of the [delivery plan](delivery-plan.md), which keeps the decisions still open and the risks. Entries are in the order they were recorded; a later entry that changes an earlier one says so. Organisations are referred to by initial only (D, N, O, T).
 
 ## Decisions taken before Phase 0 ended
 
@@ -450,3 +450,9 @@ Taken by the product owner, who found the extension's layout cluttered: eight vi
 - [x] 23 Dec 2026, product owner: **the forms follow the Outline too**, so that dragging and the forms agree. **Move track…**, **Rotate track…**, **Shear track…** and **Stretch track…** offer the leg selected in the Outline rather than always the one current time is in.
 - [ ] 23 Dec 2026, in building (for the product owner to confirm): the four are **on a leg's own menu** as well as the solution's, and run there they open on **This leg**, so Enter takes it. For a position selected they offer its leg, but open on **Whole track**, as the map leaves *What changes* alone.
 - [x] 23 Dec 2026, product owner: **a leg picked by clicking it on the map carries through to the forms**. The click, with *This leg* chosen, selects that leg's row in the Outline (`selection_changed` says the leg), so the map, the Outline, Bearings and the forms all show the one leg. With *Whole track* chosen, a click selects the solution, as before.
+
+## Decisions on the project documents, December 2026
+
+The product owner asked for it to be written down how and when the system documents are updated, so that they are kept up to date (23 Dec 2026).
+
+- [ ] 23 Dec 2026, in building (for the product owner to confirm): **a document changes in the pull request that makes it untrue** ([engineering guide](engineering.md#9-keeping-the-documents-current), section 9). The pull-request template asks and CI fails one that does not answer; a script checks the index, links and citations; the owner reads the documents through **at every phase exit and monthly between them**. Considered: requiring a change under `docs/` with every code change, which bug fixes would answer with noise; and a periodic review alone, which is how the delivery plan came to stand unchanged from 7 Nov to 23 Dec.
