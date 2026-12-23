@@ -1,7 +1,9 @@
 name: PR checklist
 
 # Fails unless the pull request description's checklist (.github/pull_request_template.md)
-# is filled in: one Blog post box, all three Guides boxes and the Sensitivity box ticked.
+# is filled in: one Blog post box, all three Guides boxes, one Documents box and the
+# Sensitivity box ticked. A Documents box saying documents are updated is held to the
+# files changed (docs/engineering.md, section 9).
 
 on:
   pull_request:
@@ -37,6 +39,21 @@ jobs:
               "Guides updated in this pull request where the change needs it, or not applicable",
             ]) {
               if (!ticked(text)) problems.push(`Guides: tick "${text}".`);
+            }
+            const updated = ticked("Documents this change makes untrue are updated in this pull request");
+            const unchanged = ticked("No document needs to change, because");
+            if (updated === unchanged) {
+              problems.push(`Documents: tick exactly one of the two boxes (${updated ? 2 : 0} ticked).`);
+            } else if (updated) {
+              const files = await github.paginate(github.rest.pulls.listFiles, {
+                ...context.repo,
+                pull_number: context.payload.pull_request.number,
+                per_page: 100,
+              });
+              const isDocument = (name) => name.endsWith(".md") && !name.startsWith("site/docs/blog/");
+              if (!files.some((file) => isDocument(file.filename))) {
+                problems.push("Documents: the box says documents are updated, but this pull request changes none.");
+              }
             }
             if (!ticked("The post, screenshots, sample data and guides contain nothing sensitive")) {
               problems.push("Sensitivity: tick the sensitivity box.");

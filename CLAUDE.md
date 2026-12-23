@@ -11,6 +11,7 @@ Debrief v4: a VS Code extension and playground over Python domain code, with eve
 5. **One tool, one panel or one mechanism per pull request.** A feature travels with its blog post, guide entries and tests (DEV-05). A schema bump that regenerates fixtures is its own pull request.
 6. **Tests are fixed, not skipped.** No test is disabled, quarantined or retried to get green. A timing step waits on the status line or a message, never on a delay.
 7. **Say what an analyst would say.** User-facing text follows the [language guide](site/docs/guides/style-guide/language.md): British English, glossary terms, no software jargon. Organisations by initial only, unclassified sample data only (DEV-05).
+8. **Documents change with the code.** A pull request updates every document it makes untrue: the SRD, the decision log, the delivery plan, a design note, a README. [Engineering guide, section 9](docs/engineering.md#9-keeping-the-documents-current) says which changes when.
 
 ## Before pushing
 
