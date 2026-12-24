@@ -941,6 +941,8 @@
       
         
       
+        
+      
     
     
     
@@ -1509,6 +1511,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../interaction-models/assistant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Asking an assistant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../interaction-models/walkthroughs/" class="md-nav__link">
         
   
@@ -1737,6 +1767,17 @@
     <span class="md-ellipsis">
       
         Current time, selection and viewport
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#your-tool-and-an-assistant" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Your tool and an assistant
       
     </span>
   </a>
@@ -1973,6 +2014,17 @@
     <span class="md-ellipsis">
       
         Current time, selection and viewport
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#your-tool-and-an-assistant" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Your tool and an assistant
       
     </span>
   </a>
@@ -2331,6 +2383,8 @@
 <p>Current time must be inside its range, and a selection may name only features the plot will have once your result is applied, including those you add. Shared state is never recorded in provenance and can't be undone (SUB-22). A tool that only changes shared state can run on a read-only catalogue.</p>
 <p><strong><code>context.plot</code> is the plot's content.</strong> It may include the plot's own details, a feature of kind <code>plot</code> with the plot's title; skip it when you walk the features, and it can never be selected. It never includes the plot's view, such as its time window: your run is recorded by its selection and parameters, so it must not depend on anything outside the plot's history. If your tool needs a period, declare a <code>time</code> parameter, or read <code>context.state</code> (SUB-22).</p>
 <p><strong>Don't change <code>context.plot</code> or the selected features.</strong> They're copies, so changing them has no effect. Return your changes instead. A result that includes something your declaration's <code>outputs</code> doesn't list is refused.</p>
+<h2 id="your-tool-and-an-assistant">Your tool and an assistant<a class="headerlink" href="#your-tool-and-an-assistant" title="Permanent link">&para;</a></h2>
+<p>A tool whose <code>outputs</code> are <code>non_spatial</code> alone can be used by an assistant, such as VS Code's chat, on the catalogues the analyst opens to it (CAP-46). There is nothing to add. The model reads your <code>explanation</code>, your <code>judgement</code> and each parameter's <code>explanation</code>, and nothing else, so say there what the answer means, what it does not, and which track to select first.</p>
 <h2 id="when-something-is-wrong">When something is wrong<a class="headerlink" href="#when-something-is-wrong" title="Permanent link">&para;</a></h2>
 <p>Raise an exception with a message the analyst can act on:</p>
 <div class="highlight"><pre><span></span><code><span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">a</span><span class="o">.</span><span class="n">properties</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> and </span><span class="si">{</span><span class="n">b</span><span class="o">.</span><span class="n">properties</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> do not overlap in time"</span><span class="p">)</span>
