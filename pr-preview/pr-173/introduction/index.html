@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debrief v4: an introduction for Debrief users</title>
+<!--
+  A presentation introducing Debrief v4 to analysts who use legacy Debrief.
+  One page, no network needed: open it in any browser, from the site or from a copy of this folder.
+  Keys: Right, Space or Page Down for the next slide; Left or Page Up for the one before;
+  Home and End; N shows the speaker notes; F goes full screen. Print (Ctrl+P) gives one slide a page,
+  ready to save as PDF.
+  Each slide is one <section>; its speaker notes are its <aside>.
+-->
+<style>
+:root{--navy:#0E1B2B;--navy2:#16283D;--paper:#F5F3EE;--paper2:#E9E5DB;--amber:#E9A23B;--ink:#13202F;--body:#45505E;--bodyd:#B9C7D6;--line:#D3CDBF;}
+section{padding:128px;box-sizing:border-box;font-family:'Inter','Segoe UI',Helvetica,Arial,sans-serif;background:var(--paper);color:var(--body);display:flex;flex-direction:column;}
+section h1,section h2,section h3{font-family:'Space Grotesk','Segoe UI',Helvetica,Arial,sans-serif;color:var(--ink);margin:0;}
+section h2{font-size:64px;line-height:1.1;font-weight:600;letter-spacing:-0.5px;}
+section h3{font-size:36px;line-height:1.2;font-weight:600;margin:0 0 12px;}
+section p{font-size:32px;line-height:1.4;margin:0;}
+.eyebrow{font-family:'Space Grotesk','Segoe UI',Helvetica,Arial,sans-serif;font-size:24px;letter-spacing:3px;text-transform:uppercase;color:#9A6414;font-weight:600;margin:0 0 20px;}
+.dark{background:var(--navy);color:var(--bodyd);}
+.dark h1,.dark h2,.dark h3{color:var(--paper);}
+.dark .eyebrow{color:var(--amber);}
+.lede{font-size:36px;line-height:1.4;color:var(--body);margin-top:28px;max-width:1500px;}
+.dark .lede{color:var(--bodyd);}
+/* cover */
+.cover{justify-content:flex-end;}
+.cover h1{font-size:120px;line-height:1.0;font-weight:700;letter-spacing:-2px;}
+.cover .sub{font-size:44px;line-height:1.3;color:var(--bodyd);margin-top:32px;max-width:1300px;font-family:'Space Grotesk','Segoe UI',Helvetica,Arial,sans-serif;font-weight:400;}
+.cover .meta{font-size:24px;color:var(--bodyd);margin-top:56px;}
+/* divider */
+.divider{justify-content:center;}
+.divider .num{font-family:'Space Grotesk','Segoe UI',Helvetica,Arial,sans-serif;font-size:200px;line-height:1;font-weight:700;color:var(--amber);margin:0 0 24px;}
+.divider h2{font-size:96px;}
+/* two column */
+.cols{display:flex;gap:64px;margin-top:56px;flex:1;}
+.col{flex:1;display:flex;flex-direction:column;}
+.card{background:#FFFDF8;border:2px solid var(--line);border-radius:16px;padding:40px;box-sizing:border-box;}
+.card p{font-size:28px;}
+.card .k{font-family:'Space Grotesk','Segoe UI',Helvetica,Arial,sans-serif;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#9A6414;font-weight:600;margin-bottom:12px;}
+.ticks{list-style:none;padding:0;margin:0;}
+.ticks li{font-size:30px;line-height:1.35;padding:14px 0;border-top:2px solid var(--line);}
+.ticks li:first-child{border-top:none;}
+.ticks b{color:var(--ink);}
+/* screenshot slides */
+.shot{padding:96px 128px;}
+.shotrow{display:flex;gap:56px;margin-top:40px;flex:1;min-height:0;}
+.frame{background:var(--navy);border-radius:16px;padding:20px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;}
+.frame img{object-fit:contain;display:block;}
+.notes{width:520px;display:flex;flex-direction:column;gap:28px;}
+.notes p{font-size:28px;line-height:1.4;}
+.notes b{color:var(--ink);}
+.caption{font-size:24px;color:#6B7380;margin-top:16px;}
+/* code */
+.code{font-family:'JetBrains Mono',Consolas,'Courier New',monospace;background:var(--navy);color:#DCE6F0;border-radius:16px;padding:40px 48px;box-sizing:border-box;}
+.code p{font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:26px;line-height:1.7;color:#DCE6F0;}
+.code .hl{color:var(--amber);font-weight:600;}
+.code .dim{color:#7F93A8;}
+/* big numbers */
+.stat{font-family:'Space Grotesk','Segoe UI',Helvetica,Arial,sans-serif;font-size:120px;line-height:1;font-weight:700;color:var(--ink);}
+.statlabel{font-size:28px;line-height:1.35;margin-top:12px;}
+.accent{background:var(--amber);color:#2A1C06;}
+.accent h2,.accent .stat{color:#1B1206;}
+.accent .eyebrow{color:#5A3A08;}
+.accent p{color:#2A1C06;}
+.footer{position:absolute;left:128px;bottom:56px;width:1664px;font-size:24px;color:#6B7380;margin:0;}
+.dark .footer{color:#8FA3B8;}
+/* diagram */
+.box{position:absolute;box-sizing:border-box;border-radius:16px;padding:28px 32px;}
+.box h3{font-size:34px;}
+.box p{font-size:30px;line-height:1.4;}
+.b-dark{background:var(--navy);}
+.b-dark h3{color:var(--paper);}
+.b-dark p{color:var(--bodyd);}
+.b-light{background:#FFFDF8;border:2px solid var(--line);}
+.arrowlab{position:absolute;font-size:24px;color:#6B7380;margin:0;white-space:nowrap;}
+/* steps */
+.steps{display:flex;flex-direction:column;gap:0;margin-top:48px;}
+.step{display:flex;gap:40px;align-items:baseline;padding:26px 0;border-top:2px solid var(--line);}
+.step:first-child{border-top:none;}
+.step .n{font-family:'Space Grotesk','Segoe UI',Helvetica,Arial,sans-serif;font-size:44px;font-weight:700;color:#9A6414;width:64px;flex:none;}
+.step p{font-size:32px;}
+.step b{color:var(--ink);}
+@keyframes rise{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:none;}}
+.rise{animation:rise .6s ease-out both;}
+.d1{animation-delay:.15s;}.d2{animation-delay:.3s;}.d3{animation-delay:.45s;}
+.dark .ticks li{border-color:#2A3F57;color:var(--bodyd);}
+.dark .ticks b{color:var(--paper);}
+.shotrow{align-items:flex-start;}
+.roomy li{font-size:34px;padding:22px 0;}
+.steps.roomy .step{padding:32px 0;}
+.steps.roomy .step p{font-size:34px;}
+
+/* The viewer: one 1920 x 1080 slide at a time, scaled to the window. */
+html,body{margin:0;height:100%;background:#0A131E;overflow:hidden;}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;}
+#stage>section{position:absolute;inset:0;width:1920px;height:1080px;display:none;overflow:hidden;}
+#stage>section.on{display:flex;}
+section aside{display:none;}
+section a{color:inherit;}
+.arrow{position:absolute;}
+.arrow::before{content:"";position:absolute;left:0;top:30%;width:62%;height:40%;background:inherit;}
+.arrow{background:transparent !important;}
+.arrow::before{background:#E9A23B;}
+.arrow::after{content:"";position:absolute;right:0;top:0;border-left:40px solid #E9A23B;border-top:24px solid transparent;border-bottom:24px solid transparent;}
+#bar{position:fixed;right:12px;bottom:12px;display:flex;gap:6px;align-items:center;
+  font:14px/1 system-ui,sans-serif;color:#DCE6F0;background:rgba(14,27,43,.85);border-radius:8px;padding:6px 8px;opacity:.25;transition:opacity .2s;}
+#bar:hover,#bar:focus-within{opacity:1;}
+#bar button{font:inherit;color:inherit;background:#16283D;border:1px solid #2A3F57;border-radius:6px;padding:6px 10px;cursor:pointer;}
+#bar button:focus-visible{outline:2px solid #E9A23B;}
+#count{min-width:64px;text-align:center;}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:38%;overflow:auto;display:none;box-sizing:border-box;
+  padding:16px 24px 64px;background:#F5F3EE;color:#13202F;font:18px/1.5 system-ui,sans-serif;border-top:3px solid #E9A23B;}
+#notes.on{display:block;}
+#notes h2{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#9A6414;margin:0 0 6px;}
+@media print{
+  @page{size:1920px 1080px;margin:0;}
+  html,body{height:auto;overflow:visible;background:none;}
+  #stage{position:static;transform:none !important;}
+  #stage>section{position:relative;display:flex !important;page-break-after:always;break-after:page;}
+  #bar,#notes{display:none !important;}
+  .rise{animation:none;}
+}
+@media (prefers-reduced-motion:reduce){.rise{animation:none;}}
+</style>
+</head>
+<body>
+<main id="stage" aria-live="polite">
+<section id="cover" class="dark cover">
+<p class="eyebrow">For analysts who know Debrief</p>
+<h1>Debrief v4</h1>
+<p class="sub">The analysis you know, a new home for it, and three new ways to work across a whole trial</p>
+<p class="meta">[Presenter name] · [Date] · All data shown is unclassified sample data</p>
+<aside>Welcome. This is an introduction to Debrief v4 for people who already use Debrief. We'll cover what carries over from the Debrief you know, then three new capabilities: the Plot browser, run variables in REP files, and analysis across many plots at once. Everything you'll see uses the made-up sample exercise and a simulated barrier trial.</aside>
+</section>
+<section id="familiar">
+<p class="eyebrow">What carries over</p>
+<h2>The analysis you rely on, in a new home</h2>
+<div class="cols">
+<div class="col card rise">
+<p class="k">Still here</p>
+<ul class="ticks">
+<li><b>Your files:</b> REP files and legacy .dpf plots import directly</li>
+<li><b>Tracks, fixes, sensors</b> and TMA solutions</li>
+<li><b>Time controller, Tote</b> and the narrative</li>
+<li><b>Shear, stretch and drag</b> a leg, as in TMA work</li>
+<li><b>Collation:</b> choose which source supplies a period</li>
+</ul>
+</div>
+<div class="col card rise d1">
+<p class="k">New</p>
+<ul class="ticks">
+<li><b>Runs in VS Code</b> and in any web browser</li>
+<li><b>Every change is a step</b> in History: undo replays, nothing is lost</li>
+<li><b>Measured on the real Earth</b>, not a flat-earth model</li>
+<li><b>Analysis tools in Python</b>, usable from a script too</li>
+<li><b>Catalogues of plots</b>, searchable across a whole trial</li>
+</ul>
+</div>
+</div>
+<aside>Start with reassurance: the domain hasn't changed. REP files, tracks, sensor cuts, TMA, the Tote and the narrative are all there, and the drags analysts use most, such as shearing a leg, behave as you'd expect. What's new is where it runs, that every change is recorded so nothing is lost, that ranges and bearings are geodesic rather than the old flat-earth model, and that the analysis tools are Python, so a scientist can add one without rebuilding Debrief.</aside>
+</section>
+<section id="where" class="shot">
+<p class="eyebrow">Two places to work</p>
+<h2>In VS Code at your desk, or in a browser with nothing installed</h2>
+<div class="shotrow" style="gap:48px">
+<div class="col">
+<div class="frame"><img src="images/onboarding-vscode-explore.png" alt="Debrief in VS Code: the Time controller, Outline and Tools in the left side bar, serial 1 of the sample exercise on the map, and the Tote, Coverage and History in the right side bar" style="width:780px;height:488px"></div>
+<p class="caption">VS Code: Debrief’s panels in the two side bars, the plot between them</p>
+</div>
+<div class="col">
+<div class="frame"><img src="images/onboarding-demo.png" alt="Debrief in a web browser: the sample exercise on the map with BLUE ONE, RED ONE and merchant traffic, the Time and Tote panels on the left, the Timeline below and the Walkthroughs on the right" style="width:780px;height:439px"></div>
+<p class="caption">Web browser: the same map, tools and Python, all in the page</p>
+</div>
+</div>
+<aside>Two hosts, one Debrief. At your desk it runs inside VS Code, a free editor that many organisations already approve. For a demonstration, or to try it, the same Debrief runs in a web browser: the Python tools run inside the page, and nothing you open is sent anywhere. Both have short walkthroughs that tick themselves off as you do each step: an analyst new to Debrief should be producing something useful within an hour.</aside>
+</section>
+<section id="how">
+<p class="eyebrow">How it fits together</p>
+<h2>Thin screens, analysis in Python, plots in your own folders</h2>
+<div class="box b-light" style="left:128px;top:420px;width:470px;height:380px">
+<h3>VS Code or a browser</h3>
+<p>Map, Outline, Tote, Timeline and the Plot browser. Shows and asks; does no analysis itself.</p>
+</div>
+<div class="arrow" style="position:absolute;left:618px;top:586px;width:96px;height:48px;background:#E9A23B" aria-hidden="true"></div>
+<div class="box b-dark" style="left:734px;top:420px;width:470px;height:380px">
+<h3>Python tools</h3>
+<p>Every analysis is one tool. The same tool serves the screen, a script, and an overnight command line.</p>
+</div>
+<div class="arrow" style="position:absolute;left:1224px;top:586px;width:96px;height:48px;background:#E9A23B" aria-hidden="true"></div>
+<div class="box b-light" style="left:1340px;top:420px;width:452px;height:380px">
+<h3>Your folders</h3>
+<p>Catalogues of plots. Each plot a plain file with its history; each imported file kept as it was.</p>
+</div>
+<p class="footer">One shared definition of every data type keeps the screens and the tools in step.</p>
+<aside>The shape behind everything. The screens are deliberately thin: they show data and ask questions. All the analysis lives in Python tools, so the same CPA calculation runs when you press a button, when a scientist calls it from a script, or when a batch runs overnight. Plots live in ordinary folders that you control, catalogued so they can be searched; access is simply the folder's permissions. There is no server to install for desktop use.</aside>
+</section>
+<section id="files">
+<p class="eyebrow">Your data</p>
+<h2>Your files are kept, and every change is traced</h2>
+<ul class="ticks roomy" style="margin-top:56px;max-width:1560px">
+<li><b>Import what you have:</b> REP files, legacy .dpf plots, and Word or PDF narratives</li>
+<li><b>The original is never changed:</b> each imported file is kept beside the plot made from it</li>
+<li><b>A plot is a plain GeoJSON file:</b> readable without Debrief, easy to pass on</li>
+<li><b>Every change is a step in History:</b> Undo replays to the step before; nothing is deleted</li>
+<li><b>A colleague saves the same plot?</b> Debrief combines the changes or saves yours as a new plot. It never overwrites theirs</li>
+<li><b>An exported figure traces back</b> to the plot and the step it came from</li>
+</ul>
+<aside>Provenance is built in, not bolted on. The file you import is kept untouched, the plot records every change as a step, and a figure you export can be traced back to the exact plot and step. If two of you save the same plot, Debrief tells you and never silently overwrites a colleague's work. This is the foundation the trial-scale features rely on.</aside>
+</section>
+<section id="div-browser" class="dark divider">
+<p class="num">1</p>
+<h2>The Plot browser</h2>
+<p class="lede">Every plot you can reach, in one list and on one map</p>
+<aside>First of the three new capabilities. A trial or a batch of simulation runs leaves you with dozens or hundreds of plots. Legacy Debrief made you open them one at a time. The Plot browser shows them all at once.</aside>
+</section>
+<section id="browser" class="shot">
+<h2>Find any plot by title, period, platform or place</h2>
+<div class="shotrow">
+<div class="frame" style="flex:none"><img src="images/plot-browser-wide.png" alt="The Plot browser in the dark theme: filters by catalogue, tag and favourite on the left; a list of 30 plots with title, catalogue, platforms, tags and a bar for each plot's period across 3 to 7 November; a map on the right outlining each plot's area with Serial 3's tracks sketched, and its details beneath" style="width:1080px;height:600px"></div>
+<div class="notes">
+<p><b>One list across catalogues.</b> Each plot’s period is a bar on one time axis, so a week of runs reads at a glance.</p>
+<p><b>A map of where each one is.</b> Point at a plot and its tracks are sketched, without opening it.</p>
+<p><b>Filters you can see.</b> Every filter is a chip, with a count such as “12 of 310 plots”.</p>
+<p><b>Debrief’s home page</b> when no plot is open.</p>
+</div>
+</div>
+<aside>This is the browser on made-up plots. Each row is a plot; the last column is a time line, so you can see at a glance which runs happened when. The map outlines each plot's area from its catalogue: nothing is opened to draw it. Point at a plot and its tracks are sketched. You can switch on Filter to map view so the list shows only plots in the area you're looking at. It handles thousands of plots smoothly.</aside>
+</section>
+<section id="sets" class="shot">
+<h2>Gather the plots that belong together</h2>
+<div class="shotrow">
+<div class="frame" style="flex:none"><img src="images/plot-browser-set.png" alt="The Plot browser filtered to the CPA tag with all 8 matching plots selected; the details say 8 plots selected, with CPA and Trial K each held by 8 of 8 and a field for Save set as tag; in the filter panel the tag Trial K is being renamed Trial K 2026" style="width:1080px;height:600px"></div>
+<div class="notes">
+<p><b>Tags</b> live in the catalogue, so colleagues see them. Tagging never changes the plot.</p>
+<p><b>Favourites</b> are yours alone.</p>
+<p><b>Select a set</b> by click, Ctrl-click, Shift-click, or <b>Select all</b> on what your filters match.</p>
+<p><b>Save set as tag</b> to gather it again later; rename a tag across every catalogue.</p>
+</div>
+</div>
+<aside>Tags are how a team organises a trial: they're stored in the catalogue, so everyone using it sees them, but they're not a change to the plot and add nothing to its history. Favourites are personal. Select all takes everything your filters match, so "all the CPA runs from 4 November" is a filter and one press. Save the set as a tag and you can come back to exactly those plots. That set is what we'll run tools on in part 3.</aside>
+</section>
+<section id="div-vars" class="dark divider">
+<p class="num">2</p>
+<h2>Run variables in REP files</h2>
+<p class="lede">Let the simulator say what each run was</p>
+<aside>Second capability. If you study simulated trials, you run one scenario many times, changing a few things each time. Until now, which run had which settings lived only in file names or titles. Now the REP file can say so in a form Debrief can sort, filter and tabulate.</aside>
+</section>
+<section id="rep">
+<p class="eyebrow">Three comment lines</p>
+<h2>A REP file that says what it is</h2>
+<div class="code" style="margin-top:40px">
+<p><span class="hl">;;TITLE:</span> Barrier trial, run 07: RED ONE 200° at 8 kn, BLUE ONE box<br><span class="hl">;;MODE:</span> OTG<br><span class="hl">;;VAR:</span> RED course=200<br><span class="hl">;;VAR:</span> RED speed=8<br><span class="hl">;;VAR:</span> BLUE patrol=box<br><span class="dim">… position and sensor lines as usual …</span></p>
+</div>
+<div class="cols" style="margin-top:40px;gap:40px">
+<div class="col card"><p class="k">;;TITLE:</p><p>Names the plot, so runs are listed by what changed, not “run-01”</p></div>
+<div class="col card"><p class="k">;;MODE:</p><p>DR or OTG, so the import asks nothing about each track</p></div>
+<div class="col card"><p class="k">;;VAR:</p><p>One setting a line. Numbers stay numbers; anything else is kept as words</p></div>
+</div>
+<p class="footer">Legacy Debrief reads all three as comments, so these files still open there unchanged.</p>
+<aside>Three lines a simulator can write at the top of each run. TITLE names the plot. MODE says whether tracks are plotted over the ground or by dead reckoning, so a folder of runs imports without a question per track. VAR records each setting: name equals value. A value that reads as a number is kept as a number, so it sorts and charts properly; put units in the name if they matter, such as "RED speed kn". Crucially, legacy Debrief treats these as comments, so nothing breaks for existing users.</aside>
+</section>
+<section id="folder">
+<p class="eyebrow">Importing a trial</p>
+<h2>A whole folder of runs, imported in one go</h2>
+<div class="steps roomy">
+<div class="step"><p class="n">1</p><p><b>Right-click a catalogue › Import a folder of runs…</b> Debrief asks nothing, since each file says how it is plotted.</p></div>
+<div class="step"><p class="n">2</p><p><b>Runs already there are left alone,</b> recognised by their contents. Import again while the simulation is still running.</p></div>
+<div class="step"><p class="n">3</p><p><b>A bad file doesn’t stop the rest.</b> It is listed with the reason, and the summary counts every outcome.</p></div>
+<div class="step"><p class="n">4</p><p><b>Overnight, without Debrief open:</b> the same import runs from the command line.</p></div>
+</div>
+<aside>One plot per run, with progress and Cancel. Because runs are recognised by content, you can point Debrief at a folder that a simulation is still writing to, import what's finished, and come back later for the rest. Failures are listed with reasons rather than stopping the batch. And for very large trials the same import runs from the command line: python -m debrief_io import-runs FOLDER --catalogue CATALOGUE.</aside>
+</section>
+<section id="runvars" class="shot">
+<h2>Sort and filter the runs by their variables</h2>
+<div class="shotrow">
+<div class="frame" style="flex:none"><img src="images/plot-browser-run-variables.png" alt="The Plot browser on the barrier trial's 24 runs: under Run variables in the filter panel, RED speed 8 and BLUE patrol box are ticked; chips say RED speed: 8 and BLUE patrol: box, and 3 of 25 plots; the list has RED course, RED speed and BLUE patrol columns; run 07's details list its run variables" style="width:1080px;height:615px"></div>
+<div class="notes">
+<p><b>A column for each variable,</b> sorted as numbers: 8 kn before 12 kn.</p>
+<p><b>Tick values</b> under Run variables. Two values of one variable keep either; values of two variables keep runs matching both.</p>
+<p>Here: every run at <b>8 kn against the box patrol</b>, three of 24, without reading a single title.</p>
+</div>
+</div>
+<aside>Once the runs are imported, the Plot browser picks up their variables automatically. Each becomes a column you can sort by, and the filter panel lists each value with how many runs hold it. Here we've ticked RED speed 8 and BLUE patrol box, leaving 3 runs. The barrier trial is simulated sample data with three variables: RED course, RED speed and BLUE patrol.</aside>
+</section>
+<section id="div-across" class="dark divider">
+<p class="num">3</p>
+<h2>Analysis across plots</h2>
+<p class="lede">One tool, every run, one table</p>
+<aside>Third capability, and the payoff of the first two. Having found and filtered the runs, we want the same measure from every one of them, side by side.</aside>
+</section>
+<section id="runset" class="shot">
+<h2>Run a tool on a set, and see every run in one table</h2>
+<div class="shotrow">
+<div class="frame" style="flex:none"><img src="images/run-on-set-results.png" alt="The web version with no plot open: on the left the Results panel shows CPA run on 4 of 4 plots, one row per serial with time, range and bearing, each serial a link, then a list of plots each marked Ran, and a Save to catalogue button; on the right the Plot browser with four serials selected and Run tool on set" style="width:1000px;height:625px"></div>
+<div class="notes" style="width:600px">
+<p><b>Choose the set,</b> then <b>Run tool on set…</b> Pick the tracks every plot has, then the tool.</p>
+<p><b>Progress and Cancel.</b> Each plot is run as it is; nothing is written to any of them.</p>
+<p><b>One table, Plot first.</b> Each title is a link: open the run behind an odd figure.</p>
+<p><b>Every plot accounted for:</b> Ran, Skipped, Failed with the reason, or Not reached.</p>
+</div>
+</div>
+<aside>Here CPA has been run across the four serials of the sample exercise. You choose tracks by name, and only names every plot in the set has are offered. Only tools that change nothing in the plot can run on a set, so a set run is always safe. The table has one row per plot, and the plot's title is a link straight to that run. Under the table, every plot is listed with what happened to it, so nothing is silently left out. When the runs carry variables, the table gains a column for each one after the Plot column.</aside>
+</section>
+<section id="measures" class="accent">
+<p class="eyebrow">Two new measures, one row per run</p>
+<h2>How close, and how soon heard</h2>
+<div class="cols" style="gap:96px;margin-top:64px;flex:none">
+<div class="col"><h3 style="color:#1B1206">CPA</h3><p>When two tracks were closest, how close, and the bearing then.</p></div>
+<div class="col"><h3 style="color:#1B1206">First detection</h3><p>The first sensor cut on the target while both were tracked: time, sensor, bearings and range.</p></div>
+</div>
+<div class="cols" style="gap:96px;margin-top:72px;flex:none">
+<div class="col"><p class="stat">1.6 nmi</p><p class="statlabel">Mean first detection range, RED ONE at 4 kn</p></div>
+<div class="col"><p class="stat">2.9 nmi</p><p class="statlabel">Mean first detection range, RED ONE at 8 kn</p></div>
+<div class="col"><p class="stat">24 of 24</p><p class="statlabel">Runs with a detection</p></div>
+</div>
+<p class="footer" style="color:#4A3410">Simulated barrier trial with the sample’s own sonar model. Made-up data, to show the method.</p>
+<aside>Two tools built for studies across runs. CPA is like Closest approach but draws nothing, so it can run on a whole set. First detection takes the sensor's host and the target, and finds the first cut while both are tracked. Run across the simulated barrier trial, the answer falls out: the sample's sonar hears a faster, louder target further off, about 1.6 nautical miles at 4 knots against about 2.9 at 8. The interesting rows are the outliers, say a run heard much closer than its neighbours: open it from the table and see why, perhaps RED ONE coming up the baffles. One caveat: a sensor cut doesn't say what it was of, so the tool assumes the first cut is of the target.</aside>
+</section>
+<section id="keep">
+<p class="eyebrow">Keeping the answer</p>
+<h2>Save the result, and know where every figure came from</h2>
+<div class="cols" style="gap:40px;flex:none">
+<div class="col card"><p class="k">Save to catalogue</p><p>The table becomes an item beside the plots, recording each plot at the revision it ran at.</p></div>
+<div class="col card"><p class="k">Find it again</p><p>Listed in Catalogues and the Plot browser, marked Result. Tag it with its trial.</p></div>
+<div class="col card"><p class="k">Run it overnight</p><p>The same set run, from the command line, saved straight into the catalogue.</p></div>
+</div>
+<div class="code" style="margin-top:48px">
+<p><span class="dim">$</span> python -m debrief_tools run-across --tool core.first_detection \<br>    --track "BLUE ONE" --track "RED ONE" \<br>    --store barrier-trial --save-to barrier-trial</p>
+</div>
+<aside>A gathered table can be saved into a catalogue as an item of its own. It records exactly which revision of each plot it came from, so a figure in a report can always be traced back. It shows up in the Catalogues tree and the Plot browser, and opening it brings the table back with each plot's title still a link. For big batches, the whole thing runs unattended from the command line and saves the result directly.</aside>
+</section>
+<section id="try">
+<p class="eyebrow">Try it today, in a browser</p>
+<h2>Five minutes with the barrier trial</h2>
+<div class="steps roomy" style="margin-top:40px">
+<div class="step"><p class="n">1</p><p>Open <a href="../try/"><b>debrief.github.io/fuudee/try</b></a>. Nothing is installed; nothing leaves your browser.</p></div>
+<div class="step"><p class="n">2</p><p><b>Try › Import the barrier trial: 24 simulated runs.</b> The Plot browser opens on them.</p></div>
+<div class="step"><p class="n">3</p><p>Under <b>Run variables</b>, tick <b>RED speed 8</b>, then press <b>Select all</b>.</p></div>
+<div class="step"><p class="n">4</p><p><b>Run tool on set…</b> › BLUE ONE and RED ONE › <b>First detection</b>.</p></div>
+<div class="step"><p class="n">5</p><p>Press a run’s title in the table to open the plot behind it.</p></div>
+</div>
+<aside>The quickest way to see all three capabilities is the playground. It's the real Debrief, with its Python tools running inside the page. The Try menu builds the simulated barrier trial in your browser and imports it, so you can filter by variable, select the set, and run First detection across it. Then open an odd run straight from the table. In VS Code, the same trial is written by python -m debrief_sample runs FOLDER, then imported with Import a folder of runs.</aside>
+</section>
+<section id="next" class="dark">
+<p class="eyebrow">Still to come</p>
+<h2>What isn’t there yet</h2>
+<ul class="ticks roomy" style="margin-top:56px;max-width:1560px">
+<li><b>Charts by variable:</b> a gathered result is a table today; copy it into a spreadsheet to chart</li>
+<li><b>Editing variables</b> after import, and a range filter such as “speed 6 to 10”</li>
+<li><b>A detection’s own target:</b> sensor cuts carry no contact name yet</li>
+<li><b>Storyboards,</b> and a timed trial of the first hour with analysts</li>
+</ul>
+<p class="lede" style="margin-top:56px;color:#E9A23B">Questions, and which of these would help you most?</p>
+<aside>Be straight about the gaps. Results are tables, not charts, for now. Variables can't be edited after import, and there's no numeric range filter yet. First detection takes the first cut on trust, because a cut doesn't name its contact. Storyboards come later. Close by asking which of these would make the most difference to their work: that feedback steers what gets built next.</aside>
+</section>
+</main>
+<div id="notes" role="region" aria-label="Speaker notes"><h2>Speaker notes</h2><p id="notetext"></p></div>
+<nav id="bar" aria-label="Slides">
+<button id="prev" aria-label="Previous slide">‹</button>
+<span id="count"></span>
+<button id="next" aria-label="Next slide">›</button>
+<button id="notesbtn" aria-pressed="false">Notes</button>
+<button id="fullbtn">Full screen</button>
+</nav>
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('#stage>section'));
+  var stage=document.getElementById('stage'), i=0;
+  function fit(){
+    var s=Math.min(innerWidth/1920, innerHeight/1080);
+    stage.style.transform='translate('+(innerWidth-1920*s)/2+'px,'+(innerHeight-1080*s)/2+'px) scale('+s+')';
+  }
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach(function(s,k){s.classList.toggle('on',k===i);s.setAttribute('aria-hidden',k===i?'false':'true');});
+    document.getElementById('count').textContent=(i+1)+' / '+slides.length;
+    var a=slides[i].querySelector('aside');
+    document.getElementById('notetext').textContent=a?a.textContent:'';
+    if(location.hash!=='#slide-'+(i+1)) history.replaceState(null,'','#slide-'+(i+1));
+  }
+  function fromHash(){var m=/^#slide-(\d+)$/.exec(location.hash);return m?parseInt(m[1],10)-1:0;}
+  function notes(){var n=document.getElementById('notes');n.classList.toggle('on');
+    document.getElementById('notesbtn').setAttribute('aria-pressed',n.classList.contains('on'));}
+  function full(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}
+  document.getElementById('prev').addEventListener('click',function(){show(i-1);});
+  document.getElementById('next').addEventListener('click',function(){show(i+1);});
+  document.getElementById('notesbtn').addEventListener('click',notes);
+  document.getElementById('fullbtn').addEventListener('click',full);
+  addEventListener('keydown',function(e){
+    if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    var k=e.key;
+    if(k==='ArrowRight'||k===' '||k==='PageDown'){show(i+1);e.preventDefault();}
+    else if(k==='ArrowLeft'||k==='PageUp'){show(i-1);e.preventDefault();}
+    else if(k==='Home'){show(0);}
+    else if(k==='End'){show(slides.length-1);}
+    else if(k==='n'||k==='N'){notes();}
+    else if(k==='f'||k==='F'){full();}
+  });
+  addEventListener('resize',fit);
+  addEventListener('hashchange',function(){show(fromHash());});
+  fit(); show(fromHash());
+})();
+</script>
+</body>
+</html>
