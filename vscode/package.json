@@ -60,6 +60,9 @@
         "contents": "Every change to the open plot appears here. Undo returns the plot to an earlier step; nothing is lost."
       }
     ],
+    "mcpServerDefinitionProviders": [
+      {"id": "debrief.assistant", "label": "Debrief"}
+    ],
     "walkthroughs": [
       {
         "id": "explore",
@@ -443,6 +446,7 @@
       {"command": "debrief.showToolForm", "title": "Open tool", "category": "Debrief"},
       {"command": "debrief.runTool", "title": "Run tool", "category": "Debrief"},
       {"command": "debrief.restartTools", "title": "Restart tool service", "category": "Debrief"},
+      {"command": "debrief.assistantAccess", "title": "Let an assistant read catalogues…", "category": "Debrief"},
       {"command": "debrief.undo", "title": "Undo last change to plot", "category": "Debrief", "icon": "$(discard)", "enablement": "debrief.canUndo"},
       {"command": "debrief.redo", "title": "Redo change to plot", "category": "Debrief", "icon": "$(redo)", "enablement": "debrief.canRedo"},
       {"command": "debrief.setColour", "title": "Change colour…", "category": "Debrief", "icon": "$(symbol-color)"},
@@ -692,6 +696,24 @@
           "default": 3,
           "scope": "application",
           "markdownDescription": "The Bearings view's error cut-off, in degrees: its Error pane is green while every error counted is within it, and pink otherwise, as legacy Debrief's Stacked Dots shaded it. Also set in the view, beside *Hold scale*. Kept with your Debrief settings, never in a plot."
+        },
+        "debrief.assistant.catalogues": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "enum": ["offline", "any"],
+            "enumDescriptions": ["Offline models only: open only while every model VS Code lists runs offline.", "Any model: what an online model reads leaves this machine."]
+          },
+          "default": {},
+          "scope": "application",
+          "markdownDescription": "Which catalogues an assistant, such as VS Code's chat, may read, by the catalogue's id. One not listed is read by no model. An assistant can never change a plot. Set it with **Debrief: Let an assistant read catalogues…**. Kept with your settings, never in a catalogue or a workspace."
+        },
+        "debrief.assistant.offlineProviders": {
+          "type": "array",
+          "items": {"type": "string"},
+          "default": ["ollama"],
+          "scope": "application",
+          "markdownDescription": "The model providers whose models run on this machine, by the vendor name VS Code gives them. Catalogues for offline models only stay closed while VS Code lists a model from any other."
         },
         "debrief.plotBrowser.openAtStart": {
           "type": "boolean",

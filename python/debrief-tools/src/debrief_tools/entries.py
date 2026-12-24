@@ -18,6 +18,11 @@ from debrief_tools.registry import Registry, applies
 STEPS = ("undo", "redo", "goto")
 
 
+def _who(agent: models.AgentRef) -> str:
+    """Who made a change, as History says it: a model's name with its program's (SUB-24)."""
+    return f"{agent.name} ({agent.model})" if agent.model else agent.name
+
+
 def history_steps(history: History) -> list[dict[str, Any]]:
     """A plot's history as the History panel lists it (SUB-21): each step, what made it, when,
     by whom, its notes (which name an edit made without a tool, such as "Colour of BLUE ONE
@@ -31,7 +36,7 @@ def history_steps(history: History) -> list[dict[str, Any]]:
                 "status": step.status,
                 "kind": str(first.kind),
                 "tool": first.tool.name if first.tool else None,
-                "agent": ", ".join(dict.fromkeys(r.agent.name for r in step.records)),
+                "agent": ", ".join(dict.fromkeys(_who(r.agent) for r in step.records)),
                 "at": first.ended_at or first.started_at,
                 "records": len(step.records),
                 "notes": list(first.notes or []),

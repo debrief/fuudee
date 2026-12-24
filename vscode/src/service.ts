@@ -171,6 +171,7 @@ export class ToolService {
     private readonly process: ChildProcess,
     private readonly port: number,
     private readonly token: string,
+    private readonly assistantToken: string,
   ) {}
 
   /** Start the service and wait until it is listening. */
@@ -178,13 +179,15 @@ export class ToolService {
     const problem = checkPython(options.python);
     if (problem) return Promise.reject(new ServiceError(problem));
     const token = randomBytes(32).toString("base64url");
+    // An assistant's own, good only at its own address: ours is never handed on (SEC-08).
+    const assistantToken = randomBytes(32).toString("base64url");
     // -P: never import from the working directory; cwd is a neutral folder.
     const child = spawn(
       options.python,
       ["-P", "-m", "debrief_tools", "serve", "--timeout", String(options.timeoutSeconds)],
       {
         cwd: tmpdir(),
-        env: { ...process.env, ...options.env, DEBRIEF_TOOL_TOKEN: token, PYTHONUNBUFFERED: "1" },
+        env: { ...process.env, ...options.env, DEBRIEF_TOOL_TOKEN: token, DEBRIEF_ASSISTANT_TOKEN: assistantToken, PYTHONUNBUFFERED: "1" },
         stdio: ["ignore", "pipe", "pipe"],
         windowsHide: true,
       },
@@ -218,13 +221,23 @@ export class ToolService {
         clearTimeout(timer);
         child.removeAllListeners("exit");
         // 127.0.0.1, not localhost: the service listens on IPv4 loopback only.
-        resolve(new ToolService(child, port, token));
+        resolve(new ToolService(child, port, token, assistantToken));
       });
     });
   }
 
   get running(): boolean {
     return this.process.exitCode === null && !this.process.killed;
+  }
+
+  /** Where an assistant reads what it may (SEC-08), for VS Code's chat. */
+  get assistant(): { url: string; headers: Record<string, string> } {
+    return { url: `http://127.0.0.1:${this.port}/assistant`, headers: { Authorization: `Bearer ${this.assistantToken}` } };
+  }
+
+  /** The catalogues an assistant may read from now on, and no others. */
+  async setAssistant(stores: string[]): Promise<void> {
+    await this.call("debrief/set_assistant", { stores });
   }
 
   private stopping = false;

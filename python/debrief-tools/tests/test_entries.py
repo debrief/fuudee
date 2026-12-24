@@ -47,6 +47,9 @@ def test_offered_tools_are_the_registrys_rule_in_declared_order():
         "core.cpa",
         "core.first_detection",
         "core.add_note",
+        "core.periods_in_range",
+        "core.measure_over_time",
+        "core.key_events",
     ]
     assert offered_tools(declarations, []) == ["core.add_note"]
 
@@ -169,6 +172,9 @@ def test_the_playground_runs_a_tool_across_plots_as_the_service_does(plot, monke
         "core.track_summary",
         "core.cpa",
         "core.first_detection",
+        "core.periods_in_range",
+        "core.measure_over_time",
+        "core.key_events",
     ]
     steps = len(catalogue.history(item).steps())
     request = {"store": "play", "item": item, "tool": "core.track_summary", "parameters": []}

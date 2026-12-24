@@ -62,6 +62,7 @@ import { trackEditCommands } from "./features/trackedits.js";
 import { sensorCommands } from "./features/sensors.js";
 import { annotationCommands } from "./features/annotations.js";
 import { timeCommands } from "./features/time.js";
+import { assistantAccess } from "./features/assistant.js";
 import { walkthroughCommands } from "./features/walkthroughs.js";
 import { registerPresentation } from "../webview/panels/flows/presentation.js";
 import { registerAnnotations } from "../webview/panels/flows/annotations.js";
@@ -110,6 +111,8 @@ export interface DebriefApi {
   tools: () => ToolListing | undefined;
   /** Whether the map has drawn the current plot, for tests and agents. */
   mapShowing: () => string | undefined;
+  /** The catalogues open to an assistant now, by id (CAP-46), for tests and agents. */
+  assistantReads: () => readonly string[];
   /** The tools offered for the current selection. */
   offered: () => string[];
   /** Why tools are not available, if they are not. */
@@ -516,6 +519,7 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
   let service: ToolService | undefined;
   let listing: ToolListing | undefined;
   let starting: Promise<void> | undefined;
+  let assistant: ReturnType<typeof assistantAccess> | undefined; // below: a start can finish first
   const settings = () => vscode.workspace.getConfiguration("debrief");
   // An analyst who needs it can have faint context tracks drawn visible on every plot (CAP-29).
   const readContrastSetting = () => (session.minimumContextContrast = settings().get<boolean>("map.minimumContextContrast") === true);
@@ -571,6 +575,7 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
         started.shownReadOnly = () => (session.current?.revision ? { store: session.current.store.id, item: session.current.item.id } : undefined);
         service = started;
         void answerTheService(started); // an agent's export, drawn by the open map
+        void assistant?.refresh(); // which catalogues an assistant may read (CAP-46)
         await refreshTools();
         // A plot opened before the service started: open it again, finishing any interrupted change.
         if (session.current) await serially(() => reloadPlot(true));
@@ -2499,6 +2504,8 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
 
   // Walkthroughs (CAP-25): VS Code's own (src/features/walkthroughs.ts).
   const { openedOnActivation, firstRun } = walkthroughCommands({ context, session, configFile, walkthroughs, catalogues, bearingsView, command, report, log, python, needService, walkthroughFolder, walkthroughStore, tickHere });
+  // The way in for an assistant from VS Code's chat (CAP-46): VS Code's own (src/features/assistant.ts).
+  assistant = assistantAccess({ context, command, log, stores: () => knownStores(configFile).stores, service: () => service });
   // Debrief's home page: the browser, when the workspace has catalogues and nothing else was opened (BRW-33).
   void openedOnActivation.then((opened) => {
     const home = vscode.workspace.getConfiguration("debrief").get<boolean>(OPEN_AT_START, true);
@@ -2513,6 +2520,7 @@ export function activate(context: vscode.ExtensionContext): DebriefApi {
     ready,
     tools: () => listing,
     mapShowing: () => map.showing,
+    assistantReads: () => assistant?.open() ?? [],
     offered: () => tools.offered,
     toolsProblem: () => tools.problem,
     hiddenOnMap: () => map.hiddenCount,

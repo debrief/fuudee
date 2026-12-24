@@ -106,6 +106,10 @@ Not touched: `KNOWN_METHODS`, group tuples, elif ladders, the module docstring. 
 
 Nothing to add: a tool whose `outputs` hold `non_spatial` and otherwise only `state_change` is offered for a set (`across.runs_on_sets`), and the service, the Plot browser and `run-across` run it plot by plot and gather its tables ([design note](notes/cross-plot-runs.md)). A new way of gathering (one line per plot on a graph, say) goes in `across.gather`, never in a host.
 
+### Let an assistant use a tool
+
+Nothing to add: the same tools as for a set of plots are offered to an assistant, their settings flat with the unit in the name (`debrief_tools.assistant`, [design note](notes/assistant.md)). Write its explanation and judgement as if they were all the reader had, because for a model they are. Something an assistant needs that no tool gives is one entry in `Assistant.tools`, which must only read; the list stays under 12,000 characters (`test_assistant.py`).
+
 ### Add a schema module or vector
 
 A vector is a fact both languages must agree on. Add the JSON under `schemas/vectors/`, a test in each language that reads it, and nothing that hand-copies the values. The TypeScript that a vector holds lives in `ts/kernel/src`, its test in `ts/kernel/test`, never in `vscode/webview`: a page imports it from `@debrief/kernel`, so a future web host has it too and it is tested without the extension's setup. Keep the kernel free of the DOM and of VS Code; its words are held to the language guide and its colours to the theme check like a page's (`check-language.mjs` and `check-theme.mjs` read `ts/kernel/src`).

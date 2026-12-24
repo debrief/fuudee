@@ -79,7 +79,7 @@ PLAYGROUND = models.AgentRef(kind="software_agent", name="the playground")
 
 registry = Registry.discover()
 if not registry.tools:  # no entry points in this install: load the core library by name
-    registry = Registry.discover(["debrief_tools.core"])
+    registry = Registry.discover(["debrief_tools.core", "debrief_tools.periods"])
 catalogue: Catalogue | None = None
 
 

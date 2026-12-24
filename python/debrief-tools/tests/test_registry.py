@@ -15,6 +15,9 @@ CORE = {
     "core.first_detection",
     "core.range_rings",
     "core.add_note",
+    "core.periods_in_range",
+    "core.measure_over_time",
+    "core.key_events",
 }
 
 
@@ -88,7 +91,15 @@ def test_duplicate_tool_name_keeps_the_first() -> None:
     ("kinds", "expected"),
     [
         ([], {"core.add_note"}),
-        (["track"], {"core.track_summary", "core.range_rings", "core.add_note"}),
+        (
+            ["track"],
+            {
+                "core.track_summary",
+                "core.range_rings",
+                "core.add_note",
+                "core.measure_over_time",
+            },
+        ),
         (
             ["track", "track"],
             {
@@ -97,6 +108,9 @@ def test_duplicate_tool_name_keeps_the_first() -> None:
                 "core.cpa",
                 "core.first_detection",
                 "core.add_note",
+                "core.periods_in_range",
+                "core.measure_over_time",
+                "core.key_events",
             },
         ),
         (["track", "annotation"], {"core.add_note"}),

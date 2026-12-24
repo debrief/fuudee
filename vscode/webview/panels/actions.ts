@@ -89,6 +89,7 @@ export const ACTIONS: readonly Action[] = [
   { id: "debrief.showToolForm", title: "Open tool", placements: [{ menu: "palette", hidden: true }] },
   { id: "debrief.runTool", title: "Run tool", placements: [{ menu: "palette", hidden: true }] },
   { id: "debrief.restartTools", title: "Restart tool service" },
+  { id: "debrief.assistantAccess", title: "Let an assistant read catalogues…", only: "vscode" },
   { id: "debrief.undo", title: "Undo last change to plot", icon: "discard", enablement: [{ key: "debrief.canUndo" }], placements: [{ menu: "title", view: "debrief.history", group: "navigation@1" }] },
   { id: "debrief.redo", title: "Redo change to plot", icon: "redo", enablement: [{ key: "debrief.canRedo" }], placements: [{ menu: "title", view: "debrief.history", group: "navigation@2" }] },
   { id: "debrief.setColour", title: "Change colour…", icon: "symbol-color", placements: [{ menu: "row", view: "debrief.outline", item: [{ re: "^feature-(track|sensor)" }], group: "1_presentation@1" }] },
