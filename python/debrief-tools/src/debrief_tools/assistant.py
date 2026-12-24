@@ -37,6 +37,18 @@ if TYPE_CHECKING:
 
 Schema = dict[str, Any]
 
+# VS Code puts this in front of each tool's name for the model. One word: beside the names'
+# underscores a hyphen is miscopied, by a small model at least, and a tool so called is not found.
+SERVER_NAME = "debrief"
+
+# Said with an answer, where a small model read more into one than it holds.
+NOTES = {
+    "core.measure_over_time": (
+        "Values at these times only: what lies between them is not here. For when two tracks "
+        "were within a range use periods_in_range, and for the closest they came, cpa."
+    )
+}
+
 INSTRUCTIONS = (
     "Debrief holds plots of maritime exercises: tracks, sensor cuts and a narrative. These "
     "tools only read. Start with find_plots, then describe_plot for the names of a plot's "
@@ -162,7 +174,8 @@ class Assistant:
     def handle(self, method: str, params: dict[str, Any]) -> dict[str, Any]:
         if method == "initialize":
             answer = self._service.handle(method, params)
-            return {**answer, "instructions": INSTRUCTIONS}
+            server = {**answer["serverInfo"], "name": SERVER_NAME}
+            return {**answer, "serverInfo": server, "instructions": INSTRUCTIONS}
         if method == "ping":
             return {}
         if method == "tools/list":
@@ -505,13 +518,14 @@ class Assistant:
         self, declaration: models.ToolDeclaration, asked: dict[str, Any]
     ) -> dict[str, Any]:
         settings = _settings(declaration, asked)
+        note = {"note": NOTES[declaration.name]} if declaration.name in NOTES else {}
         if asked.get("plot"):
             plot = self._plot(asked)
             names = [t["name"] for t in self._tracks(plot, asked["tracks"])]
             run = self._run(declaration, plot, names, settings)
             if run["outcome"] != "contributed":
                 raise _refuse(f"{plot.title}: {run.get('reason') or 'it gave no result.'}")
-            return {"plot": plot.title, "tables": _tables(run)}
+            return {"plot": plot.title, **note, "tables": _tables(run)}
         titles = self._catalogues()
         if not asked.get("catalogue") and len(titles) > 1:
             raise _refuse(f"Name a plot, or a catalogue: {_listed(list(titles.values()))}.")
@@ -540,7 +554,7 @@ class Assistant:
                     f"That is more than {MOST_ROWS} rows over {len(plots)} plots: name one plot."
                 )
             results.append({**entry, "tables": tables})
-        return {"results": results, "left_out": left_out}
+        return {**note, "results": results, "left_out": left_out}
 
     def _run(
         self,

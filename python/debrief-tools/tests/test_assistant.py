@@ -134,11 +134,27 @@ def test_reading_leaves_the_plot_as_it_was(client, catalogue) -> None:
     assert after == before
 
 
+def test_a_tools_name_has_no_hyphen_for_a_model_to_miscopy(client) -> None:
+    answer = post(client, "initialize", {"protocolVersion": "2025-06-18"}).json()["result"]
+    names = [t["name"] for t in post(client, "tools/list").json()["result"]["tools"]]
+    assert answer["serverInfo"]["name"] == "debrief"
+    assert not [name for name in names if "-" in name]
+
+
 def test_the_list_of_tools_is_short(client) -> None:
     """Sent with every request, and a small model on a laptop reads it slowly."""
     tools = post(client, "tools/list").json()["result"]["tools"]
     core = [t for t in tools if not t["name"].startswith("lab_")]
     assert len(json.dumps(core)) < 12_000
+
+
+def test_values_at_steps_say_that_they_are_not_periods(client) -> None:
+    allow(client, "exercise")
+    asked = {"tracks": ["NELSON", "BLUE"], "measure": "range"}
+    one = told(client, "measure_over_time", plot="serial", **asked)
+    assert "use periods_in_range" in one["note"]
+    assert told(client, "measure_over_time", **asked)["note"] == one["note"]
+    assert "note" not in told(client, "cpa", plot="serial", tracks=["NELSON", "BLUE"])
 
 
 def test_a_track_goes_by_name_or_id_and_a_wrong_one_is_refused_with_the_nearest(client) -> None:

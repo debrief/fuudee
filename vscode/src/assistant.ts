@@ -12,6 +12,19 @@ export interface ListedModel {
   id: string;
   name: string;
   vendor: string;
+  maxInputTokens: number;
+}
+
+/** The providers whose models need a GitHub account: VS Code's own. */
+const COPILOT = new Set(["copilot", "copilotcli"]);
+
+/**
+ * The models that could answer. With nobody signed in, VS Code still lists Copilot's "Auto", a
+ * placeholder that takes no input, beside the models that run on the machine; it is left out.
+ * The analyst signing in, or the placeholder taking input, brings it back.
+ */
+export function usableModels<T extends ListedModel>(models: readonly T[], signedIn: boolean): T[] {
+  return models.filter((m) => signedIn || m.maxInputTokens > 0 || !COPILOT.has(m.vendor.toLowerCase()));
 }
 
 /** The setting as it can be trusted: a catalogue's id and offline or any; anything else is no model. */

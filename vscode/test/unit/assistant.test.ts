@@ -2,9 +2,9 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { accessOf, onlineModels, openStores, whyClosed } from "../../src/assistant.js";
+import { accessOf, onlineModels, openStores, usableModels, whyClosed } from "../../src/assistant.js";
 
-const model = (vendor: string, name: string, id = name) => ({ vendor, name, id });
+const model = (vendor: string, name: string, id = name) => ({ vendor, name, id, maxInputTokens: 128_000 });
 const LOCAL = model("ollama", "Qwen3.5 4B", "qwen3.5:4b");
 const HOSTED = model("copilot", "Hosted model");
 const OFFLINE = ["ollama"];
@@ -24,6 +24,14 @@ describe("which catalogues an assistant may read", () => {
   it("keeps it closed when VS Code lists no model: nothing says the one in use is offline", () => {
     expect(openStores(ACCESS, [], OFFLINE)).toEqual(["trial"]);
     expect(whyClosed([], OFFLINE)).toContain("lists no model");
+  });
+
+  it("leaves out Copilot's placeholder while nobody is signed in, and only then", () => {
+    const auto = { ...model("copilotcli", "Auto", "auto"), maxInputTokens: 0 };
+    expect(usableModels([auto, LOCAL], false)).toEqual([LOCAL]);
+    expect(usableModels([auto, LOCAL], true)).toEqual([auto, LOCAL]);
+    expect(usableModels([{ ...auto, maxInputTokens: 1 }], false)).toHaveLength(1);
+    expect(usableModels([{ ...model("other", "Other"), maxInputTokens: 0 }], false)).toHaveLength(1);
   });
 
   it("counts a cloud model of an offline provider as online", () => {

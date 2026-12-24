@@ -56,9 +56,12 @@ The analyst chooses for each catalogue: no model (where every one starts), offli
 
 **Debrief is not told which model asks.** VS Code calls the service itself and does not say. So a catalogue for offline models is open only while *every* model VS Code lists is from a provider the analyst's settings name as offline (`ollama` to begin with), and none says it is a cloud model.
 
+One entry is left out: with nobody signed in to GitHub, VS Code still lists Copilot's "Auto", a placeholder that takes no input. While there is no GitHub account, Copilot without an account is not allowed (`chat.allowAnonymousAccess`) and the entry takes no input, it does not count. Without this the choice never opened a catalogue in a real chat.
+
 What that does not cover:
 
 - VS Code may use a model it does not list. A [fault reported in late 2026](https://github.com/microsoft/vscode/issues/350504) leaves custom endpoints out of the list when no one is signed in to GitHub. If it lists none, the catalogue stays closed; if it lists only an offline one, an online custom endpoint would go unseen.
+- **The chat can read files itself.** Its general agent lists and reads the files of the folder open in VS Code. A catalogue kept in that folder can be read that way whatever is chosen here, *No model* included. Keep catalogues outside the folder, or use an agent given Debrief's tools only (below).
 - What a model has read stays in that chat. Choosing an online model later in the same chat sends it.
 - An Ollama provider can point at another machine.
 
@@ -66,6 +69,38 @@ So it is a guard against a mistake, not a control an accreditor could rely on. W
 
 Considered: two addresses, one for each kind of model, chosen in VS Code's list of tools (it moves the same trust to a tick box, with nothing checking it); and our own chat panel, which would know its model (more to build and keep, for what VS Code has).
 
+## Tried with real models in the chat panel
+
+24 Dec 2026, VS Code 1.141 (code-server) on Linux with no graphics card and no GitHub account, the models served by Ollama. What it took, and what it changed:
+
+- **No sign-in is needed for a model on the machine** (VS Code 1.122 or later). Debrief's own minimum, 1.106, is older. VS Code starts with its chat extension off; **Chat: Manage Language Models** turns it on.
+- **The built-in Ollama provider is deprecated** in favour of Ollama's own extension, which could not be downloaded here. Its provider's name is unchecked: if it is not `ollama`, the analyst adds it to the setting.
+- **An agent with Debrief's tools only** is worth the few lines. The general agent sends dozens of tools for writing code, and a small model took nearly four minutes to read them and then went to the files instead of Debrief. In `.github/agents/debrief.agent.md`:
+
+  ```yaml
+  ---
+  name: Debrief
+  description: Answers questions about plots through Debrief
+  tools: ['debrief/*']
+  ---
+  ```
+
+- **The server calls itself `debrief`.** VS Code builds each tool's name from it. As `debrief-tools` the names mixed a hyphen with underscores, a small model wrote them with underscores alone, and every call failed.
+- **Values at steps say that they are not periods.** A model asked when two tracks were within 1.6 nmi used Measure over time, read its ten-minute rows as the periods, and missed one of the two.
+
+What they said, each answer checked against the tools' own figures. Six runs are far too few to rate a model:
+
+| Model | Question | Answer | Time |
+| --- | --- | --- | --- |
+| LFM 2.5 8B | Within 1.6 nmi in serial 2? | None: every call failed on the tools' names, since corrected | 5 min 47 s |
+| LFM 2.5 8B | The same, with the names corrected | Wrong without saying so: one of two periods, its ends 4 minutes out | 2 min 54 s |
+| LFM 2.5 8B | The same, with the note on steps | Blank | 4 min 8 s |
+| Qwen 3.5 4B | The same | Right: both periods | 3 min 22 s |
+| Qwen 3.5 4B | How close in serial 3, and when? | Right: 0.582 nmi at 21:51:32 | 2 min 26 s |
+| Qwen 3.5 4B | First detection in serial 1, and which sensor? | Right: 08:29, bow sonar | 1 min 23 s |
+
+Two runs of LFM are left out: one with the general agent, which never called Debrief, and one spoilt by a fault in the service while the note on steps was being written. An online model in the chat panel is untried: it needs a GitHub account or a provider's key.
+
 ## Not here
 
-Proposals an analyst accepts; a check of the narrative against the tracks; drafts with checked figures; the playground, which has no chat. The 20 requests of the trial have not been run again on these tools.
+Proposals an analyst accepts; a check of the narrative against the tracks; drafts with checked figures; the playground, which has no chat. The 20 requests of the trial have not been run again on these tools; three questions have (above).
