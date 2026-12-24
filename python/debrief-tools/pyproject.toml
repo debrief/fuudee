@@ -16,6 +16,7 @@ dependencies = [
 # Tool libraries register here; Debrief finds them when it starts (TL-05).
 [project.entry-points."debrief.tools"]
 core = "debrief_tools.core"
+core-periods = "debrief_tools.periods"
 
 [tool.uv.sources]
 debrief-config = { workspace = true }
