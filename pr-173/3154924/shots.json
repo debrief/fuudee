@@ -1,0 +1,17 @@
+{
+ "shots": [
+  {
+   "source": "blog/posts/2026-12-24-ask-a-question-about-a-period.md",
+   "url": "blog/2026/12/24/ask-a-question-about-a-period/",
+   "title": "Ask Debrief about a period, yourself or through an assistant",
+   "file": "blog-posts-2026-12-24-ask-a-question-about-a-period.png"
+  },
+  {
+   "source": "guides/interaction-models/assistant.md",
+   "url": "guides/interaction-models/assistant/",
+   "title": "Asking an assistant",
+   "file": "guides-interaction-models-assistant.png"
+  }
+ ],
+ "more": 0
+}
