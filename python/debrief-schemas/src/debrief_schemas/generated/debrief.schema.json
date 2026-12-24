@@ -9805,6 +9805,24 @@
       "title": "SetArrayOffsetParams",
       "type": "object"
     },
+    "SetAssistantParams": {
+      "additionalProperties": false,
+      "description": "Which catalogues an assistant may read (SEC-08), as the analyst allows them; none turns assistants off. It holds while the service runs, and is never written.",
+      "properties": {
+        "stores": {
+          "description": "The stores' ids; empty for none.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "stores"
+      ],
+      "title": "SetAssistantParams",
+      "type": "object"
+    },
     "SetColourParams": {
       "additionalProperties": false,
       "description": "",

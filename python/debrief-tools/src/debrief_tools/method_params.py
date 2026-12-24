@@ -142,6 +142,10 @@ class Plots(Params):
     )
 
 
+class SetAssistant(Params):
+    stores: Annotated[list[StrictStr], Refusal("stores must be a list of stores' ids")]
+
+
 class CreateCatalogue(Params):
     location: Annotated[StrictStr, Refusal("create_catalogue needs a location and a title")]
     title: Annotated[

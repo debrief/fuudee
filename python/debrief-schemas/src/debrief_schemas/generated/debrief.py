@@ -6465,7 +6465,11 @@ class UserConfig(ConfiguredBaseModel):
          'from_schema': 'https://debrief.info/schemas/debrief'})
 
     config_version: int = Field(default=..., description="""Version of this file's layout: 1 while it holds only stores; 2 once it holds track_import_mode; 3 once it holds narrative_import; 4 once it holds tma_error_cut_off; 5 once it holds favourites. An earlier Debrief cannot read a later layout.""", ge=1, json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig']} })
-    stores: list[KnownStore] = Field(default=..., description="""Known stores, in the order the analyst sees them (SUB-17).""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig', 'BrowserState', 'StoresReply', 'RenameTagParams']} })
+    stores: list[KnownStore] = Field(default=..., description="""Known stores, in the order the analyst sees them (SUB-17).""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig',
+                       'BrowserState',
+                       'StoresReply',
+                       'RenameTagParams',
+                       'SetAssistantParams']} })
     track_import_mode: Optional[TrackImportModeEnum] = Field(default=None, description="""How tracks imported are plotted, over the ground or by dead reckoning: ask (the default, also when left out), or otg or dr once the analyst chose \"Use this choice for future imports\" (CAP-01). The analyst may clear it, to be asked again.""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig']} })
     narrative_import: Optional[list[NarrativeImportAnswers]] = Field(default=None, description="""The analyst's last answers to the questions asked before a Word or PDF narrative is read into a plot, one set for each dialect, so they are offered again next time and confirmed with one key (CAP-19; product owner, 15 Oct 2026). User state, kept here and never in a catalogue or a plot file; importers are given the answers.""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig']} })
     tma_error_cut_off: Optional[float] = Field(default=None, description="""The Bearings view's error cut-off, degrees (CAP-21; product owner, 25 Oct 2026): its Error pane is green while every residual counted is within it and pink otherwise, as legacy Debrief's Stacked Dots shaded it. Left out, 3 degrees, legacy's default. The analyst's preference, kept here and never in a catalogue or a plot file.""", ge=0.01, le=180, json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig']} })
@@ -9418,7 +9422,11 @@ class BrowserState(ConfiguredBaseModel):
                        'NarrativeParams',
                        'NarrativeRow',
                        'AnnotationDescribed']} })
-    stores: Optional[list[str]] = Field(default=None, description="""Only plots of these stores.""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig', 'BrowserState', 'StoresReply', 'RenameTagParams']} })
+    stores: Optional[list[str]] = Field(default=None, description="""Only plots of these stores.""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig',
+                       'BrowserState',
+                       'StoresReply',
+                       'RenameTagParams',
+                       'SetAssistantParams']} })
     tags: Optional[list[str]] = Field(default=None, description="""Only plots holding any of these tags, ignoring case.""", json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserPlot', 'BrowserState', 'PlotListed', 'TaggedPlot']} })
     platforms: Optional[list[str]] = Field(default=None, description="""Only plots with any of these platforms (BRW-12).""", json_schema_extra = { "linkml_meta": {'domain_of': ['CoverageReport', 'NewDataMark', 'BrowserPlot', 'BrowserState']} })
     favourites_only: Optional[bool] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BrowserState']} })
@@ -13889,7 +13897,11 @@ class StoreListed(ConfiguredBaseModel):
 class StoresReply(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
-    stores: list[StoreListed] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig', 'BrowserState', 'StoresReply', 'RenameTagParams']} })
+    stores: list[StoreListed] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig',
+                       'BrowserState',
+                       'StoresReply',
+                       'RenameTagParams',
+                       'SetAssistantParams']} })
 
 
 class PlotsParams(ConfiguredBaseModel):
@@ -14199,7 +14211,11 @@ class RenameTagParams(ConfiguredBaseModel):
 
     tag: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['RenameTagParams']} })
     to: Optional[str] = Field(default=None, description="""The new name; left out, the tag is removed.""", json_schema_extra = { "linkml_meta": {'domain_of': ['RenameTagParams']} })
-    stores: Optional[list[str]] = Field(default=None, description="""The stores to change; left out, every writable store.""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig', 'BrowserState', 'StoresReply', 'RenameTagParams']} })
+    stores: Optional[list[str]] = Field(default=None, description="""The stores to change; left out, every writable store.""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig',
+                       'BrowserState',
+                       'StoresReply',
+                       'RenameTagParams',
+                       'SetAssistantParams']} })
     agent: AgentRef = Field(default=..., description="""Who changed them (BRW-42).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ProvRecord',
                        'CrossPlotResult',
                        'PlotParams',
@@ -22609,6 +22625,19 @@ class OpenRevisionReply(ConfiguredBaseModel):
         return v
 
 
+class SetAssistantParams(ConfiguredBaseModel):
+    """
+    Which catalogues an assistant may read (SEC-08), as the analyst allows them; none turns assistants off. It holds while the service runs, and is never written.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
+
+    stores: list[str] = Field(default=..., description="""The stores' ids; empty for none.""", json_schema_extra = { "linkml_meta": {'domain_of': ['UserConfig',
+                       'BrowserState',
+                       'StoresReply',
+                       'RenameTagParams',
+                       'SetAssistantParams']} })
+
+
 class HostPollParams(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://debrief.info/schemas/debrief'})
 
@@ -23154,6 +23183,7 @@ SkippedPicture.model_rebuild()
 ImageSources.model_rebuild()
 OpenRevisionParams.model_rebuild()
 OpenRevisionReply.model_rebuild()
+SetAssistantParams.model_rebuild()
 HostPollParams.model_rebuild()
 HostRequest.model_rebuild()
 HostPollReply.model_rebuild()

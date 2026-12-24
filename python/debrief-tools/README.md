@@ -13,6 +13,8 @@ Debrief's tool framework and service (section 6 of the SRD), and the core tools.
 | `worker` | Runs tool code in a separate process. A hung tool is stopped (after 120 s by default), and one that exits or crashes takes only the worker with it (TL-02, TL-03). |
 | `service` | MCP over HTTP: per user, loopback only, with a per-session token (TL-01, SEC-06 to SEC-08). Its JSON-RPC methods are registered once, in `METHODS`. |
 | `methods`, `method_params` | A method's declaration (`Method`: its parameters, whether it changes the plot, needs `agent` or runs on one plot, its handler, and its parameters and reply classes in the schema, `rpc.yaml`) and the registry; the parameters of each `debrief/` method, as Pydantic models whose refusals keep the service's words. `python -m debrief_tools rpc-types` prints the extension's types for each method (`vscode/src/generated/rpc.ts`) |
+| `periods` | Periods in range, measure over time, key events (CAP-43 to CAP-45) |
+| `assistant` | What an assistant may read, at an address of its own (CAP-46; below) |
 | `testing` | `sample_plot()` and `try_tool()`, so a tool's tests see exactly what Debrief would |
 | `core` | Track summary, closest approach, CPA, first detection, range rings, add note |
 
@@ -28,7 +30,7 @@ It prints `{"port": N, "tools": M}` once it is listening. The VS Code extension:
 2. starts the service with the token in its environment;
 3. reads the port from the service's first line of output.
 
-**Protocol.** MCP's Streamable HTTP transport: JSON-RPC 2.0 over `POST /mcp`, with JSON responses. It supports `initialize`, `ping`, `tools/list` and `tools/call`, plus Debrief methods. Every method it answers is in this table, which `python -m debrief_tools methods` prints from the service's registry (`service.METHODS`); a test fails if the two differ. Every method with a tool name is also offered in `tools/list` under that name and runs through `tools/call` (below), read from the same registry. The others are the protocol's: MCP's own, and `debrief/host_poll` and `debrief/host_answer`, the bridge between the service and VS Code's open map. "Changes the plot" means VS Code refuses the method on a revision shown read-only (`schemas/vectors/service-methods.json`), and a read-only store refuses it too.
+**Protocol.** MCP's Streamable HTTP transport: JSON-RPC 2.0 over `POST /mcp`, with JSON responses. It supports `initialize`, `ping`, `tools/list` and `tools/call`, plus Debrief methods. Every method it answers is in this table, which `python -m debrief_tools methods` prints from the service's registry (`service.METHODS`); a test fails if the two differ. Every method with a tool name is also offered in `tools/list` under that name and runs through `tools/call` (below), read from the same registry. The others are the protocol's: MCP's own, `debrief/host_poll` and `debrief/host_answer`, the bridge between the service and VS Code's open map, and `debrief/set_assistant`. "Changes the plot" means VS Code refuses the method on a revision shown read-only (`schemas/vectors/service-methods.json`), and a read-only store refuses it too.
 
 <!-- methods: printed by python -m debrief_tools methods -->
 | Method | Changes the plot | Needs `agent` | Tool name | Does |
@@ -105,6 +107,7 @@ It prints `{"port": N, "tools": M}` once it is listening. The VS Code extension:
 | `debrief/open_revision` |  |  | `debrief.open_revision` | The plot as it was at a revision, to show read-only. |
 | `debrief/host_poll` |  |  |  | A host waits here for what the service asks of it. |
 | `debrief/host_answer` |  |  |  | A host's answer to one such request. |
+| `debrief/set_assistant` |  |  |  | Says which catalogues an assistant may read, at its own address; none to begin with. |
 <!-- /methods -->
 
 More on some of them:
@@ -155,6 +158,15 @@ A failed run comes back as an MCP tool result with `isError: true` and a message
 
 The service negotiates the protocol version (2025-06-18 or 2025-03-26), refuses bodies over 10 MB, and answers malformed requests with JSON-RPC errors.
 
+### For an assistant (CAP-46)
+
+`POST /assistant` is the same MCP transport for a language model that only reads, such as VS Code's chat: ten tools, by the names an analyst uses, in an analyst's units. Why is in the [design note](../../docs/notes/assistant.md).
+
+- It exists only when `DEBRIEF_ASSISTANT_TOKEN` (at least 32 characters, not the same as `DEBRIEF_TOOL_TOKEN`) is set when the service starts. Each token opens its own address and no other.
+- It reads only the catalogues `debrief/set_assistant` last named (`{"stores": ["exercise"]}`), none to begin with.
+- Every tool whose `outputs` are a table alone is offered, a scientist's included: `core.periods_in_range` is `periods_in_range`, called with `{"plot": "Serial 2", "tracks": ["BLUE ONE", "RED ONE"], "limit_nmi": 2}`. Without `plot` it runs on every plot of the catalogue.
+- A refusal is a tool result with `isError: true`, in words that say what to ask instead.
+
 ## Across a set of plots, unattended (CAP-31)
 
 ```
@@ -171,6 +183,7 @@ Runs the tool on every plot chosen (by tag across the configured catalogues, by 
 - **Per user (SEC-06).** The service runs as the user who started it, so it can read only what they can.
 - **Loopback only (SEC-07).** It listens on `127.0.0.1`.
 - **Per-session token (SEC-08).** Every request needs the token, compared in constant time. The token travels in the environment, never on the command line, where other users could read it from the process list.
+- **An assistant has its own token**, which opens only `/assistant`: reading, and only the catalogues the analyst has opened (CAP-46). The extension's token is never handed on.
 - **No browsers.** Requests with an `Origin` header, or whose `Host` isn't the loopback address and port, are refused. This defeats DNS rebinding from a web page.
 - **Tool code never runs in the service.** Libraries are imported only in the worker process, and the token is removed from the environment before the worker starts.
 - **Known stores only.** Tools act only on stores listed in the user's configuration, by id. A client can't point a tool at an arbitrary path. Stores marked read-only refuse tools that would change a plot.

@@ -108,6 +108,7 @@ from debrief_stac.tags import TagError
 from debrief_stac.tote import measure_groups, tote
 from debrief_tools import across, diagnostics, figures
 from debrief_tools import method_params as mp
+from debrief_tools.assistant import Assistant
 from debrief_tools.entries import history_steps, move, offered_tools
 from debrief_tools.methods import Handler, Method, Methods, Params
 from debrief_tools.rpc import (
@@ -239,6 +240,7 @@ class ToolService:
         self.worker = worker
         self.config_path = config_path
         self.bridge = figures.Bridge()
+        self.assistant = Assistant(self)
         self.refresh()
 
     def refresh(self) -> None:
@@ -2162,6 +2164,22 @@ for _method in (
 ):
     METHODS.add(_method)
 
+
+@METHODS.register(
+    "debrief/set_assistant",
+    "Says which catalogues an assistant may read, at its own address; none to begin with.",
+    mp.SetAssistant,
+    protocol=True,
+    request=models.SetAssistantParams,
+    reply=models.EmptyReply,
+)
+def _set_assistant(
+    service: ToolService, params: dict[str, Any], asked: mp.SetAssistant
+) -> dict[str, Any]:
+    service.assistant.stores = frozenset(asked.stores)
+    return {}
+
+
 # Read from METHODS, never kept by hand.
 KNOWN_METHODS = frozenset(METHODS)
 # Change the plot they name (SUB-25: VS Code refuses them on a revision shown read-only).
@@ -2196,7 +2214,24 @@ def _tool_error(message: str) -> dict[str, Any]:
     return {"content": [{"type": "text", "text": message}], "isError": True}
 
 
-def build_app(service: ToolService, token: str, port: int) -> Starlette:
+def build_app(
+    service: ToolService, token: str, port: int, assistant_token: str | None = None
+) -> Starlette:
+    """The service at /mcp, for the extension; and, given a token for it, what an assistant
+    may use at /assistant. Neither token opens the other's address (SEC-08)."""
+    routes = [_route("/mcp", lambda m, p: service.handle(m, p), token, port)]
+    if assistant_token:
+        routes.append(_route("/assistant", service.assistant.handle, assistant_token, port))
+    return Starlette(routes=routes)
+
+
+def _route(
+    path: str,
+    handle: Callable[[str, dict[str, Any]], dict[str, Any]],
+    token: str,
+    port: int,
+) -> Route:
+    """MCP over HTTP at one address, answered by handle, opened by its own token."""
     allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
     expected = f"Bearer {token}".encode()
 
@@ -2228,7 +2263,7 @@ def build_app(service: ToolService, token: str, port: int) -> Starlette:
             return _error(message["id"], INVALID_PARAMS, "params must be an object")
         try:
             # Tool calls block on the worker; keep the event loop free for everything else.
-            result = await run_in_threadpool(service.handle, message["method"], params)
+            result = await run_in_threadpool(handle, message["method"], params)
         except RpcError as error:
             return _error(message["id"], error.code, str(error))
         except Exception:  # noqa: BLE001 - the service outlives any one request
@@ -2240,7 +2275,7 @@ def build_app(service: ToolService, token: str, port: int) -> Starlette:
             return _error(message["id"], INTERNAL, INTERNAL_MESSAGE)
         return JSONResponse({"jsonrpc": "2.0", "id": message["id"], "result": result})
 
-    return Starlette(routes=[Route("/mcp", mcp, methods=["POST"])])
+    return Route(path, mcp, methods=["POST"])
 
 
 def _named(message: dict[str, Any]) -> Any:
@@ -2286,6 +2321,13 @@ def serve(
         sys.exit(
             f"DEBRIEF_TOOL_TOKEN must be set to a token of at least {MIN_TOKEN_LENGTH} characters."
         )
+    # An assistant's own token, if the extension wants one let in (SEC-08); never the same.
+    assistant_token = os.environ.pop("DEBRIEF_ASSISTANT_TOKEN", "")
+    if assistant_token and (len(assistant_token) < MIN_TOKEN_LENGTH or assistant_token == token):
+        sys.exit(
+            "DEBRIEF_ASSISTANT_TOKEN must be a token of its own of at least "
+            f"{MIN_TOKEN_LENGTH} characters."
+        )
     listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     listener.bind(("127.0.0.1", port))  # loopback only (SEC-07)
     listener.listen(128)  # listening before the port is announced, so the first request connects
@@ -2294,7 +2336,7 @@ def serve(
     service = ToolService(worker)
     for problem in service.unavailable:
         log_unavailable(problem)
-    app = build_app(service, token, port)
+    app = build_app(service, token, port, assistant_token or None)
     print(json.dumps({"port": port, "tools": len(service.declarations)}), flush=True)
     try:
         # log_config=None: uvicorn's loggers keep the redacting handlers diagnostics set up.

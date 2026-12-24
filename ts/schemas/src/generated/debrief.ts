@@ -5408,6 +5408,18 @@ export interface SetArrayOffsetParams {
   store: string;
 }
 /**
+ * Which catalogues an assistant may read (SEC-08), as the analyst allows them; none turns assistants off. It holds while the service runs, and is never written.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "SetAssistantParams".
+ */
+export interface SetAssistantParams {
+  /**
+   * The stores' ids; empty for none.
+   */
+  stores: string[];
+}
+/**
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
  * via the `definition` "SetColourParams".
  */

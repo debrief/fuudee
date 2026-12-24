@@ -693,7 +693,7 @@ def test_a_change_without_agent_is_refused_and_one_with_it_is_recorded_as_theirs
     ).json()["result"]
     assert coloured["changed"]
     steps = rpc(client, "debrief/history", where).json()["result"]["steps"]
-    assert steps[-1]["agent"] == "Planner"
+    assert steps[-1]["agent"] == "Planner (test)"
     [record] = catalogue.history("serial").steps()[-1].records
     assert (record.agent.kind, record.agent.name) == ("software_agent", "Planner")
 

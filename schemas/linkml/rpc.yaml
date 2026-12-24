@@ -1147,6 +1147,13 @@ classes:
       revision: {range: ContentHash, required: true}
       export: {range: ImageExport, inlined: true}
 
+  SetAssistantParams:
+    description: >-
+      Which catalogues an assistant may read (SEC-08), as the analyst allows them; none
+      turns assistants off. It holds while the service runs, and is never written.
+    attributes:
+      stores: {multivalued: true, required: true, description: "The stores' ids; empty for none."}
+
   HostPollParams:
     attributes:
       wait_s: {range: float, description: "Seconds to wait for a request."}

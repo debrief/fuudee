@@ -79,6 +79,7 @@ import type {
   SensorsParams,
   SensorsReply,
   SetArrayOffsetParams,
+  SetAssistantParams,
   SetColourParams,
   SetHiddenParams,
   SetNorthArrowParams,
@@ -182,6 +183,7 @@ export interface RpcMethods {
   "debrief/open_revision": { params: OpenRevisionParams; reply: OpenRevisionReply };
   "debrief/host_poll": { params: HostPollParams; reply: HostPollReply };
   "debrief/host_answer": { params: HostAnswerParams; reply: EmptyReply };
+  "debrief/set_assistant": { params: SetAssistantParams; reply: EmptyReply };
 }
 
 /** A method the schema describes. */

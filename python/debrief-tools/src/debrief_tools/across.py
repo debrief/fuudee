@@ -55,7 +55,13 @@ def _set_tool(registry: Registry, name: str) -> Tool:
     if not runs_on_sets(tool.declaration):
         raise ToolRunError(
             f"{tool.declaration.title} changes the plot it runs on, so it cannot run on a set "
-            "of plots: only tools that give numbers, tables or graphs can."
+            "of plots: only tools that give numbers, tables or graphs can. Those are "
+            + ", ".join(
+                f"{t.declaration.title} ({name})"
+                for name, t in registry.tools.items()
+                if runs_on_sets(t.declaration)
+            )
+            + "."
         )
     return tool
 
