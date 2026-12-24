@@ -26,6 +26,7 @@ Design notes, each the shape chosen for one mechanism and why:
 | Plot browser: layout and interaction | [plot-browser.md](notes/plot-browser.md) |
 | A suggested first guess for a TMA solution | [tma-suggested-first-guess.md](notes/tma-suggested-first-guess.md) |
 | Webviews and startup time | [webview-startup.md](notes/webview-startup.md) |
+| An assistant that reads plots | [assistant.md](notes/assistant.md) |
 | A hosted VS Code for analyst review | [hosted-review.md](notes/hosted-review.md) |
 
 Protocols and checklists:

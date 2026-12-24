@@ -190,6 +190,10 @@ Current time must be inside its range, and a selection may name only features th
 
 **Don't change `context.plot` or the selected features.** They're copies, so changing them has no effect. Return your changes instead. A result that includes something your declaration's `outputs` doesn't list is refused.
 
+## Your tool and an assistant
+
+A tool whose `outputs` are `non_spatial` alone can be used by an assistant, such as VS Code's chat, on the catalogues the analyst opens to it (CAP-46). There is nothing to add. The model reads your `explanation`, your `judgement` and each parameter's `explanation`, and nothing else, so say there what the answer means, what it does not, and which track to select first.
+
 ## When something is wrong
 
 Raise an exception with a message the analyst can act on:

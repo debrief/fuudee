@@ -87,6 +87,7 @@ Only the differences listed here are acceptable. Any other difference is a defec
 | Where the popped-out Bearings opens | VS Code moves an editor into a new window; the playground opens a browser window. Both are placed by the platform. The pop-out itself, its placeholder, Bring back and the linking are the same in both (decision, product owner, 30 Oct 2026) |
 | Files: VS Code saves and opens files on disk; the playground uploads and downloads them | Platform. The flow and its questions stay the same (PAR-09) |
 | Catalogue management: Add catalogue, Add plot file, Refresh, choosing a catalogue on import | The playground has one in-browser catalogue. The Catalogues *tree* still matches (PAR-01), and a plot opens from it in both front ends |
+| VS Code's **Let an assistant read catalogues…** | It opens catalogues to VS Code's chat (CAP-46). The playground has no chat |
 | Playground's top-bar plot list | A shortcut to open a plot, kept beside the Catalogues tree (decision, product owner, 29 Oct 2026) |
 | Playground's top-bar Export menu | A shortcut to Export image…, kept beside the map's title bar, which has it as VS Code's does; blog posts' demos embed it (decision, product owner, 30 Oct 2026) |
 | Playground's next-walkthrough button, below the steps | Kept (decision, product owner, 29 Oct 2026). VS Code offers the same in its own way (§6, open issue 4): a link on each walkthrough's last step, and a notification with a button when the last step is done. Both say "<walkthrough>: done." and "Next walkthrough: <title>" in the same words |

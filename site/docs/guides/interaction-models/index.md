@@ -24,6 +24,7 @@ Worked patterns applied the same way across hosts, tools and agents (DEV-08). Ea
 | [Collation](collation.md) | Phase 3 | Written (coverage, platforms across items, source preference per period, new data, taking it, review flags) |
 | [Plot browser](plot-browser.md) | Phase 4 | Written (part A: the list with its time column, filters, details, tags and favourites; part B: the map, its sketches and Filter to map view; sets of plots follow) |
 | [Exported images](export.md) | Phase 3 | Written (the map as an image with an ID naming the plot and the revision, the footer, the export log; finding an image's source, read-only) |
+| [Asking an assistant](assistant.md) | Phase 4 | Written (VS Code's chat reads the catalogues the analyst opens to it; proposals to follow) |
 | [Walkthroughs](walkthroughs.md) | Phase 3 | Written (five walkthroughs on fresh copies of the sample, Bearings and TMA the fifth, each step ticked by doing it; the same words in VS Code's Get Started page and the playground; the web demo) |
 | [Browser layout](browser-layout.md) | Phase 3 | Written (the playground's and the web demo's panels docked in tab groups around the map, from 900 px; the top bar; remembered per browser; the side column narrower) |
 | [Keyboard equivalents](keyboard-equivalents.md) | Phase 3 | Partly written (annotations, tracks, the Tote, the Timeline, collation, exported images, the browser's layout, sensor bearings, TMA) |

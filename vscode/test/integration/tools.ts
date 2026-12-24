@@ -33,6 +33,23 @@ export function tools(): void {
     });
     suiteTeardown(() => listening?.dispose());
 
+    test("opens a catalogue to an assistant when the analyst says so, and closes it again", async () => {
+      const setting = () => vscode.workspace.getConfiguration("debrief");
+      const store = api.session.current!.store.id;
+      assert.deepEqual(api.assistantReads(), [], "no catalogue is open to begin with");
+      const choose = (access: Record<string, string> | undefined) => setting().update("assistant.catalogues", access, vscode.ConfigurationTarget.Global);
+      try {
+        await choose({ [store]: "any", gone: "any" });
+        await waitFor("the catalogue open to an assistant", () => api.assistantReads().length || undefined);
+        assert.deepEqual(api.assistantReads(), [store], "a catalogue no longer in the configuration is left out");
+        // The test's VS Code lists no model, so nothing says the one in use runs offline.
+        await choose({ [store]: "offline" });
+        await waitFor("the catalogue closed", () => !api.assistantReads().length || undefined);
+      } finally {
+        await choose(undefined);
+      }
+    });
+
     test("offers range rings for one track, and opens its form", async () => {
       // Select BLUE ONE: the tools for one track are offered; open range rings.
       await vscode.commands.executeCommand("debrief.select", ["track-blue-one"]);
