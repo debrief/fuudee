@@ -15,6 +15,8 @@ import type {
   CrossPlotRun,
   CutsParams,
   DeleteFeaturesParams,
+  DescribeParams,
+  DescribeReply,
   DismissNewDataParams,
   EditAnnotationParams,
   EditNarrativeParams,
@@ -59,6 +61,8 @@ import type {
   OpenRevisionReply,
   PlotChangeReply,
   PlotReply,
+  PlotsParams,
+  PlotsReply,
   PreviewNarrativeParams,
   PreviewSensorParams,
   RemoveJumpsParams,
@@ -115,6 +119,7 @@ export interface RpcMethods {
   "debrief/gather_runs": { params: GatherRunsParams; reply: CrossPlotResult };
   "debrief/save_result": { params: SaveResultParams; reply: SaveResultReply };
   "debrief/stores": { params: NoParams; reply: StoresReply };
+  "debrief/plots": { params: PlotsParams; reply: PlotsReply };
   "debrief/create_catalogue": { params: CreateCatalogueParams; reply: CreateCatalogueReply };
   "debrief/set_tags": { params: SetTagsParams; reply: TagsReply };
   "debrief/rename_tag": { params: RenameTagParams; reply: TagsReply };
@@ -129,6 +134,7 @@ export interface RpcMethods {
   "debrief/measure_groups": { params: NoParams; reply: MeasureGroupsReply };
   "debrief/review_flags": { params: NoParams; reply: ReviewFlagsReply };
   "debrief/open": { params: OpenParams; reply: OpenReply };
+  "debrief/describe": { params: DescribeParams; reply: DescribeReply };
   "debrief/history": { params: HistoryParams; reply: HistoryReply };
   "debrief/undo": { params: MoveParams; reply: PlotReply };
   "debrief/redo": { params: MoveParams; reply: PlotReply };

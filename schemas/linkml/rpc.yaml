@@ -184,6 +184,35 @@ classes:
     attributes:
       stores: {range: StoreListed, multivalued: true, inlined_as_list: true, required: true}
 
+  PlotsParams:
+    description: Which plots to list; nothing given, every plot of every catalogue.
+    attributes:
+      store: {description: "The store to list; left out, every store."}
+      text:
+        description: >-
+          Words a plot must all hold, ignoring case, in its title, its id, its
+          tracks' names or its tags.
+      limit: {range: integer, minimum_value: 1, description: "At most this many; left out, 100."}
+
+  PlotListed:
+    description: >-
+      A plot as debrief/plots lists it, read from its catalogue item alone:
+      enough for an agent to choose one and name it to the other methods.
+    is_a: PlotInStore
+    attributes:
+      title: {required: true}
+      start: {range: UtcTimestamp}
+      end: {range: UtcTimestamp}
+      tracks: {multivalued: true, required: true, description: "Its tracks' names."}
+      tags: {multivalued: true}
+      variables: {range: RunVariable, multivalued: true, inlined_as_list: true}
+
+  PlotsReply:
+    attributes:
+      plots: {range: PlotListed, multivalued: true, inlined_as_list: true, required: true}
+      matched: {range: integer, minimum_value: 0, required: true, description: "How many plots match, those past the limit among them."}
+      problems: {multivalued: true, required: true, description: "The catalogues and plots that could not be read, and why."}
+
   CreateCatalogueParams:
     attributes:
       location: {required: true, description: "An empty folder, or one holding a catalogue."}
@@ -718,6 +747,47 @@ classes:
       start: {range: UtcTimestamp}
       end: {range: UtcTimestamp}
       cut_list: {range: SensorCutRow, multivalued: true, inlined_as_list: true}
+
+  DescribeParams:
+    is_a: PlotParams
+
+  TrackDescribed:
+    description: A track as debrief/describe lists it, without its positions.
+    attributes:
+      id: {required: true, description: "Its feature id, which other methods take."}
+      name: {required: true}
+      colour: {}
+      hidden: {range: boolean, required: true}
+      fixes: {range: integer, minimum_value: 0, required: true}
+      start: {range: UtcTimestamp}
+      end: {range: UtcTimestamp}
+      solution_of: {description: "The contact, when the track is a TMA solution."}
+
+  AnnotationDescribed:
+    description: An annotation as debrief/describe lists it, without its positions.
+    attributes:
+      id: {required: true}
+      name: {required: true}
+      style: {range: AnnotationStyleEnum, required: true}
+      text: {}
+      hidden: {range: boolean, required: true}
+
+  DescribeReply:
+    description: >-
+      What a plot holds, by name and feature id, without positions: what an
+      agent needs to turn a track's name into the id other methods take.
+      Sensors' cuts and narrative entries are counted, not listed
+      (debrief/sensors and debrief/narrative list them).
+    is_a: PlotReply
+    attributes:
+      title: {}
+      start: {range: UtcTimestamp}
+      end: {range: UtcTimestamp}
+      tracks: {range: TrackDescribed, multivalued: true, inlined_as_list: true, required: true}
+      sensors: {range: SensorRow, multivalued: true, inlined_as_list: true, required: true}
+      annotations: {range: AnnotationDescribed, multivalued: true, inlined_as_list: true, required: true}
+      named_sets: {range: NamedSet, multivalued: true, inlined_as_list: true, required: true}
+      narrative_entries: {range: integer, minimum_value: 0, required: true}
 
   SensorsReply:
     is_a: PlotReply

@@ -40,6 +40,13 @@ export type LabelPositionEnum = "above" | "below" | "left" | "right" | "centre" 
  */
 export type LineStyleEnum = "solid" | "dashed" | "dotted";
 /**
+ * What an annotation depicts (CAP-03, CAP-04).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "AnnotationStyleEnum".
+ */
+export type AnnotationStyleEnum = "label" | "shape" | "chart_furniture" | "note" | "time_period";
+/**
  * Units a length may be stored in (UCUM codes).
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -99,13 +106,6 @@ export type SpeedUnitEnum = "m/s" | "[kn_i]" | "km/h";
  * via the `definition` "DurationUnitEnum".
  */
 export type DurationUnitEnum = "ms" | "s" | "min" | "h";
-/**
- * What an annotation depicts (CAP-03, CAP-04).
- *
- * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
- * via the `definition` "AnnotationStyleEnum".
- */
-export type AnnotationStyleEnum = "label" | "shape" | "chart_furniture" | "note" | "time_period";
 /**
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
  * via the `definition` "FeatureTypeEnum".
@@ -290,6 +290,13 @@ export type StepStateEnum = "applied" | "undone" | "abandoned";
  */
 export type FeatureCollectionTypeEnum = "FeatureCollection";
 /**
+ * Which side of the host's course a bearing is on (CAP-22).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "SideEnum".
+ */
+export type SideEnum = "port" | "starboard";
+/**
  * What to do with a file's entries the plot has already.
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -389,13 +396,6 @@ export type OutlineRowEnum = "solution" | "leg" | "position";
  * via the `definition` "ParameterKindEnum".
  */
 export type ParameterKindEnum = "number" | "integer" | "string" | "boolean" | "choice" | "quantity" | "time";
-/**
- * Which side of the host's course a bearing is on (CAP-22).
- *
- * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
- * via the `definition` "SideEnum".
- */
-export type SideEnum = "port" | "starboard";
 /**
  * What a Timeline row is.
  *
@@ -829,6 +829,19 @@ export interface AnnotationAppearance {
    * Width of its line in screen pixels.
    */
   line_width?: number | null;
+}
+/**
+ * An annotation as debrief/describe lists it, without its positions.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "AnnotationDescribed".
+ */
+export interface AnnotationDescribed {
+  hidden: boolean;
+  id: string;
+  name: string;
+  style: AnnotationStyleEnum;
+  text?: string | null;
 }
 /**
  * Map to host: the analyst finished drawing an annotation on the map (annotation, its name empty); open the annotation form with it, to name it and add it as one step.
@@ -2750,6 +2763,126 @@ export interface Delta {
   seq: number;
 }
 /**
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "DescribeParams".
+ */
+export interface DescribeParams {
+  /**
+   * Who is asking; a method that changes the plot records it (SUB-24).
+   */
+  agent?: AgentRef | null;
+  /**
+   * The base the caller last saw; left out, the change is not checked against one.
+   */
+  base?: PlotBase | null;
+  /**
+   * The plot's id.
+   */
+  item: string;
+  /**
+   * The store's id in the analyst's configuration.
+   */
+  store: string;
+}
+/**
+ * What a plot holds, by name and feature id, without positions: what an agent needs to turn a track's name into the id other methods take. Sensors' cuts and narrative entries are counted, not listed (debrief/sensors and debrief/narrative list them).
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "DescribeReply".
+ */
+export interface DescribeReply {
+  annotations: AnnotationDescribed[];
+  /**
+   * Where the plot's history stands now.
+   */
+  base: PlotBase;
+  end?: string | null;
+  /**
+   * How many steps the history holds.
+   */
+  latest: number;
+  named_sets: NamedSet[];
+  narrative_entries: number;
+  /**
+   * What opening the plot had to repair after a crash, for the analyst (NFR-10).
+   */
+  recovered: string[];
+  sensors: SensorRow[];
+  start?: string | null;
+  title?: string | null;
+  tracks: TrackDescribed[];
+}
+/**
+ * A sensor as debrief/sensors lists it.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "SensorRow".
+ */
+export interface SensorRow {
+  ambiguous: number;
+  array_mode?: ArrayModeEnum | null;
+  array_offset_m?: number | null;
+  colour?: string | null;
+  cut_list?: SensorCutRow[] | null;
+  cuts: number;
+  end?: string | null;
+  hidden: boolean;
+  host?: string | null;
+  host_track_id?: string | null;
+  id: string;
+  name: string;
+  resolved: number;
+  start?: string | null;
+}
+/**
+ * A cut as debrief/sensors lists it.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "SensorCutRow".
+ */
+export interface SensorCutRow {
+  ambiguous_bearing?: number | null;
+  bearing: number;
+  comment?: string | null;
+  hidden?: boolean | null;
+  id: string;
+  label?: string | null;
+  /**
+   * [longitude, latitude] it is drawn from; null outside its host's span.
+   *
+   * @minItems 2
+   * @maxItems 2
+   */
+  origin?: [number, number] | null;
+  origin_derived?: boolean | null;
+  range_m?: number | null;
+  resolved?: SensorCutKeptEnum | null;
+  side?: SideEnum | null;
+  time: string;
+}
+/**
+ * A track as debrief/describe lists it, without its positions.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "TrackDescribed".
+ */
+export interface TrackDescribed {
+  colour?: string | null;
+  end?: string | null;
+  fixes: number;
+  hidden: boolean;
+  /**
+   * Its feature id, which other methods take.
+   */
+  id: string;
+  name: string;
+  /**
+   * The contact, when the track is a TMA solution.
+   */
+  solution_of?: string | null;
+  start?: string | null;
+}
+/**
  * Coverage to host: set this item's new data aside for now (item_revision): its mark clears until it is revised (CAP-10).
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -4580,6 +4713,31 @@ export interface PlotLeftOut {
   store: string;
 }
 /**
+ * A plot as debrief/plots lists it, read from its catalogue item alone: enough for an agent to choose one and name it to the other methods.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "PlotListed".
+ */
+export interface PlotListed {
+  end?: string | null;
+  /**
+   * The plot's id.
+   */
+  item: string;
+  start?: string | null;
+  /**
+   * The store's id in the analyst's configuration.
+   */
+  store: string;
+  tags?: string[] | null;
+  title: string;
+  /**
+   * Its tracks' names.
+   */
+  tracks: string[];
+  variables?: RunVariable[] | null;
+}
+/**
  * Plot browser or results to host: open this plot (plot_in_store) in the plot editor, beside the browser (BRW-09, BRW-36), or from a row of a cross-plot result (CAP-30).
  *
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -4669,6 +4827,41 @@ export interface SketchTrack {
    * Its positions, simplified: longitude then latitude, WGS84 degrees, in turn.
    */
   points: number[];
+}
+/**
+ * Which plots to list; nothing given, every plot of every catalogue.
+ *
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "PlotsParams".
+ */
+export interface PlotsParams {
+  /**
+   * At most this many; left out, 100.
+   */
+  limit?: number | null;
+  /**
+   * The store to list; left out, every store.
+   */
+  store?: string | null;
+  /**
+   * Words a plot must all hold, ignoring case, in its title, its id, its tracks' names or its tags.
+   */
+  text?: string | null;
+}
+/**
+ * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
+ * via the `definition` "PlotsReply".
+ */
+export interface PlotsReply {
+  /**
+   * How many plots match, those past the limit among them.
+   */
+  matched: number;
+  plots: PlotListed[];
+  /**
+   * The catalogues and plots that could not be read, and why.
+   */
+  problems: string[];
 }
 /**
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
@@ -5046,32 +5239,6 @@ export interface SelectionChangedMessage {
   selection: Selection;
 }
 /**
- * A cut as debrief/sensors lists it.
- *
- * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
- * via the `definition` "SensorCutRow".
- */
-export interface SensorCutRow {
-  ambiguous_bearing?: number | null;
-  bearing: number;
-  comment?: string | null;
-  hidden?: boolean | null;
-  id: string;
-  label?: string | null;
-  /**
-   * [longitude, latitude] it is drawn from; null outside its host's span.
-   *
-   * @minItems 2
-   * @maxItems 2
-   */
-  origin?: [number, number] | null;
-  origin_derived?: boolean | null;
-  range_m?: number | null;
-  resolved?: SensorCutKeptEnum | null;
-  side?: SideEnum | null;
-  time: string;
-}
-/**
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
  * via the `definition` "SensorImportReply".
  */
@@ -5163,28 +5330,6 @@ export interface SensorPreview {
 export interface TrackListed {
   id: string;
   name: string;
-}
-/**
- * A sensor as debrief/sensors lists it.
- *
- * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema
- * via the `definition` "SensorRow".
- */
-export interface SensorRow {
-  ambiguous: number;
-  array_mode?: ArrayModeEnum | null;
-  array_offset_m?: number | null;
-  colour?: string | null;
-  cut_list?: SensorCutRow[] | null;
-  cuts: number;
-  end?: string | null;
-  hidden: boolean;
-  host?: string | null;
-  host_track_id?: string | null;
-  id: string;
-  name: string;
-  resolved: number;
-  start?: string | null;
 }
 /**
  * This interface was referenced by `DebriefSchemaDefinitions`'s JSON-Schema

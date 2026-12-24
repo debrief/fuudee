@@ -703,6 +703,16 @@ export class ToolService {
     return this.call("debrief/clear_review_flag", { store, item, agent });
   }
 
+  /** The plots of a store, or of every store, whose title, tracks or tags hold every word of text. */
+  plots(asked: RpcParams<"debrief/plots"> = {}): Promise<RpcReply<"debrief/plots">> {
+    return this.call("debrief/plots", asked);
+  }
+
+  /** What a plot holds, by name and feature id, without positions. */
+  describe(store: string, item: string): Promise<RpcReply<"debrief/describe">> {
+    return this.call("debrief/describe", { store, item });
+  }
+
   /** Every plot in the analyst's catalogues that may need review (CAP-12), with the store each is in. */
   reviewFlags(): Promise<RpcReply<"debrief/review_flags">> {
     return this.call("debrief/review_flags", {});

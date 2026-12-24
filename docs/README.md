@@ -43,6 +43,12 @@ Phase 0 spikes, kept as they were reported:
 | Pyodide | [pyodide.md](spikes/pyodide.md) |
 | Tote and TMA latency | [tote-latency.md](spikes/tote-latency.md) |
 
+Later spikes:
+
+| Spike | File |
+| --- | --- |
+| Can a language model drive Debrief? | [orchestrator.md](spikes/orchestrator.md) |
+
 Reviews:
 
 | Review | File |

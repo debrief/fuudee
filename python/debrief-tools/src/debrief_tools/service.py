@@ -96,6 +96,7 @@ from debrief_stac import (
     HistoryError,
     NewerSchemaError,
     StoreBusy,
+    contents,
     frequencies,
     narrative,
     sensors,
@@ -227,6 +228,8 @@ def _describe(declaration: models.ToolDeclaration, raw: dict[str, Any]) -> dict[
         "title": declaration.title,
         "description": description,
         "inputSchema": _input_schema(declaration),
+        # Tables alone: the worker refuses anything a tool returns but does not declare.
+        "annotations": {"readOnlyHint": set(map(str, declaration.outputs)) == {"non_spatial"}},
         "_meta": {"debrief/declaration": raw},
     }
 
@@ -492,7 +495,8 @@ def _initialize(service: ToolService, params: dict[str, Any], _: None) -> dict[s
         "serverInfo": {"name": "debrief-tools", "version": version("debrief-tools")},
         "instructions": (
             "Debrief analysis tools. Each acts on features of one plot in one of the "
-            "user's stores; list stores with debrief/stores. Say who you are in agent."
+            "user's stores. Find a plot with debrief.plots, then its features' ids with "
+            "debrief.describe: tools take ids, not names. Say who you are in agent."
         ),
     }
 
@@ -609,6 +613,7 @@ def _gather_runs(
     "contributed.",
     mp.SaveResult,
     agent=True,
+    writes_elsewhere=True,
     request=models.SaveResultParams,
     reply=models.SaveResultReply,
 )
@@ -652,9 +657,64 @@ def _stores(service: ToolService, params: dict[str, Any], _: None) -> dict[str, 
 
 
 @METHODS.register(
+    "debrief/plots",
+    "Lists plots, with the store and item other tools need, their tracks' names, times, "
+    "tags and run variables; text narrows them.",
+    mp.Plots,
+    request=models.PlotsParams,
+    reply=models.PlotsReply,
+)
+def _plots(service: ToolService, params: dict[str, Any], asked: mp.Plots) -> dict[str, Any]:
+    """Every plot, or those of one store or holding every word of text, each read from its
+    item alone. A catalogue or an item that cannot be read is said, never left out in
+    silence."""
+    if asked.store is not None:
+        stores = [service.store(asked.store, writing=False)]
+    else:
+        stores = list(service.config().stores)
+    words = (asked.text or "").casefold().split()
+    found: list[dict[str, Any]] = []
+    problems: list[str] = []
+    for store in stores:
+        try:
+            catalogue = Catalogue.open(Path(store.location))
+            ids = catalogue.plot_ids()
+        except (CatalogueError, OSError, ValueError) as error:
+            problems.append(f"{store.title}: {error}")
+            continue
+        for item_id in ids:
+            try:
+                props = catalogue.read_item(item_id).properties
+            except (CatalogueError, OSError, ValueError) as error:
+                problems.append(f"{store.title}, {item_id}: {error}")
+                continue
+            tracks = [track.name for track in props.debrief_coverage or []]
+            tags = list(props.debrief_tags or [])
+            searched = " ".join([item_id, props.title or "", *tracks, *tags]).casefold()
+            if not all(word in searched for word in words):
+                continue
+            entry = {
+                "store": store.id,
+                "item": item_id,
+                "title": props.title or item_id,
+                "start": props.start_datetime or props.datetime,
+                "end": props.end_datetime or props.datetime,
+                "tracks": tracks,
+                "tags": tags,
+                "variables": [
+                    v.model_dump(mode="json", exclude_none=True)
+                    for v in props.debrief_variables or []
+                ],
+            }
+            found.append({k: v for k, v in entry.items() if k == "tracks" or v})
+    return {"plots": found[: asked.limit], "matched": len(found), "problems": problems}
+
+
+@METHODS.register(
     "debrief/create_catalogue",
     "Creates an empty catalogue in a folder and adds it to the configuration.",
     mp.CreateCatalogue,
+    writes_elsewhere=True,
     request=models.CreateCatalogueParams,
     reply=models.CreateCatalogueReply,
 )
@@ -743,6 +803,7 @@ def _tag_plots(
     "Adds tags to plots and removes them, ignoring case; not a step in any plot's history.",
     mp.SetTags,
     agent=True,
+    writes_elsewhere=True,
     request=models.SetTagsParams,
     reply=models.TagsReply,
 )
@@ -769,6 +830,7 @@ def _set_tags(service: ToolService, params: dict[str, Any], asked: mp.SetTags) -
     "tag a plot holds, the two merge.",
     mp.RenameTag,
     agent=True,
+    writes_elsewhere=True,
     request=models.RenameTagParams,
     reply=models.TagsReply,
 )
@@ -809,6 +871,7 @@ def _rename_tag(
     "`debrief/import` under its old name.",
     mp.Import,
     agent=True,
+    writes_elsewhere=True,
     request=models.ImportParams,
     reply=models.ImportReply,
 )
@@ -817,6 +880,7 @@ def _rename_tag(
     "Imports a REP file, a legacy plot or a Word or PDF document as a new plot.",
     mp.Import,
     agent=True,
+    writes_elsewhere=True,
     request=models.ImportParams,
     reply=models.ImportReply,
 )
@@ -878,6 +942,7 @@ def _import(service: ToolService, params: dict[str, Any], asked: mp.Import) -> d
     "debrief/add_plot_file",
     "Adds a plot file from a colleague, with its whole history.",
     agent=True,
+    writes_elsewhere=True,
     request=models.AddPlotFileParams,
     reply=models.AddPlotFileReply,
 )
@@ -1092,6 +1157,7 @@ def _review_flags(service: ToolService, params: dict[str, Any], _: None) -> dict
 @_reads_plot(
     "debrief/open",
     "Makes the plot whole and returns its base and view.",
+    writes_elsewhere=True,  # given agent, makes a retired presentation.json a step
     request=models.OpenParams,
     reply=models.OpenReply,
 )
@@ -1114,6 +1180,18 @@ def _open(call: PlotCall, _: None) -> dict[str, Any]:
         if not migrated:
             out = {"plot": json.loads(dump_document(DocumentKind.PLOT, catalogue.read_plot(item)))}
     return {**out, **call.view()}
+
+
+@_reads_plot(
+    "debrief/describe",
+    "What a plot holds: its tracks, sensors, annotations and named sets, each with the id "
+    "other tools need; no positions.",
+    request=models.DescribeParams,
+    reply=models.DescribeReply,
+)
+def _describe_plot(call: PlotCall, _: None) -> dict[str, Any]:
+    """What the plot holds, by name and feature id (contents.describe)."""
+    return contents.describe(call.history.plot())
 
 
 @_reads_plot(
@@ -2046,6 +2124,7 @@ for _method in (
         "Stamps and logs a host's image, or has an open map draw an agent's.",
         figures.export_image,
         agent=True,
+        writes_elsewhere=True,
         large=True,
         request=models.ExportImageParams,
         reply=(models.StampedImage, models.ExportedImage),
