@@ -11,7 +11,7 @@ slug: ask-a-question-about-a-period
 
 <!-- more -->
 
-*Everything here uses the sample exercise. No real data was used, and no language model was involved in checking it.*
+*Everything here uses the sample exercise. No real data was used, and we checked the models' answers against Debrief's own figures.*
 
 ## Three new tools
 
@@ -61,6 +61,18 @@ The test showed small models going wrong on answers that could be taken two ways
 
 History also now names the model beside the program that made a change.
 
+## Trying it with a real model
+
+We ran two small offline models in VS Code's chat, on a machine with no graphics card and no GitHub account.
+
+![VS Code's chat answering when BLUE ONE first detected RED ONE in serial 1: 08:29 on the bow sonar, at 3.587 nmi, in 1 minute 23 seconds](images/phase-4/assistant-chat-answer.png)
+
+**Qwen 3.5 4B answered three questions out of three correctly**, in one and a half to three and a half minutes each. **LFM 2.5 8B gave no right answer in three tries at one question.** Once it gave a single period, with its ends four minutes out, where there were two, and said nothing was missing. So check what an assistant tells you against the plot.
+
+Trying it also found faults that our earlier check, with a script in place of a model, had missed. "Offline models only" never opened a catalogue, because VS Code always lists one online entry. The names of Debrief's tools were easy to miscopy. Both are corrected.
+
+One caution: VS Code's general assistant can also read the files in the folder you have open, whatever you choose in Debrief. Keep a catalogue outside that folder if an assistant must not read it.
+
 ## What we don't know yet
 
-We checked that VS Code 1.141 connects, lists the ten tools and gets the right answer from them, using a script in place of a model. We haven't yet run the 20 requests again to see whether models do better, or held a conversation with a real one. Both are still to do, with questions an analyst would ask.
+Three questions are too few to rate a model. We haven't yet run the 20 requests again, or tried an online model in the chat. Both are still to do, with questions an analyst would ask.
