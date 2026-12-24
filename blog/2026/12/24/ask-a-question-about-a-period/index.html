@@ -1774,6 +1774,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#trying-it-with-a-real-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trying it with a real model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-we-dont-know-yet" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1862,7 +1873,7 @@
                           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 20a8 8 0 0 0 8-8 8 8 0 0 0-8-8 8 8 0 0 0-8 8 8 8 0 0 0 8 8m0-18a10 10 0 0 1 10 10 10 10 0 0 1-10 10C6.47 22 2 17.5 2 12A10 10 0 0 1 12 2m.5 5v5.25l4.5 2.67-.75 1.23L11 13V7z"/></svg>
                           <span class="md-ellipsis">
                             
-                              3 min read
+                              4 min read
                             
                           </span>
                         </div>
@@ -1893,7 +1904,7 @@
 <p><em>"When were BLUE ONE and RED ONE within 2 nmi of each other in serial 2?"</em> Until now that meant stepping through time and watching the Tote. Debrief now answers it in one go, and VS Code's chat can ask it for you, if you let it.</p>
 <!-- more -->
 
-<p><em>Everything here uses the sample exercise. No real data was used, and no language model was involved in checking it.</em></p>
+<p><em>Everything here uses the sample exercise. No real data was used, and we checked the models' answers against Debrief's own figures.</em></p>
 <h2 id="three-new-tools">Three new tools<a class="headerlink" href="#three-new-tools" title="Permanent link">&para;</a></h2>
 <p>Select two tracks and open the Tools view. None of these draws on the map or changes the plot, and all three also run across a set of plots.</p>
 <p><strong>Periods in range</strong> gives each period the tracks were within a range of each other. For serial 2, at 2 nmi:</p>
@@ -1992,8 +2003,14 @@
 <li>an ambiguous bearing is given both ways, since choosing the side is your job.</li>
 </ul>
 <p>History also now names the model beside the program that made a change.</p>
+<h2 id="trying-it-with-a-real-model">Trying it with a real model<a class="headerlink" href="#trying-it-with-a-real-model" title="Permanent link">&para;</a></h2>
+<p>We ran two small offline models in VS Code's chat, on a machine with no graphics card and no GitHub account.</p>
+<p><img alt="VS Code's chat answering when BLUE ONE first detected RED ONE in serial 1: 08:29 on the bow sonar, at 3.587 nmi, in 1 minute 23 seconds" src="../../../../images/phase-4/assistant-chat-answer.png" /></p>
+<p><strong>Qwen 3.5 4B answered three questions out of three correctly</strong>, in one and a half to three and a half minutes each. <strong>LFM 2.5 8B gave no right answer in three tries at one question.</strong> Once it gave a single period, with its ends four minutes out, where there were two, and said nothing was missing. So check what an assistant tells you against the plot.</p>
+<p>Trying it also found faults that our earlier check, with a script in place of a model, had missed. "Offline models only" never opened a catalogue, because VS Code always lists one online entry. The names of Debrief's tools were easy to miscopy. Both are corrected.</p>
+<p>One caution: VS Code's general assistant can also read the files in the folder you have open, whatever you choose in Debrief. Keep a catalogue outside that folder if an assistant must not read it.</p>
 <h2 id="what-we-dont-know-yet">What we don't know yet<a class="headerlink" href="#what-we-dont-know-yet" title="Permanent link">&para;</a></h2>
-<p>We checked that VS Code 1.141 connects, lists the ten tools and gets the right answer from them, using a script in place of a model. We haven't yet run the 20 requests again to see whether models do better, or held a conversation with a real one. Both are still to do, with questions an analyst would ask.</p>
+<p>Three questions are too few to rate a model. We haven't yet run the 20 requests again, or tried an online model in the chat. Both are still to do, with questions an analyst would ask.</p>
 
 
 
