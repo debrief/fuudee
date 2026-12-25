@@ -28,7 +28,7 @@ flowchart LR
 
 ## What it is offered
 
-Every analysis tool that gives a table alone (`across.runs_on_sets`), each as a tool of its own, and four more: `find_plots`, `describe_plot`, `measures_at` and `narrative`. That is ten tools in under 12,000 characters (a test holds it), against about 100,000 for `/mcp`. **A scientist's tool is offered with nothing to add**, as it is for a set of plots.
+Every analysis tool that gives a table alone (`across.runs_on_sets`), each as a tool of its own, and four more: `find_plots`, `describe_plot`, `measures_at` and `narrative`. That is ten tools in under 12,000 characters (a test holds it), against about 100,000 for `/mcp`. **A scientist's tool is offered with nothing to add**, as it is for a set of plots; the [primer](#does-a-primer-help) names Debrief's own tools only.
 
 What each choice is for, all from the trial:
 
@@ -101,6 +101,42 @@ What they said, each answer checked against the tools' own figures. Six runs are
 
 Two runs of LFM are left out: one with the general agent, which never called Debrief, and one spoilt by a fault in the service while the note on steps was being written. An online model in the chat panel is untried: it needs a GitHub account or a provider's key.
 
+## Does a primer help?
+
+The product owner asked for questions over the whole range of analysis, not one objective, and suggested telling a model more at the start: what tools and data there are, what an analyst finds of value, and how to get it. They expected it to help models on the machine more than online ones, and an online model had already answered 59 of 60 in the [trial](../spikes/orchestrator.md).
+
+**The primer** is `INSTRUCTIONS` in `debrief_tools.assistant`: 2,256 characters where there were about 600. VS Code's chat puts it in the prompt by itself, so the analyst sets nothing up. A test holds it under 3,000 characters and fails if it names a tool that is not there or leaves one out.
+
+**The test** is 27 questions in ten areas ([how to run it](../../spikes/orchestrator/README.md#does-a-primer-help)), written before the primer, each put once with the few lines and once with the primer to Qwen 3.5 4B on four processor cores and no graphics card, 24 and 25 Dec 2026.
+
+| | Few lines | Primer |
+| --- | --- | --- |
+| Finding the way | 2 of 2 | 2 of 2 |
+| The story | 1 of 2 | 1 of 2 |
+| Detection | 3 of 4 | 2 of 4 |
+| Holding contact | 2 of 2 | 2 of 2 |
+| Geometry | 3 of 3 | 3 of 3 |
+| How close | 1 of 3 | 2 of 3 |
+| Movement | 3 of 3 | 3 of 3 |
+| The record | 3 of 3 | 3 of 3 |
+| Across plots | 1 of 2 | 2 of 2 |
+| Not in the plots | 2 of 3 | 2 of 3 |
+| **All** | **21 of 27** | **22 of 27** |
+| Marked wrong without saying so | 3 | 3 |
+| No answer in 15 minutes | 2 | 1 |
+| All 27 questions | 3 h 3 min | 2 h 30 min |
+
+**One more right answer in 27 is not a gain that can be relied on.** What reading the answers showed:
+
+- **It helped the choice of tool.** Asked which cargo ship passed closest, the model with few lines tried Periods in range at 0.001 nmi, made 14 calls and named the wrong ship; with the primer it made seven and was right. Asked which serial had the closest approach, it went through the barrier trial as well and named a run of the barrier trial; with the primer it named the right serial.
+- **It did not make every answer sound.** With and without it, the model took a log's first mention of a contact from the entry 35 minutes after the right one.
+- **The marks are kinder and harsher than a reader.** Two of the primer's three "wrong without saying so" were right in words, with a value put in or left wrong in the form. But two briefs marked right held a mistake: one with few lines gave a bearing from another time, and one with the primer swapped what the two sides intended.
+- **Both said that RED ONE never detected BLUE ONE**, when the plot holds no sensor of RED ONE's and cannot show it. The primer says so in general terms, and Debrief's own refusal, *RED ONE's sensors made no cut*, said otherwise.
+
+That last was Debrief's fault and is corrected: First detection now says that *the plot holds no sensor of RED ONE's, so it can't show whether RED ONE detected BLUE ONE*. Put again twice each way, the model with the primer then said both times that the plot cannot tell. With few lines it read the same words and still said no, both times: RED ONE *"has no sensors on board"*. **The clear answer and the primer were needed together.** Only this question was put again after the change.
+
+What follows from it: **the primer stays**, being cheap to read and a help in choosing a tool, but it is not what makes a small model safe to trust. Answers that are hard to misread have to go with it, and an analyst still checks what they are told. Limits: one model, each question once, the same hand wrote the questions, the primer and the marks, and one question with few lines was put again after its first try ran past half an hour.
+
 ## Not here
 
-Proposals an analyst accepts; a check of the narrative against the tracks; drafts with checked figures; the playground, which has no chat. The 20 requests of the trial have not been run again on these tools; three questions have (above).
+Proposals an analyst accepts; a check of the narrative against the tracks; drafts with checked figures; the playground, which has no chat. The 20 requests of the trial have not been run again on these tools; 27 others have ([above](#does-a-primer-help)).

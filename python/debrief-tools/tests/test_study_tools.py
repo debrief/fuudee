@@ -88,8 +88,18 @@ def test_first_detection_is_the_first_cut_while_both_are_tracked(sonar: Catalogu
     assert columns["Range"].unit == "[nmi_i]"
 
 
-def test_first_detection_without_a_cut_says_so(sonar: Catalogue) -> None:
+def test_first_detection_by_a_track_with_no_sensor_says_it_is_not_known(sonar: Catalogue) -> None:
     track = ids(sonar, "run")
-    # BLUE carries no sensor, so NELSON is never detected by it.
-    with pytest.raises(ToolRunError, match="BLUE's sensors made no cut while NELSON was tracked"):
+    # Whether BLUE detected NELSON is not in the plot. "Made no cut" was read as "never detected".
+    with pytest.raises(ToolRunError, match="can't show whether BLUE detected NELSON"):
         run(sonar, "run", "core.first_detection", [track["BLUE"], track["NELSON"]])
+
+
+def test_first_detection_with_a_sensor_but_no_cut_in_the_time_says_so(tmp_path: Path) -> None:
+    catalogue = Catalogue.create(tmp_path / "cat", "ex", "Exercise", "")
+    source = tmp_path / "run.rep"
+    source.write_text(REP + SENSORS.splitlines()[0] + "\n")  # before BLUE's track starts
+    import_rep(catalogue, source, item_id="run")
+    track = ids(catalogue, "run")
+    with pytest.raises(ToolRunError, match="NELSON's sensors made no cut while BLUE was tracked"):
+        run(catalogue, "run", "core.first_detection", [track["NELSON"], track["BLUE"]])

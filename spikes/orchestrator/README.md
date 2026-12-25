@@ -46,6 +46,18 @@ uv run python spikes/orchestrator/trial.py offline spikes/orchestrator/results/q
 
 The context length is set to 32,768 tokens (`--context`), since Ollama's default may be too short. A run that overflows it ends as "context full" and does not pass; look for these before blaming the model. Use a results folder for each model.
 
+### Does a primer help?
+
+`broad.py` asks a different question: does telling a model more at the start help it? It has 27 questions over the range of what an analyst asks of a plot: finding the way, the story, detection, holding contact, geometry, how close, movement, the record, across plots, and what the plots do not hold. The model has only the ten tools an assistant in VS Code's chat has, and nothing is changed. Each question is put twice, once with the few lines an assistant was first given and once with what it is given now (`INSTRUCTIONS` in `debrief_tools.assistant`).
+
+```bash
+uv run python spikes/orchestrator/broad.py truth
+uv run python spikes/orchestrator/broad.py run spikes/orchestrator/results/primer qwen3.5:4b
+uv run python spikes/orchestrator/broad.py report spikes/orchestrator/results/primer
+```
+
+A folder already holding some runs is carried on from. `report` marks every run afresh. A brief is marked on what its words hold; one that leaves something out fails, but not silently. The results are in [the assistant's design note](../../docs/notes/assistant.md#does-a-primer-help).
+
 ## Reading the results
 
 The pass marks in `trial.py` are proposals: 90% of look-ups and single changes, 75% of the longer requests, and silent errors in no more than 2% of runs. "Should not proceed" has no mark of its own, since most failures there are silent errors.

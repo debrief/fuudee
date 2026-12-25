@@ -241,6 +241,12 @@ def first_detection(context: ToolContext) -> models.ToolResult:
         for f in context.plot.features
         if str(f.properties.kind) == "sensor" and f.properties.host_track_id == host.id
     }
+    if not sensors:
+        # Not "no cut": read as "it detected nothing", which the plot cannot tell.
+        raise ValueError(
+            f"the plot holds no sensor of {host.properties.name}'s, so it can't show whether "
+            f"{host.properties.name} detected {target.properties.name}"
+        )
     cuts = sorted(
         (
             (parse_utc(f.properties.time), f)

@@ -3,6 +3,7 @@ catalogues allowed, its own token, and answers hard to misread (TL-14, TL-15, CA
 SEC-08; docs/notes/assistant.md)."""
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -146,6 +147,17 @@ def test_the_list_of_tools_is_short(client) -> None:
     tools = post(client, "tools/list").json()["result"]["tools"]
     core = [t for t in tools if not t["name"].startswith("lab_")]
     assert len(json.dumps(core)) < 12_000
+
+
+def test_what_a_model_is_told_first_names_every_tool_and_no_other(client) -> None:
+    """It is read before every question, so it is short; a tool renamed is renamed there."""
+    answer = post(client, "initialize", {"protocolVersion": "2025-06-18"}).json()["result"]
+    primer = answer["instructions"]
+    tools = post(client, "tools/list").json()["result"]["tools"]
+    names = {t["name"] for t in tools if not t["name"].startswith("lab_")}
+    assert {name for name in names if not re.search(rf"\b{name}\b", primer)} == set()
+    assert set(re.findall(r"\b[a-z]+(?:_[a-z]+)+\b", primer)) <= names
+    assert len(primer) < 3_000
 
 
 def test_values_at_steps_say_that_they_are_not_periods(client) -> None:
