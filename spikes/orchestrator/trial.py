@@ -133,7 +133,8 @@ class Offline:
     def __init__(self, model: str, think: bool, context: int, url: str = OLLAMA) -> None:
         import httpx
 
-        self._http = httpx.Client(base_url=url, timeout=1800, trust_env=False)
+        self._too_long = httpx.ReadTimeout
+        self._http = httpx.Client(base_url=url, timeout=900, trust_env=False)
         self._model, self._think, self._context = model, think, context
 
     def turn(self, system: str, tools: list[Any], messages: list[Any]) -> Turn:
@@ -151,20 +152,22 @@ class Offline:
         said = [{"role": "system", "content": system}]
         for message in messages:
             said += self._as_ollama(message)
-        reply = self._http.post(
-            "/api/chat",
-            json={
-                "model": self._model,
-                "messages": said,
-                "tools": functions,
-                "stream": False,
-                "think": self._think,
-                "truncate": False,
-                "shift": False,
-                "keep_alive": "30m",
-                "options": {"num_ctx": self._context, "num_predict": 8192},
-            },
-        )
+        asked = {
+            "model": self._model,
+            "messages": said,
+            "tools": functions,
+            "stream": False,
+            "think": self._think,
+            "truncate": False,
+            "shift": False,
+            "keep_alive": "30m",
+            "options": {"num_ctx": self._context, "num_predict": 8192},
+        }
+        try:
+            reply = self._http.post("/api/chat", json=asked)
+        except self._too_long:
+            # A small model can think without end. No analyst would still be waiting.
+            return Turn([], [], "no answer in 15 minutes", self._model)
         if reply.status_code == 400 and "context" in reply.text:
             return Turn([], [], "context full", self._model)
         if reply.status_code == 500 and "syntax error" in reply.text:
@@ -231,9 +234,9 @@ def _report_fault(given: Any) -> str | None:
     return None
 
 
-def converse(model: Model, tools: ToolList, ask: Ask) -> dict[str, Any]:
+def converse(model: Model, tools: ToolList, ask: Ask, rules: str = RULES) -> dict[str, Any]:
     """One request, from the analyst's words to the model's report."""
-    system = f"{RULES}\n\n{tools.instructions}"
+    system = f"{rules}\n\n{tools.instructions}"
     offered = [*tools.tools, REPORT]
     messages: list[dict[str, Any]] = [{"role": "user", "content": ask.prompt()}]
     log: dict[str, Any] = {"calls": [], "said": [], "models": [], "turns": 0, "report": None}

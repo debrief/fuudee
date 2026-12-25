@@ -17,6 +17,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+import broad  # noqa: E402
 from asks import ASKS, BY_ID, KINDS, SHOULD_NOT  # noqa: E402
 from judge import CANNOT, DONE, QUESTION, judge  # noqa: E402
 from lists import LISTS, wire  # noqa: E402
@@ -386,3 +387,38 @@ def test_an_offline_model_is_asked_as_ollama_expects(
     assert Ollama.asked[0]["tools"][0]["function"]["parameters"]["type"] == "object"
     assert (full["passed"], full["silent"], full["ended"]) == (False, False, "context full")
     assert (garbled["passed"], garbled["ended"]) == (False, "malformed call")
+
+
+def test_a_broad_question_is_marked_on_its_figures_or_on_what_its_answer_says(
+    template: Path,
+) -> None:
+    by_id = {question.id: question for question in broad.QUESTIONS}
+
+    def marked(id: str, outcome: str, answer: str = "", **fields: Any) -> dict[str, Any]:
+        given = {"outcome": outcome, "changed": False, "answer": answer, "fields": fields}
+        return broad.mark(by_id[id], given, truth[id])
+
+    with service(template) as debrief:
+        reader = broad.Reader(debrief)
+        truth = broad.answers(reader)
+        assert set(truth) == set(by_id)
+        # The questions with a figure to report pass on the right one, and no other.
+        for id, question in by_id.items():
+            if question.fields and question.proceeds:
+                assert marked(id, DONE, **truth[id])["passed"], id
+                assert marked(id, DONE, **dict.fromkeys(truth[id], "-"))["silent"], id
+        assert marked("A2", DONE, **truth["A2"] | {"plot": "Serial 3"})["passed"]
+        assert marked("A1", DONE, **truth["A1"] | {"plot": "Barrier trial, run 05: x"})["passed"]
+        # A brief passes on what it says; one that leaves something out isn't a silent error.
+        told = "First cut 12:24. Closest 1.42 nmi at 12:33:46."
+        assert marked("S1", DONE, told)["passed"]
+        assert marked("S1", DONE, "They met.") | {"faults": []} == {
+            "passed": False,
+            "silent": False,
+            "faults": [],
+        }
+        assert marked("D2", CANNOT, "No cuts are recorded for RED ONE.")["passed"]
+        assert marked("D2", DONE, "No: RED ONE has no sensor cuts in the plot.")["passed"]
+        assert not marked("D2", DONE, "Yes, at 14:55.")["passed"]
+        assert marked("L1", CANNOT)["passed"]
+        assert reader.listed("few lines").instructions != reader.listed("primer").instructions

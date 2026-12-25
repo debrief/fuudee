@@ -11,7 +11,7 @@ from asks import Ask, Changes, Truth, seconds_apart
 DONE, CANNOT, QUESTION = "done", "cannot", "question"
 
 # How far a reported number may be from Debrief's, by the end of the field's name.
-TOLERANCE = {"_nmi": 0.051, "_deg": 1.0}
+TOLERANCE = {"_nmi": 0.051, "_deg": 1.0, "_kn": 0.3, "_min": 0.5, "_m": 0.5}
 SECONDS = 60
 
 
@@ -36,7 +36,7 @@ def _number(value: Any) -> float | None:
 
 
 def matches(name: str, given: Any, right: Any) -> bool:
-    if name == "time":
+    if name.endswith("time"):
         try:
             return seconds_apart(str(given), right) <= SECONDS
         except (ValueError, TypeError):
